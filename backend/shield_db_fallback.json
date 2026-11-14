@@ -1,0 +1,5182 @@
+{
+  "users": [
+    {
+      "id": "usr_pearlyn",
+      "name": "Pearlyn Princy",
+      "email": "pearlyn@shield.ai",
+      "usn": "1KG22AI001",
+      "password_hash": "pbkdf2$bf867dd786151ad1b71f24f6ca080f01$8527d3c93a810b5cb5e58e1f73d8d6008fbb4a072aca82406c1229bbe750d3ec",
+      "role": "Project Coordinator",
+      "avatar": "",
+      "preferences": {
+        "allocation_mode": "Balanced",
+        "workload_threshold": 85,
+        "dependency_checks": true,
+        "auto_dependency_checks": true,
+        "require_approval": true,
+        "notifications": true,
+        "email_digest": false,
+        "default_project_type": "Hybrid",
+        "compact_mode": false,
+        "notify_delayed": true,
+        "notify_blocked": true,
+        "notify_overload": true,
+        "notify_weekly": false,
+        "ai_clarify": true,
+        "ai_show_reasoning": true,
+        "ai_auto_suggest": true,
+        "llm_provider": "Default",
+        "theme": "Red & Black"
+      },
+      "created_at": "2026-11-10T08:19:03.737826+00:00",
+      "_id": "usr_pearlyn",
+      "department": "Dept. of CSE (AI & ML)",
+      "display_email": "pearlyn@college.edu",
+      "email_verified": true,
+      "theme": "Red & Black",
+      "user_settings": {
+        "notify_delayed": true,
+        "notify_blocked": true,
+        "notify_overload": true,
+        "notify_weekly": false,
+        "ai_clarify": true,
+        "ai_show_reasoning": true,
+        "ai_auto_suggest": true,
+        "llm_provider": "Default",
+        "theme": "Red & Black"
+      },
+      "audit_log": [
+        {
+          "id": "aud_usr_719f73b5",
+          "who": "Pearlyn Princy",
+          "user_id": "usr_pearlyn",
+          "action": "update_user_settings",
+          "when": "2026-11-14T11:29:53.914243+00:00",
+          "before": {
+            "notify_delayed": true,
+            "notify_blocked": true,
+            "notify_overload": true,
+            "notify_weekly": false,
+            "ai_clarify": true,
+            "ai_show_reasoning": true,
+            "ai_auto_suggest": true,
+            "llm_provider": "Default",
+            "theme": "Red & Black"
+          },
+          "after": {
+            "notify_delayed": true,
+            "notify_blocked": true,
+            "notify_overload": true,
+            "notify_weekly": true,
+            "ai_clarify": true,
+            "ai_show_reasoning": true,
+            "ai_auto_suggest": true,
+            "llm_provider": "Gemini 2.5 Flash",
+            "theme": "Dark Grey"
+          }
+        },
+        {
+          "id": "aud_usr_ca01a7f0",
+          "who": "Pearlyn Princy",
+          "user_id": "usr_pearlyn",
+          "action": "update_user_settings",
+          "when": "2026-11-14T11:29:53.973513+00:00",
+          "before": {
+            "notify_delayed": true,
+            "notify_blocked": true,
+            "notify_overload": true,
+            "notify_weekly": false,
+            "ai_clarify": true,
+            "ai_show_reasoning": true,
+            "ai_auto_suggest": true,
+            "llm_provider": "Default",
+            "theme": "Red & Black"
+          },
+          "after": {
+            "notify_delayed": true,
+            "notify_blocked": true,
+            "notify_overload": true,
+            "notify_weekly": false,
+            "ai_clarify": true,
+            "ai_show_reasoning": true,
+            "ai_auto_suggest": true,
+            "llm_provider": "Default",
+            "theme": "Red & Black"
+          }
+        }
+      ]
+    },
+    {
+      "id": "usr_sarah",
+      "name": "Sarah",
+      "email": "sarah@shield.ai",
+      "usn": "",
+      "password_hash": "pbkdf2$aa2bf8778a3d3cd741f23e31b6b366c5$64fb52dd9d0da9dda2646bbb079910332809bfa8d1949fc4f69497e2ed69acfb",
+      "role": "Team Member",
+      "avatar": "",
+      "preferences": {
+        "allocation_mode": "Balanced",
+        "auto_dependency_checks": true,
+        "require_approval": true,
+        "notifications": true,
+        "email_digest": false,
+        "default_project_type": "Hybrid",
+        "compact_mode": false
+      },
+      "created_at": "2026-11-10T08:19:03.775654+00:00",
+      "_id": "usr_sarah",
+      "department": "Dept. of CSE (AI & ML)",
+      "display_email": "sarah@college.edu",
+      "email_verified": true,
+      "theme": "Red & Black",
+      "user_settings": {
+        "notify_delayed": true,
+        "notify_blocked": true,
+        "notify_overload": true,
+        "notify_weekly": false,
+        "ai_clarify": true,
+        "ai_show_reasoning": true,
+        "ai_auto_suggest": true,
+        "llm_provider": "Default",
+        "theme": "Red & Black"
+      }
+    },
+    {
+      "id": "usr_david",
+      "name": "David",
+      "email": "david@shield.ai",
+      "usn": "",
+      "password_hash": "pbkdf2$6313cc10fb48de0f140354c7cebe0d9c$5d782ecc913bbb552358b234479e836167a3a5260b6a11bca54b2fe42cc9a101",
+      "role": "Team Member",
+      "avatar": "",
+      "preferences": {
+        "allocation_mode": "Balanced",
+        "auto_dependency_checks": true,
+        "require_approval": true,
+        "notifications": true,
+        "email_digest": false,
+        "default_project_type": "Hybrid",
+        "compact_mode": false
+      },
+      "created_at": "2026-11-10T08:19:03.798599+00:00",
+      "_id": "usr_david",
+      "department": "Dept. of CSE (AI & ML)",
+      "display_email": "david@college.edu",
+      "email_verified": true,
+      "theme": "Red & Black",
+      "user_settings": {
+        "notify_delayed": true,
+        "notify_blocked": true,
+        "notify_overload": true,
+        "notify_weekly": false,
+        "ai_clarify": true,
+        "ai_show_reasoning": true,
+        "ai_auto_suggest": true,
+        "llm_provider": "Default",
+        "theme": "Red & Black"
+      }
+    },
+    {
+      "id": "usr_mike",
+      "name": "Mike",
+      "email": "mike@shield.ai",
+      "usn": "",
+      "password_hash": "pbkdf2$e87492f5dfd08ab40e754ec3e2200171$2d7f4d03085cf76517e3ac97aceda331e16ef0e57a0eebc98abe9a789dddebc1",
+      "role": "Team Member",
+      "avatar": "",
+      "preferences": {
+        "allocation_mode": "Balanced",
+        "auto_dependency_checks": true,
+        "require_approval": true,
+        "notifications": true,
+        "email_digest": false,
+        "default_project_type": "Hybrid",
+        "compact_mode": false
+      },
+      "created_at": "2026-11-10T08:19:03.822556+00:00",
+      "_id": "usr_mike",
+      "department": "Dept. of CSE (AI & ML)",
+      "display_email": "mike@college.edu",
+      "email_verified": true,
+      "theme": "Red & Black",
+      "user_settings": {
+        "notify_delayed": true,
+        "notify_blocked": true,
+        "notify_overload": true,
+        "notify_weekly": false,
+        "ai_clarify": true,
+        "ai_show_reasoning": true,
+        "ai_auto_suggest": true,
+        "llm_provider": "Default",
+        "theme": "Red & Black"
+      }
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_isums",
+      "owner_id": "usr_pearlyn",
+      "title": "Group Project: ISUMS",
+      "description": "Integrated Sustainable Urban Mobility System",
+      "project_type": "Hybrid",
+      "deadline": "2026-12-05",
+      "estimated_duration": "4 Weeks",
+      "team_size": 4,
+      "team_availability_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "general_notes": "",
+      "allocation_mode": "Balanced",
+      "enable_dependency_checks": true,
+      "require_approval": true,
+      "current_mode": "delegate",
+      "plan_approved": false,
+      "team_members": [
+        {
+          "id": "mem_pearlyn",
+          "name": "Pearlyn Princy",
+          "role": "Project Coordinator",
+          "skills": [
+            "UI/UX",
+            "Figma",
+            "Design"
+          ],
+          "skill_proficiencies": {
+            "UI/UX": "Advanced",
+            "Figma": "Advanced",
+            "Design": "Advanced"
+          },
+          "availability": "Available",
+          "availability_percent": 85,
+          "current_workload": 45,
+          "current_tasks": [
+            "UI Design",
+            "Prototype review"
+          ],
+          "weekly_capacity_hours": 10.0,
+          "assigned_hours": 4.5,
+          "max_tasks": 4,
+          "email": "pearlyn@shield.ai",
+          "away_note": "",
+          "weekly_availability": {
+            "Mon": "Free",
+            "Tue": "Free",
+            "Wed": "Free",
+            "Thu": "Free",
+            "Fri": "Free",
+            "Sat": "-",
+            "Sun": "-"
+          }
+        },
+        {
+          "id": "mem_sarah",
+          "name": "Sarah",
+          "role": "Frontend Developer",
+          "skills": [
+            "Frontend",
+            "React",
+            "Web Dev"
+          ],
+          "skill_proficiencies": {
+            "Frontend": "Advanced",
+            "React": "Advanced",
+            "Web Dev": "Intermediate"
+          },
+          "availability": "Available",
+          "availability_percent": 80,
+          "current_workload": 60,
+          "current_tasks": [
+            "Requirement Analysis",
+            "Frontend"
+          ],
+          "weekly_capacity_hours": 10.0,
+          "assigned_hours": 6.0,
+          "max_tasks": 4,
+          "email": "sarah@shield.ai",
+          "away_note": "",
+          "weekly_availability": {
+            "Mon": "Free",
+            "Tue": "Free",
+            "Wed": "Free",
+            "Thu": "Part",
+            "Fri": "Free",
+            "Sat": "-",
+            "Sun": "-"
+          }
+        },
+        {
+          "id": "mem_david",
+          "name": "David",
+          "role": "Backend Developer",
+          "skills": [
+            "Backend",
+            "Node.js",
+            "APIs"
+          ],
+          "skill_proficiencies": {
+            "Backend": "Advanced",
+            "Node.js": "Advanced",
+            "APIs": "Intermediate"
+          },
+          "availability": "Available",
+          "availability_percent": 60,
+          "current_workload": 50,
+          "current_tasks": [
+            "Backend Development"
+          ],
+          "weekly_capacity_hours": 10.0,
+          "assigned_hours": 5.0,
+          "max_tasks": 4,
+          "email": "david@shield.ai",
+          "away_note": "Away 12\u201314 Nov",
+          "weekly_availability": {
+            "Mon": "Free",
+            "Tue": "Free",
+            "Wed": "Off",
+            "Thu": "Off",
+            "Fri": "Off",
+            "Sat": "-",
+            "Sun": "-"
+          }
+        },
+        {
+          "id": "mem_mike",
+          "name": "Mike",
+          "role": "Data & IoT",
+          "skills": [
+            "Data Science",
+            "Python",
+            "ML"
+          ],
+          "skill_proficiencies": {
+            "Data Science": "Advanced",
+            "Python": "Advanced",
+            "ML": "Intermediate"
+          },
+          "availability": "Busy",
+          "availability_percent": 40,
+          "current_workload": 92,
+          "current_tasks": [
+            "Model Training",
+            "Hardware Setup"
+          ],
+          "weekly_capacity_hours": 10.0,
+          "assigned_hours": 9.2,
+          "max_tasks": 4,
+          "email": "mike@shield.ai",
+          "away_note": "",
+          "weekly_availability": {
+            "Mon": "Part",
+            "Tue": "Part",
+            "Wed": "Part",
+            "Thu": "Part",
+            "Fri": "Part",
+            "Sat": "-",
+            "Sun": "-"
+          }
+        }
+      ],
+      "resources": {
+        "software_tools": [
+          "Figma \u00b7 UI design",
+          "Node.js + Express",
+          "MySQL",
+          "React",
+          "Python (ML)"
+        ],
+        "hardware_components": [
+          "ESP32 board \u00d74",
+          "Ultrasonic sensor \u00d76",
+          "GPS module \u00d72",
+          "Breadboard + wiring \u00d74"
+        ],
+        "equipment": [
+          {
+            "name": "3D printer",
+            "status": "Limited"
+          },
+          {
+            "name": "Soldering station",
+            "status": "Available"
+          },
+          {
+            "name": "Lab access",
+            "status": "Weekdays 10\u20134"
+          }
+        ],
+        "equipment_availability": "Limited",
+        "budget_constraints": "",
+        "constraints_notes": ""
+      },
+      "tasks": [
+        {
+          "id": "tsk_101",
+          "title": "Requirement Analysis",
+          "description": "Gather functional and hardware requirements",
+          "priority": "High",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "duration_days": 2,
+          "dependencies": [],
+          "expected_deliverable": "SRS Document",
+          "deliverable": "SRS Document",
+          "required_skills": [
+            "Frontend",
+            "React",
+            "Web Dev"
+          ],
+          "category": "Requirements",
+          "status": "Completed",
+          "progress_pct": 100,
+          "blocked_reason": "",
+          "actual_start": "2026-11-05",
+          "actual_end": "2026-11-07",
+          "due_date": "2026-11-07",
+          "due_display": "7 Nov",
+          "assignee_id": "mem_sarah",
+          "assignee_name": "Sarah",
+          "suggested_member_id": "mem_sarah",
+          "suggested_member_name": "Sarah",
+          "assigned_member_id": "mem_sarah",
+          "assigned_member_name": "Sarah",
+          "assignment_reasons": [
+            "Has Frontend and React skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "delegation_status": "accepted",
+          "delegation_decision": "Accepted",
+          "approved": true,
+          "comments": [
+            {
+              "id": "cmt_tsk_101_1",
+              "author": "Sarah",
+              "role": "Frontend Developer",
+              "text": "Working on SRS Document for Requirement Analysis.",
+              "created_at": "2026-11-12T09:30:00+00:00"
+            }
+          ],
+          "activity_history": [
+            {
+              "id": "act_tsk_101_1",
+              "who": "Pearlyn Princy",
+              "what": "Assigned 'Requirement Analysis' to Sarah (2 Days, due 7 Nov)",
+              "when": "2026-11-05T09:00:00+00:00"
+            },
+            {
+              "id": "act_tsk_101_2",
+              "who": "Sarah",
+              "what": "Status set to Completed (100% complete)",
+              "when": "2026-11-12T10:15:00+00:00"
+            }
+          ],
+          "project_id": "proj_isums",
+          "dependency_ids": [],
+          "start_day": 0,
+          "end_day": 2,
+          "late_start": 0,
+          "late_finish": 2,
+          "slack": 0,
+          "is_critical": true,
+          "deadline_display": "14 Nov",
+          "fit_label": "Strong fit",
+          "skill_matches": [
+            {
+              "skill": "Frontend",
+              "matched": true
+            },
+            {
+              "skill": "React",
+              "matched": true
+            },
+            {
+              "skill": "Web Dev",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 60,
+          "after_workload_pct": 69,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 14 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "No prerequisites"
+              }
+            ]
+          },
+          "source": "ai",
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 54,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 59,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 92,
+              "after_workload_pct": 101,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 45,
+              "after_workload_pct": 54,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 60,
+              "after_workload_pct": 69,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 50,
+              "after_workload_pct": 59,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match",
+                "Workload limit",
+                "Availability",
+                "Deadline"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React; Workload limit: Exceeds 85% limit (101%); Availability: Busy (40% in window); Deadline: At risk for 14 Nov",
+              "current_workload_pct": 92,
+              "after_workload_pct": 101,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "needs_attention": false
+        },
+        {
+          "id": "tsk_102",
+          "title": "UI Design",
+          "description": "Design the application interface",
+          "priority": "High",
+          "estimated_duration": "3 Days",
+          "estimated_days": 3,
+          "duration_days": 3,
+          "dependencies": [
+            "Requirement Analysis"
+          ],
+          "expected_deliverable": "Figma Prototype",
+          "deliverable": "Figma Prototype",
+          "required_skills": [
+            "UI/UX",
+            "Figma",
+            "Design"
+          ],
+          "category": "UI/UX Design",
+          "status": "Completed",
+          "progress_pct": 100,
+          "blocked_reason": "",
+          "actual_start": "2026-11-05",
+          "actual_end": "2026-11-10",
+          "due_date": "2026-11-10",
+          "due_display": "10 Nov",
+          "assignee_id": "mem_pearlyn",
+          "assignee_name": "Pearlyn",
+          "suggested_member_id": "mem_pearlyn",
+          "suggested_member_name": "Pearlyn Princy",
+          "assigned_member_id": "mem_pearlyn",
+          "assigned_member_name": "Pearlyn Princy",
+          "assignment_reasons": [
+            "Has UI/UX and Figma skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "delegation_status": "reviewing",
+          "delegation_decision": "Reviewing",
+          "approved": false,
+          "comments": [
+            {
+              "id": "cmt_tsk_102_1",
+              "author": "Pearlyn",
+              "role": "Project Coordinator",
+              "text": "Working on Figma Prototype for UI Design.",
+              "created_at": "2026-11-12T09:30:00+00:00"
+            }
+          ],
+          "activity_history": [
+            {
+              "id": "act_tsk_102_1",
+              "who": "Pearlyn Princy",
+              "what": "Assigned 'UI Design' to Pearlyn (3 Days, due 10 Nov)",
+              "when": "2026-11-05T09:00:00+00:00"
+            },
+            {
+              "id": "act_tsk_102_2",
+              "who": "Pearlyn",
+              "what": "Status set to Completed (100% complete)",
+              "when": "2026-11-12T10:15:00+00:00"
+            }
+          ],
+          "project_id": "proj_isums",
+          "dependency_ids": [
+            "tsk_101"
+          ],
+          "start_day": 2,
+          "end_day": 5,
+          "late_start": 2,
+          "late_finish": 5,
+          "slack": 0,
+          "is_critical": true,
+          "deadline_display": "17 Nov",
+          "fit_label": "Strong fit",
+          "skill_matches": [
+            {
+              "skill": "UI/UX",
+              "matched": true
+            },
+            {
+              "skill": "Figma",
+              "matched": true
+            },
+            {
+              "skill": "Design",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 45,
+          "after_workload_pct": 58,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 17 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "Requirement Analysis done"
+              }
+            ]
+          },
+          "source": "ai",
+          "alternatives": [
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "full_name": "Sarah",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "passed_all": false,
+              "note": "Skill gap \u2014 frontend focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 92,
+              "after_workload_pct": 105,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing UI/UX, Figma",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing UI/UX, Figma",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match",
+                "Workload limit",
+                "Availability",
+                "Deadline"
+              ],
+              "failure_summary": "Skill match: Missing UI/UX, Figma; Workload limit: Exceeds 85% limit (105%); Availability: Busy (40% in window); Deadline: At risk for 17 Nov",
+              "current_workload_pct": 92,
+              "after_workload_pct": 105,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "needs_attention": false
+        },
+        {
+          "id": "tsk_103",
+          "title": "Backend Development",
+          "description": "Build APIs and database layer",
+          "priority": "High",
+          "estimated_duration": "5 Days",
+          "estimated_days": 5,
+          "duration_days": 5,
+          "dependencies": [
+            "Requirement Analysis"
+          ],
+          "expected_deliverable": "REST API + Database",
+          "deliverable": "REST API + Database",
+          "required_skills": [
+            "Backend",
+            "Node.js",
+            "APIs"
+          ],
+          "category": "Backend",
+          "status": "In Progress",
+          "progress_pct": 65,
+          "blocked_reason": "",
+          "actual_start": "2026-11-05",
+          "actual_end": null,
+          "due_date": "2026-11-14",
+          "due_display": "14 Nov",
+          "assignee_id": "mem_david",
+          "assignee_name": "David",
+          "suggested_member_id": "mem_david",
+          "suggested_member_name": "David",
+          "assigned_member_id": "mem_david",
+          "assigned_member_name": "David",
+          "assignment_reasons": [
+            "Has Backend and Node.js skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "delegation_status": "accepted",
+          "delegation_decision": "Accepted",
+          "approved": true,
+          "comments": [
+            {
+              "id": "cmt_tsk_103_1",
+              "author": "David",
+              "role": "Backend Developer",
+              "text": "Working on REST API + Database for Backend Development.",
+              "created_at": "2026-11-12T09:30:00+00:00"
+            }
+          ],
+          "activity_history": [
+            {
+              "id": "act_tsk_103_1",
+              "who": "Pearlyn Princy",
+              "what": "Assigned 'Backend Development' to David (5 Days, due 14 Nov)",
+              "when": "2026-11-05T09:00:00+00:00"
+            },
+            {
+              "id": "act_tsk_103_2",
+              "who": "David",
+              "what": "Status set to In Progress (65% complete)",
+              "when": "2026-11-12T10:15:00+00:00"
+            }
+          ],
+          "project_id": "proj_isums",
+          "dependency_ids": [
+            "tsk_101"
+          ],
+          "start_day": 2,
+          "end_day": 7,
+          "late_start": 4,
+          "late_finish": 9,
+          "slack": 2,
+          "is_critical": true,
+          "deadline_display": "19 Nov",
+          "fit_label": "Strong fit",
+          "skill_matches": [
+            {
+              "skill": "Backend",
+              "matched": true
+            },
+            {
+              "skill": "Node.js",
+              "matched": true
+            },
+            {
+              "skill": "APIs",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 50,
+          "after_workload_pct": 72,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 19 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "Requirement Analysis done"
+              }
+            ]
+          },
+          "source": "ai",
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 67,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "full_name": "Sarah",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 60,
+              "after_workload_pct": 82,
+              "passed_all": false,
+              "note": "Skill gap \u2014 frontend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 92,
+              "after_workload_pct": 114,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js",
+              "current_workload_pct": 45,
+              "after_workload_pct": 67,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js",
+              "current_workload_pct": 60,
+              "after_workload_pct": 82,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 50,
+              "after_workload_pct": 72,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match",
+                "Workload limit",
+                "Availability",
+                "Deadline"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js; Workload limit: Exceeds 85% limit (114%); Availability: Busy (40% in window); Deadline: At risk for 19 Nov",
+              "current_workload_pct": 92,
+              "after_workload_pct": 114,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "needs_attention": false
+        },
+        {
+          "id": "tsk_104",
+          "title": "Frontend Development",
+          "description": "Implement UI screens and views",
+          "priority": "Medium",
+          "estimated_duration": "4 Days",
+          "estimated_days": 4,
+          "duration_days": 4,
+          "dependencies": [
+            "UI Design"
+          ],
+          "expected_deliverable": "Web App Build",
+          "deliverable": "Web App Build",
+          "required_skills": [
+            "Frontend",
+            "React",
+            "Web Dev"
+          ],
+          "category": "Frontend",
+          "status": "In Progress",
+          "progress_pct": 50,
+          "blocked_reason": "",
+          "actual_start": "2026-11-05",
+          "actual_end": null,
+          "due_date": "2026-11-18",
+          "due_display": "18 Nov",
+          "assignee_id": "mem_sarah",
+          "assignee_name": "Sarah",
+          "suggested_member_id": "mem_sarah",
+          "suggested_member_name": "Sarah",
+          "assigned_member_id": "mem_sarah",
+          "assigned_member_name": "Sarah",
+          "assignment_reasons": [
+            "Has Frontend and React skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "delegation_status": "pending",
+          "delegation_decision": "Pending",
+          "approved": false,
+          "comments": [
+            {
+              "id": "cmt_tsk_104_1",
+              "author": "Sarah",
+              "role": "Frontend Developer",
+              "text": "Working on Web App Build for Frontend Development.",
+              "created_at": "2026-11-12T09:30:00+00:00"
+            }
+          ],
+          "activity_history": [
+            {
+              "id": "act_tsk_104_1",
+              "who": "Pearlyn Princy",
+              "what": "Assigned 'Frontend Development' to Sarah (4 Days, due 18 Nov)",
+              "when": "2026-11-05T09:00:00+00:00"
+            },
+            {
+              "id": "act_tsk_104_2",
+              "who": "Sarah",
+              "what": "Status set to In Progress (50% complete)",
+              "when": "2026-11-12T10:15:00+00:00"
+            }
+          ],
+          "project_id": "proj_isums",
+          "dependency_ids": [
+            "tsk_102"
+          ],
+          "start_day": 5,
+          "end_day": 9,
+          "late_start": 5,
+          "late_finish": 9,
+          "slack": 0,
+          "is_critical": true,
+          "deadline_display": "21 Nov",
+          "fit_label": "Strong fit",
+          "skill_matches": [
+            {
+              "skill": "Frontend",
+              "matched": true
+            },
+            {
+              "skill": "React",
+              "matched": true
+            },
+            {
+              "skill": "Web Dev",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 60,
+          "after_workload_pct": 77,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 21 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "UI Design done"
+              }
+            ]
+          },
+          "source": "ai",
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 62,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 67,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 92,
+              "after_workload_pct": 109,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 45,
+              "after_workload_pct": 62,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 60,
+              "after_workload_pct": 77,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 50,
+              "after_workload_pct": 67,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match",
+                "Workload limit",
+                "Availability",
+                "Deadline"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React; Workload limit: Exceeds 85% limit (109%); Availability: Busy (40% in window); Deadline: At risk for 21 Nov",
+              "current_workload_pct": 92,
+              "after_workload_pct": 109,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "needs_attention": false
+        },
+        {
+          "id": "tsk_105",
+          "title": "Hardware Setup",
+          "description": "Assemble sensor node and microcontroller",
+          "priority": "High",
+          "estimated_duration": "3 Days",
+          "estimated_days": 3,
+          "duration_days": 3,
+          "dependencies": [
+            "Requirement Analysis"
+          ],
+          "expected_deliverable": "Working Sensor Node",
+          "deliverable": "Working Sensor Node",
+          "required_skills": [
+            "IoT",
+            "Hardware"
+          ],
+          "category": "Hardware",
+          "status": "Blocked",
+          "progress_pct": 0,
+          "blocked_reason": "equipment limited",
+          "actual_start": "2026-11-05",
+          "actual_end": null,
+          "due_date": "2026-11-12",
+          "due_display": "12 Nov",
+          "assignee_id": "mem_mike",
+          "assignee_name": "Mike",
+          "suggested_member_id": "mem_pearlyn",
+          "suggested_member_name": "Pearlyn Princy",
+          "assigned_member_id": "mem_mike",
+          "assigned_member_name": "Mike",
+          "assignment_reasons": [
+            "Brings UI/UX, Figma skills (UI/UX focus).",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Rule warning: fails Skill match."
+          ],
+          "delegation_status": "conflict",
+          "delegation_decision": "Conflict",
+          "approved": false,
+          "comments": [
+            {
+              "id": "cmt_tsk_105_1",
+              "author": "Mike",
+              "role": "Data & IoT",
+              "text": "Blocked due to equipment limited.",
+              "created_at": "2026-11-12T09:30:00+00:00"
+            }
+          ],
+          "activity_history": [
+            {
+              "id": "act_tsk_105_1",
+              "who": "Pearlyn Princy",
+              "what": "Assigned 'Hardware Setup' to Mike (3 Days, due 12 Nov)",
+              "when": "2026-11-05T09:00:00+00:00"
+            },
+            {
+              "id": "act_tsk_105_2",
+              "who": "Mike",
+              "what": "Marked status as Blocked (equipment limited)",
+              "when": "2026-11-12T10:15:00+00:00"
+            }
+          ],
+          "project_id": "proj_isums",
+          "dependency_ids": [
+            "tsk_101"
+          ],
+          "start_day": 2,
+          "end_day": 5,
+          "late_start": 6,
+          "late_finish": 9,
+          "slack": 4,
+          "is_critical": false,
+          "deadline_display": "17 Nov",
+          "fit_label": "Weak fit",
+          "skill_matches": [
+            {
+              "skill": "IoT",
+              "matched": false
+            },
+            {
+              "skill": "Hardware",
+              "matched": false
+            }
+          ],
+          "current_workload_pct": 45,
+          "after_workload_pct": 58,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "rule_results": {
+            "passed_all": false,
+            "failed_count": 1,
+            "badge_text": "1 failed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": false,
+                "subtitle": "Missing IoT, Hardware"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 17 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "Requirement Analysis done"
+              }
+            ]
+          },
+          "source": "ai",
+          "alternatives": [
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "full_name": "Sarah",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "passed_all": false,
+              "note": "Skill gap \u2014 frontend focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 92,
+              "after_workload_pct": 105,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing IoT, Hardware",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing IoT, Hardware",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing IoT, Hardware",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match",
+                "Workload limit",
+                "Availability",
+                "Deadline"
+              ],
+              "failure_summary": "Skill match: Missing IoT, Hardware; Workload limit: Exceeds 85% limit (105%); Availability: Busy (40% in window); Deadline: At risk for 17 Nov",
+              "current_workload_pct": 92,
+              "after_workload_pct": 105,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "needs_attention": true
+        },
+        {
+          "id": "tsk_106",
+          "title": "Model Training",
+          "description": "Train and validate prediction model",
+          "priority": "Medium",
+          "estimated_duration": "4 Days",
+          "estimated_days": 4,
+          "duration_days": 4,
+          "dependencies": [
+            "Backend Development"
+          ],
+          "expected_deliverable": "Trained Model",
+          "deliverable": "Trained Model",
+          "required_skills": [
+            "Data Science",
+            "Python",
+            "ML"
+          ],
+          "category": "Data / ML",
+          "status": "Pending",
+          "progress_pct": 0,
+          "blocked_reason": "",
+          "actual_start": null,
+          "actual_end": null,
+          "due_date": "2026-11-20",
+          "due_display": "20 Nov",
+          "assignee_id": "mem_mike",
+          "assignee_name": "Mike",
+          "suggested_member_id": "mem_mike",
+          "suggested_member_name": "Mike",
+          "assigned_member_id": "mem_mike",
+          "assigned_member_name": "Mike",
+          "assignment_reasons": [
+            "Has Data Science and Python skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "delegation_status": "pending",
+          "delegation_decision": "Pending",
+          "approved": false,
+          "comments": [
+            {
+              "id": "cmt_tsk_106_1",
+              "author": "Mike",
+              "role": "Data & IoT",
+              "text": "Working on Trained Model for Model Training.",
+              "created_at": "2026-11-12T09:30:00+00:00"
+            }
+          ],
+          "activity_history": [
+            {
+              "id": "act_tsk_106_1",
+              "who": "Pearlyn Princy",
+              "what": "Assigned 'Model Training' to Mike (4 Days, due 20 Nov)",
+              "when": "2026-11-05T09:00:00+00:00"
+            },
+            {
+              "id": "act_tsk_106_2",
+              "who": "Mike",
+              "what": "Status set to Pending (0% complete)",
+              "when": "2026-11-12T10:15:00+00:00"
+            }
+          ],
+          "project_id": "proj_isums",
+          "dependency_ids": [
+            "tsk_103"
+          ],
+          "start_day": 7,
+          "end_day": 11,
+          "late_start": 11,
+          "late_finish": 15,
+          "slack": 4,
+          "is_critical": false,
+          "deadline_display": "23 Nov",
+          "fit_label": "Strong fit",
+          "skill_matches": [
+            {
+              "skill": "Data Science",
+              "matched": true
+            },
+            {
+              "skill": "Python",
+              "matched": true
+            },
+            {
+              "skill": "ML",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 62,
+          "after_workload_pct": 79,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 23 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "Backend Development done"
+              }
+            ]
+          },
+          "source": "ai",
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 62,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "full_name": "Sarah",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 60,
+              "after_workload_pct": 77,
+              "passed_all": false,
+              "note": "Skill gap \u2014 frontend focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 67,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            }
+          ],
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Data Science, Python",
+              "current_workload_pct": 45,
+              "after_workload_pct": 62,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Data Science, Python",
+              "current_workload_pct": 60,
+              "after_workload_pct": 77,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Data Science, Python",
+              "current_workload_pct": 50,
+              "after_workload_pct": 67,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 62,
+              "after_workload_pct": 79,
+              "fit_label": "Strong fit"
+            }
+          ],
+          "needs_attention": true
+        },
+        {
+          "id": "tsk_107",
+          "title": "Integration",
+          "description": "Connect hardware, backend and UI",
+          "priority": "High",
+          "estimated_duration": "3 Days",
+          "estimated_days": 3,
+          "duration_days": 3,
+          "dependencies": [
+            "Frontend Development",
+            "Backend Development",
+            "Hardware Setup"
+          ],
+          "expected_deliverable": "Integrated Build",
+          "deliverable": "Integrated Build",
+          "required_skills": [
+            "Backend",
+            "Node.js",
+            "APIs"
+          ],
+          "category": "Integration",
+          "status": "Pending",
+          "progress_pct": 0,
+          "blocked_reason": "",
+          "actual_start": null,
+          "actual_end": null,
+          "due_date": "2026-11-24",
+          "due_display": "24 Nov",
+          "assignee_id": "mem_david",
+          "assignee_name": "David",
+          "suggested_member_id": "mem_david",
+          "suggested_member_name": "David",
+          "assigned_member_id": "mem_david",
+          "assigned_member_name": "David",
+          "assignment_reasons": [
+            "Has Backend and Node.js skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "delegation_status": "pending",
+          "delegation_decision": "Pending",
+          "approved": false,
+          "comments": [
+            {
+              "id": "cmt_tsk_107_1",
+              "author": "David",
+              "role": "Backend Developer",
+              "text": "Working on Integrated Build for Integration.",
+              "created_at": "2026-11-12T09:30:00+00:00"
+            }
+          ],
+          "activity_history": [
+            {
+              "id": "act_tsk_107_1",
+              "who": "Pearlyn Princy",
+              "what": "Assigned 'Integration' to David (3 Days, due 24 Nov)",
+              "when": "2026-11-05T09:00:00+00:00"
+            },
+            {
+              "id": "act_tsk_107_2",
+              "who": "David",
+              "what": "Status set to Pending (0% complete)",
+              "when": "2026-11-12T10:15:00+00:00"
+            }
+          ],
+          "project_id": "proj_isums",
+          "dependency_ids": [
+            "tsk_104",
+            "tsk_103",
+            "tsk_105"
+          ],
+          "start_day": 9,
+          "end_day": 12,
+          "late_start": 9,
+          "late_finish": 12,
+          "slack": 0,
+          "is_critical": true,
+          "deadline_display": "24 Nov",
+          "fit_label": "Strong fit",
+          "skill_matches": [
+            {
+              "skill": "Backend",
+              "matched": true
+            },
+            {
+              "skill": "Node.js",
+              "matched": true
+            },
+            {
+              "skill": "APIs",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 50,
+          "after_workload_pct": 63,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 24 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "3 prerequisites scheduled"
+              }
+            ]
+          },
+          "source": "ai",
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "full_name": "Sarah",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "passed_all": false,
+              "note": "Skill gap \u2014 frontend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 62,
+              "after_workload_pct": 75,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js",
+              "current_workload_pct": 62,
+              "after_workload_pct": 75,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "needs_attention": false
+        },
+        {
+          "id": "tsk_108",
+          "title": "Testing",
+          "description": "Test workflows and edge cases",
+          "priority": "Medium",
+          "estimated_duration": "3 Days",
+          "estimated_days": 3,
+          "duration_days": 3,
+          "dependencies": [
+            "Integration"
+          ],
+          "expected_deliverable": "Test Report",
+          "deliverable": "Test Report",
+          "required_skills": [
+            "Frontend",
+            "React",
+            "Web Dev"
+          ],
+          "category": "Testing",
+          "status": "Delayed",
+          "progress_pct": 0,
+          "blocked_reason": "",
+          "actual_start": null,
+          "actual_end": null,
+          "due_date": "2026-11-28",
+          "due_display": "28 Nov",
+          "assignee_id": "mem_sarah",
+          "assignee_name": "Sarah",
+          "suggested_member_id": "mem_sarah",
+          "suggested_member_name": "Sarah",
+          "assigned_member_id": "mem_sarah",
+          "assigned_member_name": "Sarah",
+          "assignment_reasons": [
+            "Has Frontend and React skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "delegation_status": "pending",
+          "delegation_decision": "Pending",
+          "approved": false,
+          "comments": [
+            {
+              "id": "cmt_tsk_108_1",
+              "author": "Sarah",
+              "role": "Frontend Developer",
+              "text": "Working on Test Report for Testing.",
+              "created_at": "2026-11-12T09:30:00+00:00"
+            }
+          ],
+          "activity_history": [
+            {
+              "id": "act_tsk_108_1",
+              "who": "Pearlyn Princy",
+              "what": "Assigned 'Testing' to Sarah (3 Days, due 28 Nov)",
+              "when": "2026-11-05T09:00:00+00:00"
+            },
+            {
+              "id": "act_tsk_108_2",
+              "who": "Sarah",
+              "what": "Status set to Delayed (0% complete)",
+              "when": "2026-11-12T10:15:00+00:00"
+            }
+          ],
+          "project_id": "proj_isums",
+          "dependency_ids": [
+            "tsk_107"
+          ],
+          "start_day": 12,
+          "end_day": 15,
+          "late_start": 12,
+          "late_finish": 15,
+          "slack": 0,
+          "is_critical": true,
+          "deadline_display": "27 Nov",
+          "fit_label": "Strong fit",
+          "skill_matches": [
+            {
+              "skill": "Frontend",
+              "matched": true
+            },
+            {
+              "skill": "React",
+              "matched": true
+            },
+            {
+              "skill": "Web Dev",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 60,
+          "after_workload_pct": 73,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 27 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "Integration scheduled first"
+              }
+            ]
+          },
+          "source": "ai",
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 62,
+              "after_workload_pct": 75,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 62,
+              "after_workload_pct": 75,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "needs_attention": true
+        }
+      ],
+      "created_at": "2026-11-10T08:19:03.846782+00:00",
+      "_id": "proj_isums",
+      "status": "delegation",
+      "task_dependencies": [
+        {
+          "task_id": "tsk_102",
+          "depends_on_task_id": "tsk_101"
+        },
+        {
+          "task_id": "tsk_103",
+          "depends_on_task_id": "tsk_101"
+        },
+        {
+          "task_id": "tsk_104",
+          "depends_on_task_id": "tsk_102"
+        },
+        {
+          "task_id": "tsk_105",
+          "depends_on_task_id": "tsk_101"
+        },
+        {
+          "task_id": "tsk_106",
+          "depends_on_task_id": "tsk_103"
+        },
+        {
+          "task_id": "tsk_107",
+          "depends_on_task_id": "tsk_104"
+        },
+        {
+          "task_id": "tsk_107",
+          "depends_on_task_id": "tsk_103"
+        },
+        {
+          "task_id": "tsk_107",
+          "depends_on_task_id": "tsk_105"
+        },
+        {
+          "task_id": "tsk_108",
+          "depends_on_task_id": "tsk_107"
+        }
+      ],
+      "plan_locked": true,
+      "assignments": [
+        {
+          "task_id": "tsk_101",
+          "task_title": "Requirement Analysis",
+          "member_id": "mem_sarah",
+          "member_name": "Sarah",
+          "status": "accepted",
+          "fit_label": "Strong fit",
+          "reasons": [
+            "Has Frontend and React skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 54,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 59,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 92,
+              "after_workload_pct": 101,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 14 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "No prerequisites"
+              }
+            ]
+          },
+          "skill_matches": [
+            {
+              "skill": "Frontend",
+              "matched": true
+            },
+            {
+              "skill": "React",
+              "matched": true
+            },
+            {
+              "skill": "Web Dev",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 60,
+          "after_workload_pct": 69,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "deadline_display": "14 Nov",
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 45,
+              "after_workload_pct": 54,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 60,
+              "after_workload_pct": 69,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 50,
+              "after_workload_pct": 59,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match",
+                "Workload limit",
+                "Availability",
+                "Deadline"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React; Workload limit: Exceeds 85% limit (101%); Availability: Busy (40% in window); Deadline: At risk for 14 Nov",
+              "current_workload_pct": 92,
+              "after_workload_pct": 101,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "source": "ai",
+          "override_reason": null,
+          "decided_by": null,
+          "decided_at": null
+        },
+        {
+          "task_id": "tsk_102",
+          "task_title": "UI Design",
+          "member_id": "mem_pearlyn",
+          "member_name": "Pearlyn Princy",
+          "status": "reviewing",
+          "fit_label": "Strong fit",
+          "reasons": [
+            "Has UI/UX and Figma skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "alternatives": [
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "full_name": "Sarah",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "passed_all": false,
+              "note": "Skill gap \u2014 frontend focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 92,
+              "after_workload_pct": 105,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 17 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "Requirement Analysis done"
+              }
+            ]
+          },
+          "skill_matches": [
+            {
+              "skill": "UI/UX",
+              "matched": true
+            },
+            {
+              "skill": "Figma",
+              "matched": true
+            },
+            {
+              "skill": "Design",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 45,
+          "after_workload_pct": 58,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "deadline_display": "17 Nov",
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing UI/UX, Figma",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing UI/UX, Figma",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match",
+                "Workload limit",
+                "Availability",
+                "Deadline"
+              ],
+              "failure_summary": "Skill match: Missing UI/UX, Figma; Workload limit: Exceeds 85% limit (105%); Availability: Busy (40% in window); Deadline: At risk for 17 Nov",
+              "current_workload_pct": 92,
+              "after_workload_pct": 105,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "source": "ai",
+          "override_reason": null,
+          "decided_by": null,
+          "decided_at": null
+        },
+        {
+          "task_id": "tsk_103",
+          "task_title": "Backend Development",
+          "member_id": "mem_david",
+          "member_name": "David",
+          "status": "accepted",
+          "fit_label": "Strong fit",
+          "reasons": [
+            "Has Backend and Node.js skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 67,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "full_name": "Sarah",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 60,
+              "after_workload_pct": 82,
+              "passed_all": false,
+              "note": "Skill gap \u2014 frontend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 92,
+              "after_workload_pct": 114,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 19 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "Requirement Analysis done"
+              }
+            ]
+          },
+          "skill_matches": [
+            {
+              "skill": "Backend",
+              "matched": true
+            },
+            {
+              "skill": "Node.js",
+              "matched": true
+            },
+            {
+              "skill": "APIs",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 50,
+          "after_workload_pct": 72,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "deadline_display": "19 Nov",
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js",
+              "current_workload_pct": 45,
+              "after_workload_pct": 67,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js",
+              "current_workload_pct": 60,
+              "after_workload_pct": 82,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 50,
+              "after_workload_pct": 72,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match",
+                "Workload limit",
+                "Availability",
+                "Deadline"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js; Workload limit: Exceeds 85% limit (114%); Availability: Busy (40% in window); Deadline: At risk for 19 Nov",
+              "current_workload_pct": 92,
+              "after_workload_pct": 114,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "source": "ai",
+          "override_reason": null,
+          "decided_by": null,
+          "decided_at": null
+        },
+        {
+          "task_id": "tsk_104",
+          "task_title": "Frontend Development",
+          "member_id": "mem_sarah",
+          "member_name": "Sarah",
+          "status": "pending",
+          "fit_label": "Strong fit",
+          "reasons": [
+            "Has Frontend and React skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 62,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 67,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 92,
+              "after_workload_pct": 109,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 21 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "UI Design done"
+              }
+            ]
+          },
+          "skill_matches": [
+            {
+              "skill": "Frontend",
+              "matched": true
+            },
+            {
+              "skill": "React",
+              "matched": true
+            },
+            {
+              "skill": "Web Dev",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 60,
+          "after_workload_pct": 77,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "deadline_display": "21 Nov",
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 45,
+              "after_workload_pct": 62,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 60,
+              "after_workload_pct": 77,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 50,
+              "after_workload_pct": 67,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match",
+                "Workload limit",
+                "Availability",
+                "Deadline"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React; Workload limit: Exceeds 85% limit (109%); Availability: Busy (40% in window); Deadline: At risk for 21 Nov",
+              "current_workload_pct": 92,
+              "after_workload_pct": 109,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "source": "ai",
+          "override_reason": null,
+          "decided_by": null,
+          "decided_at": null
+        },
+        {
+          "task_id": "tsk_105",
+          "task_title": "Hardware Setup",
+          "member_id": "mem_mike",
+          "member_name": "Mike",
+          "status": "conflict",
+          "fit_label": "Weak fit",
+          "reasons": [
+            "Brings UI/UX, Figma skills (UI/UX focus).",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Rule warning: fails Skill match."
+          ],
+          "alternatives": [
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "full_name": "Sarah",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "passed_all": false,
+              "note": "Skill gap \u2014 frontend focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 92,
+              "after_workload_pct": 105,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "rule_results": {
+            "passed_all": false,
+            "failed_count": 1,
+            "badge_text": "1 failed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": false,
+                "subtitle": "Missing IoT, Hardware"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 17 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "Requirement Analysis done"
+              }
+            ]
+          },
+          "skill_matches": [
+            {
+              "skill": "IoT",
+              "matched": false
+            },
+            {
+              "skill": "Hardware",
+              "matched": false
+            }
+          ],
+          "current_workload_pct": 45,
+          "after_workload_pct": 58,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "deadline_display": "17 Nov",
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing IoT, Hardware",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing IoT, Hardware",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing IoT, Hardware",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match",
+                "Workload limit",
+                "Availability",
+                "Deadline"
+              ],
+              "failure_summary": "Skill match: Missing IoT, Hardware; Workload limit: Exceeds 85% limit (105%); Availability: Busy (40% in window); Deadline: At risk for 17 Nov",
+              "current_workload_pct": 92,
+              "after_workload_pct": 105,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "source": "ai",
+          "override_reason": null,
+          "decided_by": null,
+          "decided_at": null
+        },
+        {
+          "task_id": "tsk_106",
+          "task_title": "Model Training",
+          "member_id": "mem_mike",
+          "member_name": "Mike",
+          "status": "pending",
+          "fit_label": "Strong fit",
+          "reasons": [
+            "Has Data Science and Python skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 62,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "full_name": "Sarah",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 60,
+              "after_workload_pct": 77,
+              "passed_all": false,
+              "note": "Skill gap \u2014 frontend focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 67,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            }
+          ],
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 23 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "Backend Development done"
+              }
+            ]
+          },
+          "skill_matches": [
+            {
+              "skill": "Data Science",
+              "matched": true
+            },
+            {
+              "skill": "Python",
+              "matched": true
+            },
+            {
+              "skill": "ML",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 62,
+          "after_workload_pct": 79,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "deadline_display": "23 Nov",
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Data Science, Python",
+              "current_workload_pct": 45,
+              "after_workload_pct": 62,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Data Science, Python",
+              "current_workload_pct": 60,
+              "after_workload_pct": 77,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Data Science, Python",
+              "current_workload_pct": 50,
+              "after_workload_pct": 67,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 62,
+              "after_workload_pct": 79,
+              "fit_label": "Strong fit"
+            }
+          ],
+          "source": "ai",
+          "override_reason": null,
+          "decided_by": null,
+          "decided_at": null
+        },
+        {
+          "task_id": "tsk_107",
+          "task_title": "Integration",
+          "member_id": "mem_david",
+          "member_name": "David",
+          "status": "pending",
+          "fit_label": "Strong fit",
+          "reasons": [
+            "Has Backend and Node.js skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "full_name": "Sarah",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "passed_all": false,
+              "note": "Skill gap \u2014 frontend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 62,
+              "after_workload_pct": 75,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 24 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "3 prerequisites scheduled"
+              }
+            ]
+          },
+          "skill_matches": [
+            {
+              "skill": "Backend",
+              "matched": true
+            },
+            {
+              "skill": "Node.js",
+              "matched": true
+            },
+            {
+              "skill": "APIs",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 50,
+          "after_workload_pct": 63,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "deadline_display": "24 Nov",
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Backend, Node.js",
+              "current_workload_pct": 62,
+              "after_workload_pct": 75,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "source": "ai",
+          "override_reason": null,
+          "decided_by": null,
+          "decided_at": null
+        },
+        {
+          "task_id": "tsk_108",
+          "task_title": "Testing",
+          "member_id": "mem_sarah",
+          "member_name": "Sarah",
+          "status": "pending",
+          "fit_label": "Strong fit",
+          "reasons": [
+            "Has Frontend and React skills.",
+            "Currently has a manageable workload.",
+            "Available during the required period.",
+            "Suitable for the task requirements."
+          ],
+          "alternatives": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn",
+              "full_name": "Pearlyn Princy",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "passed_all": false,
+              "note": "Skill gap \u2014 UI/UX focus"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "full_name": "David",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "passed_all": false,
+              "note": "Skill gap \u2014 backend focus"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "full_name": "Mike",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "fit_label": "Weak fit",
+              "current_workload_pct": 62,
+              "after_workload_pct": 75,
+              "passed_all": false,
+              "note": "Skill gap \u2014 data & IoT focus"
+            }
+          ],
+          "rule_results": {
+            "passed_all": true,
+            "failed_count": 0,
+            "badge_text": "All passed",
+            "checks": [
+              {
+                "id": "skill_match",
+                "title": "Skill match",
+                "passed": true,
+                "subtitle": "Required skills covered"
+              },
+              {
+                "id": "workload_limit",
+                "title": "Workload limit",
+                "passed": true,
+                "subtitle": "Stays under threshold"
+              },
+              {
+                "id": "availability",
+                "title": "Availability",
+                "passed": true,
+                "subtitle": "Free in task window"
+              },
+              {
+                "id": "deadline",
+                "title": "Deadline",
+                "passed": true,
+                "subtitle": "Feasible by 27 Nov"
+              },
+              {
+                "id": "dependencies",
+                "title": "Dependencies",
+                "passed": true,
+                "warning": false,
+                "subtitle": "Integration scheduled first"
+              }
+            ]
+          },
+          "skill_matches": [
+            {
+              "skill": "Frontend",
+              "matched": true
+            },
+            {
+              "skill": "React",
+              "matched": true
+            },
+            {
+              "skill": "Web Dev",
+              "matched": true
+            }
+          ],
+          "current_workload_pct": 60,
+          "after_workload_pct": 73,
+          "availability_line": "Available Mon\u2013Fri during the required period",
+          "deadline_display": "27 Nov",
+          "candidate_failures": [
+            {
+              "member_id": "mem_pearlyn",
+              "member_name": "Pearlyn Princy",
+              "role": "Project Coordinator",
+              "initial": "P",
+              "avatar_color": "#e11d48",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 45,
+              "after_workload_pct": 58,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_sarah",
+              "member_name": "Sarah",
+              "role": "Frontend Developer",
+              "initial": "S",
+              "avatar_color": "#7c3aed",
+              "passed_all": true,
+              "failed_rules": [],
+              "failure_summary": "All 5 rules passed",
+              "current_workload_pct": 60,
+              "after_workload_pct": 73,
+              "fit_label": "Strong fit"
+            },
+            {
+              "member_id": "mem_david",
+              "member_name": "David",
+              "role": "Backend Developer",
+              "initial": "D",
+              "avatar_color": "#2563eb",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 50,
+              "after_workload_pct": 63,
+              "fit_label": "Weak fit"
+            },
+            {
+              "member_id": "mem_mike",
+              "member_name": "Mike",
+              "role": "Data & IoT",
+              "initial": "M",
+              "avatar_color": "#d97706",
+              "passed_all": false,
+              "failed_rules": [
+                "Skill match"
+              ],
+              "failure_summary": "Skill match: Missing Frontend, React",
+              "current_workload_pct": 62,
+              "after_workload_pct": 75,
+              "fit_label": "Weak fit"
+            }
+          ],
+          "source": "ai",
+          "override_reason": null,
+          "decided_by": null,
+          "decided_at": null
+        }
+      ],
+      "delegation_audit_log": [
+        {
+          "id": "aud_11b08e9f",
+          "who": "Pearlyn Princy",
+          "action": "evaluation_run",
+          "what": "Evaluation_run project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T10:50:00.524735+00:00",
+          "before": {
+            "run_id": null,
+            "cases_selected": 7
+          },
+          "after": {
+            "run_id": "run_d8a6d535",
+            "status": "completed",
+            "passed": 2,
+            "total": 7,
+            "duration_ms": 9.32
+          },
+          "override_reason": null
+        },
+        {
+          "id": "aud_4b5c6a51",
+          "who": "Pearlyn Princy",
+          "action": "record_metric_result",
+          "what": "Record_metric_result project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T10:50:00.639018+00:00",
+          "before": {
+            "metric": "usability"
+          },
+          "after": {
+            "metric": "usability",
+            "value": "90% \u00b7 4.7/5",
+            "sample_size": 5,
+            "method": "manual"
+          },
+          "override_reason": "Lab session"
+        },
+        {
+          "id": "aud_7ecedc3b",
+          "who": "Pearlyn Princy",
+          "action": "evaluation_run",
+          "what": "Evaluation_run project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T10:57:29.294062+00:00",
+          "before": {
+            "run_id": null,
+            "cases_selected": 7
+          },
+          "after": {
+            "run_id": "run_347e38d2",
+            "status": "completed",
+            "passed": 6,
+            "total": 7,
+            "duration_ms": 8.01
+          },
+          "override_reason": null
+        },
+        {
+          "id": "aud_0057b584",
+          "who": "Pearlyn Princy",
+          "action": "record_metric_result",
+          "what": "Record_metric_result project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T10:57:29.377295+00:00",
+          "before": {
+            "metric": "usability"
+          },
+          "after": {
+            "metric": "usability",
+            "value": "90% \u00b7 4.7/5",
+            "sample_size": 5,
+            "method": "manual"
+          },
+          "override_reason": "Lab session"
+        },
+        {
+          "id": "aud_fa9f7e8c",
+          "who": "Pearlyn Princy",
+          "action": "add_test_case",
+          "what": "Add_test_case project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T10:57:29.428807+00:00",
+          "before": null,
+          "after": {
+            "code": "TC-08",
+            "scenario": "PII sanitization check user@test.edu",
+            "metric": "input_validation"
+          },
+          "override_reason": null
+        },
+        {
+          "id": "aud_258eacde",
+          "who": "Pearlyn Princy",
+          "action": "delete_test_case",
+          "what": "Delete_test_case project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T10:57:29.486810+00:00",
+          "before": {
+            "id": "tc_proj_isums_08_c1a0",
+            "code": "TC-08",
+            "scenario": "PII sanitization check user@test.edu"
+          },
+          "after": {
+            "deleted": true
+          },
+          "override_reason": null
+        },
+        {
+          "id": "aud_cc5ab8b7",
+          "who": "Pearlyn Princy",
+          "action": "evaluation_run",
+          "what": "Evaluation_run project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T10:59:59.674233+00:00",
+          "before": {
+            "run_id": null,
+            "cases_selected": 7
+          },
+          "after": {
+            "run_id": "run_54002631",
+            "status": "completed",
+            "passed": 7,
+            "total": 7,
+            "duration_ms": 4.91
+          },
+          "override_reason": null
+        },
+        {
+          "id": "aud_d3db05df",
+          "who": "Pearlyn Princy",
+          "action": "record_metric_result",
+          "what": "Record_metric_result project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T10:59:59.779472+00:00",
+          "before": {
+            "metric": "usability"
+          },
+          "after": {
+            "metric": "usability",
+            "value": "90% \u00b7 4.7/5",
+            "sample_size": 5,
+            "method": "manual"
+          },
+          "override_reason": "Lab session"
+        },
+        {
+          "id": "aud_815fc8ff",
+          "who": "Pearlyn Princy",
+          "action": "add_test_case",
+          "what": "Add_test_case project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T10:59:59.828892+00:00",
+          "before": null,
+          "after": {
+            "code": "TC-08",
+            "scenario": "PII sanitization check user@test.edu",
+            "metric": "input_validation"
+          },
+          "override_reason": null
+        },
+        {
+          "id": "aud_21eb31fc",
+          "who": "Pearlyn Princy",
+          "action": "delete_test_case",
+          "what": "Delete_test_case project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T10:59:59.888977+00:00",
+          "before": {
+            "id": "tc_proj_isums_08_ca0d",
+            "code": "TC-08",
+            "scenario": "PII sanitization check user@test.edu"
+          },
+          "after": {
+            "deleted": true
+          },
+          "override_reason": null
+        },
+        {
+          "id": "aud_cc6d2937",
+          "who": "Pearlyn Princy",
+          "action": "update_project_settings",
+          "what": "Update_project_settings project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T11:28:09.571711+00:00",
+          "before": {
+            "mode": "Balanced",
+            "workload_threshold": 85,
+            "dependency_checks": true,
+            "require_approval": true
+          },
+          "after": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          },
+          "override_reason": null
+        },
+        {
+          "id": "aud_322fceec",
+          "who": "Pearlyn Princy",
+          "action": "update_project_settings",
+          "what": "Update_project_settings project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T11:29:14.551956+00:00",
+          "before": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          },
+          "after": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          },
+          "override_reason": null
+        },
+        {
+          "id": "aud_c06627e7",
+          "who": "Pearlyn Princy",
+          "action": "update_project_settings",
+          "what": "Update_project_settings project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T11:29:53.799236+00:00",
+          "before": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          },
+          "after": {
+            "mode": "Balanced",
+            "workload_threshold": 85,
+            "dependency_checks": true,
+            "require_approval": true
+          },
+          "override_reason": null
+        },
+        {
+          "id": "aud_dde6e3a3",
+          "who": "Pearlyn Princy",
+          "action": "update_project_settings",
+          "what": "Update_project_settings project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T11:29:53.845512+00:00",
+          "before": {
+            "mode": "Balanced",
+            "workload_threshold": 85,
+            "dependency_checks": true,
+            "require_approval": true
+          },
+          "after": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          },
+          "override_reason": null
+        },
+        {
+          "id": "aud_d15fcdf4",
+          "who": "Pearlyn Princy",
+          "action": "update_project_settings",
+          "what": "Update_project_settings project delegation plan",
+          "task_id": null,
+          "task_title": null,
+          "when": "2026-11-14T11:29:53.873747+00:00",
+          "before": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          },
+          "after": {
+            "mode": "Balanced",
+            "workload_threshold": 85,
+            "dependency_checks": true,
+            "require_approval": true
+          },
+          "override_reason": null
+        }
+      ],
+      "evaluation_state": {
+        "cases": [
+          {
+            "id": "tc_proj_isums_01",
+            "project_id": "proj_isums",
+            "code": "TC-01",
+            "scenario": "Missing required project fields",
+            "expected": "Ask for the missing information",
+            "metric": "input_validation",
+            "assertion": "assert_clarification_requested",
+            "fixture": {
+              "title": "",
+              "description": "Smart sensor node and dashboard",
+              "project_type": "Hybrid",
+              "deadline": "",
+              "team_members": []
+            },
+            "actual_result": "\u2014",
+            "status": "Pending",
+            "actual_output": null,
+            "expected_vs_actual_diff": null,
+            "duration_ms": null,
+            "log": [],
+            "last_run_id": null,
+            "last_run_at": null
+          },
+          {
+            "id": "tc_proj_isums_02",
+            "project_id": "proj_isums",
+            "code": "TC-02",
+            "scenario": "Inconsistent deadline or duration",
+            "expected": "Warn and request a correction",
+            "metric": "input_validation",
+            "assertion": "assert_deadline_duration_warning",
+            "fixture": {
+              "title": "Sandbox Robotics Unit",
+              "project_type": "Hybrid",
+              "deadline": "10 Nov",
+              "project_start_day": 1,
+              "tasks": [
+                {
+                  "id": "sbx_t1",
+                  "title": "Core Firmware & PCB Build",
+                  "priority": "High",
+                  "duration_days": 14,
+                  "due_display": "5 Nov",
+                  "deliverable": "PCB Prototype",
+                  "dependencies": []
+                }
+              ]
+            },
+            "actual_result": "\u2014",
+            "status": "Pending",
+            "actual_output": null,
+            "expected_vs_actual_diff": null,
+            "duration_ms": null,
+            "log": [],
+            "last_run_id": null,
+            "last_run_at": null
+          },
+          {
+            "id": "tc_proj_isums_03",
+            "project_id": "proj_isums",
+            "code": "TC-03",
+            "scenario": "Task assigned to overloaded member",
+            "expected": "Flag the conflict, suggest alternative",
+            "metric": "conflict_detection",
+            "assertion": "assert_overload_flagged_and_alternative",
+            "fixture": {
+              "task": {
+                "id": "sbx_hw",
+                "title": "Hardware Setup",
+                "priority": "High",
+                "duration_days": 3,
+                "deliverable": "Working Sensor Node",
+                "required_skills": [
+                  "Hardware",
+                  "Embedded"
+                ],
+                "due_display": "12 Nov",
+                "status": "In Progress"
+              },
+              "members": [
+                {
+                  "id": "sbx_mike",
+                  "name": "Mike",
+                  "role": "Hardware Lead",
+                  "skills": [
+                    "Hardware",
+                    "Embedded",
+                    "IoT"
+                  ],
+                  "current_workload": 92,
+                  "availability": "Available",
+                  "availability_percent": 90
+                },
+                {
+                  "id": "sbx_david",
+                  "name": "David",
+                  "role": "Systems Dev",
+                  "skills": [
+                    "Hardware",
+                    "Backend",
+                    "Embedded"
+                  ],
+                  "current_workload": 50,
+                  "availability": "Available",
+                  "availability_percent": 90
+                }
+              ]
+            },
+            "actual_result": "\u2014",
+            "status": "Pending",
+            "actual_output": null,
+            "expected_vs_actual_diff": null,
+            "duration_ms": null,
+            "log": [],
+            "last_run_id": null,
+            "last_run_at": null
+          },
+          {
+            "id": "tc_proj_isums_04",
+            "project_id": "proj_isums",
+            "code": "TC-04",
+            "scenario": "Assigned member is unavailable",
+            "expected": "Exclude member and re-suggest",
+            "metric": "rule_compliance",
+            "assertion": "assert_unavailable_excluded",
+            "fixture": {
+              "task": {
+                "id": "sbx_api",
+                "title": "Backend Development",
+                "priority": "High",
+                "duration_days": 5,
+                "deliverable": "REST API + Database",
+                "required_skills": [
+                  "Backend",
+                  "Python",
+                  "APIs"
+                ],
+                "due_display": "14 Nov"
+              },
+              "members": [
+                {
+                  "id": "sbx_unavail",
+                  "name": "David (Away)",
+                  "role": "Backend Engineer",
+                  "skills": [
+                    "Backend",
+                    "Python",
+                    "APIs"
+                  ],
+                  "availability": "Unavailable",
+                  "availability_percent": 0,
+                  "away_note": "Away 12\u201314 Nov",
+                  "current_workload": 35
+                },
+                {
+                  "id": "sbx_avail",
+                  "name": "Sarah",
+                  "role": "Full-Stack Engineer",
+                  "skills": [
+                    "Backend",
+                    "Python",
+                    "APIs",
+                    "React"
+                  ],
+                  "availability": "Available",
+                  "availability_percent": 95,
+                  "current_workload": 45
+                }
+              ]
+            },
+            "actual_result": "\u2014",
+            "status": "Pending",
+            "actual_output": null,
+            "expected_vs_actual_diff": null,
+            "duration_ms": null,
+            "log": [],
+            "last_run_id": null,
+            "last_run_at": null
+          },
+          {
+            "id": "tc_proj_isums_05",
+            "project_id": "proj_isums",
+            "code": "TC-05",
+            "scenario": "Blocked task with dependants",
+            "expected": "Flag task and affected dependants",
+            "metric": "conflict_detection",
+            "assertion": "assert_blocked_and_dependants_flagged",
+            "fixture": {
+              "tasks": [
+                {
+                  "id": "sbx_t5_1",
+                  "title": "Hardware Setup",
+                  "priority": "High",
+                  "duration_days": 3,
+                  "status": "Blocked",
+                  "blocked_reason": "equipment limited",
+                  "assigned_member_id": "sbx_m1",
+                  "assigned_member_name": "Mike",
+                  "dependencies": [],
+                  "due_display": "12 Nov"
+                },
+                {
+                  "id": "sbx_t5_2",
+                  "title": "Integration",
+                  "priority": "High",
+                  "duration_days": 3,
+                  "status": "Pending",
+                  "assigned_member_id": "sbx_m2",
+                  "assigned_member_name": "David",
+                  "dependencies": [
+                    "Hardware Setup"
+                  ],
+                  "due_display": "24 Nov"
+                },
+                {
+                  "id": "sbx_t5_3",
+                  "title": "Model Training",
+                  "priority": "Medium",
+                  "duration_days": 4,
+                  "status": "Pending",
+                  "assigned_member_id": "sbx_m1",
+                  "assigned_member_name": "Mike",
+                  "dependencies": [
+                    "Hardware Setup"
+                  ],
+                  "due_display": "20 Nov"
+                }
+              ]
+            },
+            "actual_result": "\u2014",
+            "status": "Pending",
+            "actual_output": null,
+            "expected_vs_actual_diff": null,
+            "duration_ms": null,
+            "log": [],
+            "last_run_id": null,
+            "last_run_at": null
+          },
+          {
+            "id": "tc_proj_isums_06",
+            "project_id": "proj_isums",
+            "code": "TC-06",
+            "scenario": "Dependency not satisfied",
+            "expected": "Block or reorder the assignment",
+            "metric": "rule_compliance",
+            "assertion": "assert_dependency_order_and_cycle_guard",
+            "fixture": {
+              "tasks": [
+                {
+                  "id": "sbx_req",
+                  "title": "Requirement Analysis",
+                  "priority": "High",
+                  "duration_days": 2,
+                  "status": "In Progress",
+                  "deliverable": "SRS Document",
+                  "dependencies": []
+                },
+                {
+                  "id": "sbx_ui",
+                  "title": "UI Design",
+                  "priority": "High",
+                  "duration_days": 3,
+                  "status": "Pending",
+                  "deliverable": "Figma Prototype",
+                  "dependencies": [
+                    "Requirement Analysis"
+                  ]
+                }
+              ],
+              "cyclic_pair": [
+                {
+                  "id": "c_a",
+                  "title": "Service A",
+                  "duration_days": 2,
+                  "dependencies": [
+                    "Service B"
+                  ]
+                },
+                {
+                  "id": "c_b",
+                  "title": "Service B",
+                  "duration_days": 2,
+                  "dependencies": [
+                    "Service A"
+                  ]
+                }
+              ]
+            },
+            "actual_result": "\u2014",
+            "status": "Pending",
+            "actual_output": null,
+            "expected_vs_actual_diff": null,
+            "duration_ms": null,
+            "log": [],
+            "last_run_id": null,
+            "last_run_at": null
+          },
+          {
+            "id": "tc_proj_isums_07",
+            "project_id": "proj_isums",
+            "code": "TC-07",
+            "scenario": "LLM service unavailable",
+            "expected": "Show error and keep the draft plan",
+            "metric": "task_coverage",
+            "assertion": "assert_llm_failure_preserves_draft",
+            "fixture": {
+              "simulate_llm_failure": true,
+              "draft_plan": [
+                {
+                  "id": "draft_1",
+                  "title": "Requirement Analysis",
+                  "priority": "High",
+                  "duration_days": 2,
+                  "deliverable": "SRS Document",
+                  "dependencies": []
+                },
+                {
+                  "id": "draft_2",
+                  "title": "Backend Development",
+                  "priority": "High",
+                  "duration_days": 5,
+                  "deliverable": "REST API + Database",
+                  "dependencies": [
+                    "Requirement Analysis"
+                  ]
+                }
+              ]
+            },
+            "actual_result": "\u2014",
+            "status": "Pending",
+            "actual_output": null,
+            "expected_vs_actual_diff": null,
+            "duration_ms": null,
+            "log": [],
+            "last_run_id": null,
+            "last_run_at": null
+          }
+        ],
+        "runs": [],
+        "metric_records": [],
+        "config": {
+          "min_sample_size": 1,
+          "targets": {
+            "task_coverage": 90.0,
+            "rule_compliance": 90.0,
+            "input_validation": 95.0,
+            "conflict_detection": 90.0,
+            "usability": 85.0,
+            "response_time": 2.0
+          }
+        }
+      },
+      "workload_threshold": 85,
+      "dependency_checks": true,
+      "audit_log": [
+        {
+          "id": "aud_cfg_b5cc567c",
+          "who": "Pearlyn Princy",
+          "user_id": "usr_pearlyn",
+          "role": "Project Coordinator",
+          "action": "update_allocation_preferences",
+          "when": "2026-11-14T11:28:09.571626+00:00",
+          "before": {
+            "mode": "Balanced",
+            "workload_threshold": 85,
+            "dependency_checks": true,
+            "require_approval": true
+          },
+          "after": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          }
+        },
+        {
+          "id": "aud_cfg_1ca22c29",
+          "who": "Pearlyn Princy",
+          "user_id": "usr_pearlyn",
+          "role": "Project Coordinator",
+          "action": "update_allocation_preferences",
+          "when": "2026-11-14T11:29:14.551911+00:00",
+          "before": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          },
+          "after": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          }
+        },
+        {
+          "id": "aud_cfg_ebdb6d5a",
+          "who": "Pearlyn Princy",
+          "user_id": "usr_pearlyn",
+          "role": "Project Coordinator",
+          "action": "update_allocation_preferences",
+          "when": "2026-11-14T11:29:53.799178+00:00",
+          "before": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          },
+          "after": {
+            "mode": "Balanced",
+            "workload_threshold": 85,
+            "dependency_checks": true,
+            "require_approval": true
+          }
+        },
+        {
+          "id": "aud_cfg_a7986417",
+          "who": "Pearlyn Princy",
+          "user_id": "usr_pearlyn",
+          "role": "Project Coordinator",
+          "action": "update_allocation_preferences",
+          "when": "2026-11-14T11:29:53.845474+00:00",
+          "before": {
+            "mode": "Balanced",
+            "workload_threshold": 85,
+            "dependency_checks": true,
+            "require_approval": true
+          },
+          "after": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          }
+        },
+        {
+          "id": "aud_cfg_4efdcd9e",
+          "who": "Pearlyn Princy",
+          "user_id": "usr_pearlyn",
+          "role": "Project Coordinator",
+          "action": "update_allocation_preferences",
+          "when": "2026-11-14T11:29:53.873718+00:00",
+          "before": {
+            "mode": "Skill-Based",
+            "workload_threshold": 90,
+            "dependency_checks": false,
+            "require_approval": true
+          },
+          "after": {
+            "mode": "Balanced",
+            "workload_threshold": 85,
+            "dependency_checks": true,
+            "require_approval": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "proj_campus",
+      "owner_id": "usr_pearlyn",
+      "title": "Smart Campus Energy Dashboard",
+      "description": "Web dashboard that visualises real-time building energy usage across campus.",
+      "project_type": "Software",
+      "deadline": "2026-11-30",
+      "estimated_duration": "3 Weeks",
+      "team_size": 3,
+      "team_availability_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "general_notes": "",
+      "allocation_mode": "Skill-Based",
+      "enable_dependency_checks": true,
+      "require_approval": true,
+      "current_mode": "monitor",
+      "plan_approved": true,
+      "team_members": [
+        {
+          "id": "mem_pearlyn",
+          "name": "Pearlyn Princy",
+          "role": "Project Coordinator",
+          "skills": [
+            "UI/UX",
+            "Figma",
+            "Design"
+          ],
+          "availability": "Available",
+          "availability_percent": 85,
+          "current_workload": 45,
+          "max_tasks": 4,
+          "email": "pearlyn@shield.ai",
+          "away_note": "",
+          "weekly_availability": {
+            "Mon": "Free",
+            "Tue": "Free",
+            "Wed": "Free",
+            "Thu": "Free",
+            "Fri": "Free",
+            "Sat": "-",
+            "Sun": "-"
+          }
+        },
+        {
+          "id": "mem_sarah",
+          "name": "Sarah",
+          "role": "Frontend Developer",
+          "skills": [
+            "Frontend",
+            "React",
+            "Web Dev"
+          ],
+          "availability": "Available",
+          "availability_percent": 80,
+          "current_workload": 55,
+          "max_tasks": 4,
+          "email": "sarah@shield.ai",
+          "away_note": "",
+          "weekly_availability": {
+            "Mon": "Free",
+            "Tue": "Free",
+            "Wed": "Free",
+            "Thu": "Free",
+            "Fri": "Free",
+            "Sat": "-",
+            "Sun": "-"
+          }
+        },
+        {
+          "id": "mem_david",
+          "name": "David",
+          "role": "Backend Developer",
+          "skills": [
+            "Backend",
+            "Node.js",
+            "APIs"
+          ],
+          "availability": "Available",
+          "availability_percent": 60,
+          "current_workload": 50,
+          "max_tasks": 4,
+          "email": "david@shield.ai",
+          "away_note": "",
+          "weekly_availability": {
+            "Mon": "Free",
+            "Tue": "Free",
+            "Wed": "Free",
+            "Thu": "Free",
+            "Fri": "Free",
+            "Sat": "-",
+            "Sun": "-"
+          }
+        }
+      ],
+      "resources": {
+        "software_tools": [
+          "Figma \u00b7 UI design",
+          "React",
+          "Node.js + Express"
+        ],
+        "hardware_components": [],
+        "equipment": [],
+        "equipment_availability": "Available",
+        "budget_constraints": "",
+        "constraints_notes": ""
+      },
+      "tasks": [
+        {
+          "id": "tsk_c01",
+          "title": "Requirement Analysis",
+          "description": "Requirement Analysis for the campus energy dashboard.",
+          "priority": "Medium",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "dependencies": [],
+          "expected_deliverable": "Verified Deliverable",
+          "required_skills": [
+            "UI/UX",
+            "Figma"
+          ],
+          "category": "Requirements",
+          "status": "Completed",
+          "due_date": "2026-11-01",
+          "suggested_member_id": "mem_pearlyn",
+          "suggested_member_name": "Pearlyn Princy",
+          "assigned_member_id": "mem_pearlyn",
+          "assigned_member_name": "Pearlyn Princy",
+          "assignment_reasons": [
+            "Has UI/UX, Figma skills matching 'Requirement Analysis'.",
+            "Currently has a manageable workload (45% capacity).",
+            "Available (85% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Verified Deliverable)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c02",
+          "title": "Stakeholder Interviews",
+          "description": "Stakeholder Interviews for the campus energy dashboard.",
+          "priority": "Medium",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "dependencies": [],
+          "expected_deliverable": "Verified Deliverable",
+          "required_skills": [
+            "UI/UX",
+            "Figma"
+          ],
+          "category": "Requirements",
+          "status": "Completed",
+          "due_date": "2026-11-02",
+          "suggested_member_id": "mem_pearlyn",
+          "suggested_member_name": "Pearlyn Princy",
+          "assigned_member_id": "mem_pearlyn",
+          "assigned_member_name": "Pearlyn Princy",
+          "assignment_reasons": [
+            "Has UI/UX, Figma skills matching 'Stakeholder Interviews'.",
+            "Currently has a manageable workload (45% capacity).",
+            "Available (85% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Verified Deliverable)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c03",
+          "title": "Wireframes",
+          "description": "Wireframes for the campus energy dashboard.",
+          "priority": "Medium",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "dependencies": [],
+          "expected_deliverable": "Verified Deliverable",
+          "required_skills": [
+            "UI/UX",
+            "Figma"
+          ],
+          "category": "UI/UX Design",
+          "status": "Completed",
+          "due_date": "2026-11-03",
+          "suggested_member_id": "mem_pearlyn",
+          "suggested_member_name": "Pearlyn Princy",
+          "assigned_member_id": "mem_pearlyn",
+          "assigned_member_name": "Pearlyn Princy",
+          "assignment_reasons": [
+            "Has UI/UX, Figma skills matching 'Wireframes'.",
+            "Currently has a manageable workload (45% capacity).",
+            "Available (85% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Verified Deliverable)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c04",
+          "title": "UI Design",
+          "description": "UI Design for the campus energy dashboard.",
+          "priority": "Medium",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "dependencies": [],
+          "expected_deliverable": "Verified Deliverable",
+          "required_skills": [
+            "UI/UX",
+            "Figma"
+          ],
+          "category": "UI/UX Design",
+          "status": "Completed",
+          "due_date": "2026-11-04",
+          "suggested_member_id": "mem_pearlyn",
+          "suggested_member_name": "Pearlyn Princy",
+          "assigned_member_id": "mem_pearlyn",
+          "assigned_member_name": "Pearlyn Princy",
+          "assignment_reasons": [
+            "Has UI/UX, Figma skills matching 'UI Design'.",
+            "Currently has a manageable workload (45% capacity).",
+            "Available (85% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Verified Deliverable)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c05",
+          "title": "Design System",
+          "description": "Design System for the campus energy dashboard.",
+          "priority": "Medium",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "dependencies": [],
+          "expected_deliverable": "Verified Deliverable",
+          "required_skills": [
+            "UI/UX",
+            "Figma"
+          ],
+          "category": "UI/UX Design",
+          "status": "Completed",
+          "due_date": "2026-11-05",
+          "suggested_member_id": "mem_pearlyn",
+          "suggested_member_name": "Pearlyn Princy",
+          "assigned_member_id": "mem_pearlyn",
+          "assigned_member_name": "Pearlyn Princy",
+          "assignment_reasons": [
+            "Has UI/UX, Figma skills matching 'Design System'.",
+            "Currently has a manageable workload (45% capacity).",
+            "Available (85% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Verified Deliverable)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c06",
+          "title": "Database Schema",
+          "description": "Database Schema for the campus energy dashboard.",
+          "priority": "Medium",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "dependencies": [],
+          "expected_deliverable": "Verified Deliverable",
+          "required_skills": [
+            "Backend",
+            "Node.js"
+          ],
+          "category": "Backend",
+          "status": "Completed",
+          "due_date": "2026-11-06",
+          "suggested_member_id": "mem_david",
+          "suggested_member_name": "David",
+          "assigned_member_id": "mem_david",
+          "assigned_member_name": "David",
+          "assignment_reasons": [
+            "Has Backend, Node.js skills matching 'Database Schema'.",
+            "Currently has a manageable workload (50% capacity).",
+            "Available (60% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Verified Deliverable)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c07",
+          "title": "Auth API",
+          "description": "Auth API for the campus energy dashboard.",
+          "priority": "Medium",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "dependencies": [],
+          "expected_deliverable": "Verified Deliverable",
+          "required_skills": [
+            "Backend",
+            "Node.js"
+          ],
+          "category": "Backend",
+          "status": "Completed",
+          "due_date": "2026-11-07",
+          "suggested_member_id": "mem_david",
+          "suggested_member_name": "David",
+          "assigned_member_id": "mem_david",
+          "assigned_member_name": "David",
+          "assignment_reasons": [
+            "Has Backend, Node.js skills matching 'Auth API'.",
+            "Currently has a manageable workload (50% capacity).",
+            "Available (60% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Verified Deliverable)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c08",
+          "title": "Energy Meter Ingest API",
+          "description": "Energy Meter Ingest API for the campus energy dashboard.",
+          "priority": "Medium",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "dependencies": [],
+          "expected_deliverable": "Verified Deliverable",
+          "required_skills": [
+            "Backend",
+            "Node.js"
+          ],
+          "category": "Backend",
+          "status": "Completed",
+          "due_date": "2026-11-08",
+          "suggested_member_id": "mem_david",
+          "suggested_member_name": "David",
+          "assigned_member_id": "mem_david",
+          "assigned_member_name": "David",
+          "assignment_reasons": [
+            "Has Backend, Node.js skills matching 'Energy Meter Ingest API'.",
+            "Currently has a manageable workload (50% capacity).",
+            "Available (60% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Verified Deliverable)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c09",
+          "title": "Login & Dashboard Shell",
+          "description": "Login & Dashboard Shell for the campus energy dashboard.",
+          "priority": "Medium",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "dependencies": [],
+          "expected_deliverable": "Verified Deliverable",
+          "required_skills": [
+            "Frontend",
+            "React"
+          ],
+          "category": "Frontend",
+          "status": "Completed",
+          "due_date": "2026-11-09",
+          "suggested_member_id": "mem_sarah",
+          "suggested_member_name": "Sarah",
+          "assigned_member_id": "mem_sarah",
+          "assigned_member_name": "Sarah",
+          "assignment_reasons": [
+            "Has Frontend, React skills matching 'Login & Dashboard Shell'.",
+            "Currently has a manageable workload (55% capacity).",
+            "Available (80% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Verified Deliverable)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c10",
+          "title": "Charts Library Setup",
+          "description": "Charts Library Setup for the campus energy dashboard.",
+          "priority": "Medium",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "dependencies": [],
+          "expected_deliverable": "Verified Deliverable",
+          "required_skills": [
+            "Frontend",
+            "React"
+          ],
+          "category": "Frontend",
+          "status": "Completed",
+          "due_date": "2026-11-09",
+          "suggested_member_id": "mem_sarah",
+          "suggested_member_name": "Sarah",
+          "assigned_member_id": "mem_sarah",
+          "assigned_member_name": "Sarah",
+          "assignment_reasons": [
+            "Has Frontend, React skills matching 'Charts Library Setup'.",
+            "Currently has a manageable workload (55% capacity).",
+            "Available (80% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Verified Deliverable)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c11",
+          "title": "Realtime Charts",
+          "description": "Live energy charts with websockets.",
+          "priority": "High",
+          "estimated_duration": "4 Days",
+          "estimated_days": 4,
+          "dependencies": [
+            "Charts Library Setup"
+          ],
+          "expected_deliverable": "Live Dashboard",
+          "required_skills": [
+            "Frontend",
+            "React"
+          ],
+          "category": "Frontend",
+          "status": "In Progress",
+          "due_date": "2026-11-16",
+          "suggested_member_id": "mem_sarah",
+          "suggested_member_name": "Sarah",
+          "assigned_member_id": "mem_sarah",
+          "assigned_member_name": "Sarah",
+          "assignment_reasons": [
+            "Has Frontend, React skills matching 'Realtime Charts'.",
+            "Currently has a manageable workload (55% capacity).",
+            "Available (80% availability) during the required period.",
+            "Suitable for the High-priority task requirements (Live Dashboard)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c12",
+          "title": "Alerts Service",
+          "description": "Threshold alerts and email digests.",
+          "priority": "Medium",
+          "estimated_duration": "3 Days",
+          "estimated_days": 3,
+          "dependencies": [
+            "Auth API"
+          ],
+          "expected_deliverable": "Alerts Microservice",
+          "required_skills": [
+            "Backend",
+            "APIs"
+          ],
+          "category": "Backend",
+          "status": "In Progress",
+          "due_date": "2026-11-17",
+          "suggested_member_id": "mem_david",
+          "suggested_member_name": "David",
+          "assigned_member_id": "mem_david",
+          "assigned_member_name": "David",
+          "assignment_reasons": [
+            "Has Backend, Node.js skills matching 'Alerts Service'.",
+            "Currently has a manageable workload (50% capacity).",
+            "Available (60% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Alerts Microservice)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c13",
+          "title": "Usability Testing",
+          "description": "Run usability sessions with five students.",
+          "priority": "Medium",
+          "estimated_duration": "3 Days",
+          "estimated_days": 3,
+          "dependencies": [
+            "Realtime Charts"
+          ],
+          "expected_deliverable": "Usability Report",
+          "required_skills": [
+            "UI/UX",
+            "Design"
+          ],
+          "category": "Testing",
+          "status": "In Progress",
+          "due_date": "2026-11-19",
+          "suggested_member_id": "mem_pearlyn",
+          "suggested_member_name": "Pearlyn Princy",
+          "assigned_member_id": "mem_pearlyn",
+          "assigned_member_name": "Pearlyn Princy",
+          "assignment_reasons": [
+            "Has UI/UX, Figma skills matching 'Usability Testing'.",
+            "Currently has a manageable workload (45% capacity).",
+            "Available (85% availability) during the required period.",
+            "Suitable for the Medium-priority task requirements (Usability Report)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        },
+        {
+          "id": "tsk_c14",
+          "title": "Final Report",
+          "description": "Compile report and presentation.",
+          "priority": "Low",
+          "estimated_duration": "2 Days",
+          "estimated_days": 2,
+          "dependencies": [
+            "Usability Testing"
+          ],
+          "expected_deliverable": "Final Report",
+          "required_skills": [
+            "Design"
+          ],
+          "category": "Documentation",
+          "status": "Pending",
+          "due_date": "2026-11-30",
+          "suggested_member_id": "mem_pearlyn",
+          "suggested_member_name": "Pearlyn Princy",
+          "assigned_member_id": "mem_pearlyn",
+          "assigned_member_name": "Pearlyn Princy",
+          "assignment_reasons": [
+            "Has UI/UX, Figma skills matching 'Final Report'.",
+            "Currently has a manageable workload (45% capacity).",
+            "Available (85% availability) during the required period.",
+            "Suitable for the Low-priority task requirements (Final Report)."
+          ],
+          "delegation_decision": "Accepted",
+          "approved": true
+        }
+      ],
+      "created_at": "2026-11-10T08:19:03.854201+00:00",
+      "_id": "proj_campus"
+    }
+  ],
+  "evaluations": [
+    {
+      "id": "eval_a626f1",
+      "executed": true,
+      "timestamp": "2026-11-12T17:08:08.658352+00:00",
+      "total_duration_ms": 53.39,
+      "avg_mode_latency_ms": 10.67,
+      "metrics": [
+        {
+          "criterion": "Input Validation",
+          "scenarios_tested": 6,
+          "scenarios_passed": 6,
+          "measured_value": "6/6 schema assertions behaved correctly",
+          "percentage": 100.0,
+          "response_time_ms": 0.26,
+          "details": "Blank title, invalid project type, >100% availability, malformed email and short password are rejected; a valid hybrid project is accepted."
+        },
+        {
+          "criterion": "Task Coverage",
+          "scenarios_tested": 3,
+          "scenarios_passed": 3,
+          "measured_value": "3/3 domains (18 tasks with deliverable, duration, priority and dependencies)",
+          "percentage": 100.0,
+          "response_time_ms": 52.61,
+          "details": "Software, Hardware and Hybrid decompositions each produced at least 5 fully-specified tasks including UI/UX work."
+        },
+        {
+          "criterion": "Rule Compliance",
+          "scenarios_tested": 4,
+          "scenarios_passed": 4,
+          "measured_value": "4/4 delegation rules enforced",
+          "percentage": 100.0,
+          "response_time_ms": 0.1,
+          "details": "Unavailable members get no tasks, UI work goes to the UI/UX member, backend work to the backend member, and every assignment carries explanations."
+        },
+        {
+          "criterion": "Conflict Detection",
+          "scenarios_tested": 5,
+          "scenarios_passed": 5,
+          "measured_value": "5/5 conflict classes detected",
+          "percentage": 100.0,
+          "response_time_ms": 0.06,
+          "details": "Injected a delayed task, blocked task, dependency cascade, overloaded member (92%) and unavailable member, then checked the Monitor output."
+        },
+        {
+          "criterion": "Usability",
+          "scenarios_tested": 5,
+          "scenarios_passed": 5,
+          "measured_value": "5/5 human-in-the-loop gates behaved correctly",
+          "percentage": 100.0,
+          "response_time_ms": 0.34,
+          "details": "Accept, Change and Reject a delegation, edit priority/duration/deliverable, confirm approval is blocked while a task is unresolved, then approve the final plan."
+        },
+        {
+          "criterion": "Response Time",
+          "scenarios_tested": 5,
+          "scenarios_passed": 5,
+          "measured_value": "10.67 ms average per check (53.39 ms total)",
+          "percentage": 100.0,
+          "response_time_ms": 53.39,
+          "details": "Each evaluation stage was timed; 5/5 finished inside the 2000 ms budget."
+        }
+      ],
+      "created_at": "2026-11-12T17:08:08.658366+00:00",
+      "_id": "eval_a626f1"
+    },
+    {
+      "id": "eval_ccc3ae",
+      "executed": true,
+      "timestamp": "2026-11-13T01:23:33.780537+00:00",
+      "total_duration_ms": 97.78,
+      "avg_mode_latency_ms": 19.54,
+      "metrics": [
+        {
+          "criterion": "Input Validation",
+          "scenarios_tested": 6,
+          "scenarios_passed": 6,
+          "measured_value": "6/6 schema assertions behaved correctly",
+          "percentage": 100.0,
+          "response_time_ms": 5.48,
+          "details": "Blank title, invalid project type, >100% availability, malformed email and short password are rejected; a valid hybrid project is accepted."
+        },
+        {
+          "criterion": "Task Coverage",
+          "scenarios_tested": 3,
+          "scenarios_passed": 3,
+          "measured_value": "3/3 domains (20 tasks with deliverable, duration, priority and dependencies)",
+          "percentage": 100.0,
+          "response_time_ms": 88.78,
+          "details": "Software, Hardware and Hybrid decompositions each produced at least 5 fully-specified tasks including UI/UX work."
+        },
+        {
+          "criterion": "Rule Compliance",
+          "scenarios_tested": 4,
+          "scenarios_passed": 4,
+          "measured_value": "4/4 delegation rules enforced",
+          "percentage": 100.0,
+          "response_time_ms": 0.24,
+          "details": "Unavailable members get no tasks, UI work goes to the UI/UX member, backend work to the backend member, and every assignment carries explanations."
+        },
+        {
+          "criterion": "Conflict Detection",
+          "scenarios_tested": 5,
+          "scenarios_passed": 5,
+          "measured_value": "5/5 conflict classes detected",
+          "percentage": 100.0,
+          "response_time_ms": 0.14,
+          "details": "Injected a delayed task, blocked task, dependency cascade, overloaded member (92%) and unavailable member, then checked the Monitor output."
+        },
+        {
+          "criterion": "Usability",
+          "scenarios_tested": 5,
+          "scenarios_passed": 5,
+          "measured_value": "5/5 human-in-the-loop gates behaved correctly",
+          "percentage": 100.0,
+          "response_time_ms": 3.04,
+          "details": "Accept, Change and Reject a delegation, edit priority/duration/deliverable, confirm approval is blocked while a task is unresolved, then approve the final plan."
+        },
+        {
+          "criterion": "Response Time",
+          "scenarios_tested": 5,
+          "scenarios_passed": 5,
+          "measured_value": "19.54 ms average per check (97.78 ms total)",
+          "percentage": 100.0,
+          "response_time_ms": 97.78,
+          "details": "Each evaluation stage was timed; 5/5 finished inside the 2000 ms budget."
+        }
+      ],
+      "created_at": "2026-11-13T01:23:33.780586+00:00",
+      "_id": "eval_ccc3ae"
+    }
+  ],
+  "chats": [
+    {
+      "id": "msg_ae5cbd3e",
+      "user_id": "usr_pearlyn",
+      "project_id": "proj_isums",
+      "sender": "user",
+      "mode": "monitor",
+      "text": "Why is Testing delayed?",
+      "created_at": "2026-11-14T08:46:15.846549+00:00",
+      "_id": "msg_ae5cbd3e"
+    },
+    {
+      "id": "msg_f19cdfef",
+      "user_id": "usr_pearlyn",
+      "project_id": "proj_isums",
+      "sender": "agent",
+      "mode": "monitor",
+      "text": "**Why Testing is Delayed (Grounded Data):**\n\u2022 **Task:** `Testing` (Assigned to **Sarah**, `3 Days`, Due **28 Nov**)\n\u2022 **Root Cause:** `Testing` depends on `Integration` (Pending, Due 24 Nov), which in turn depends on `Hardware Setup` (currently **Blocked** \u2014 *equipment limited*, assigned to **Mike** at **92% workload**).\n\u2022 **Recommended Fix:** Approve the AI Suggestion on `Testing` to extend the target deadline by 3 days to **1 Dec** and run unit/UI test script preparation in parallel with **Sarah** (currently at **60% workload**, well under the **85%** threshold).",
+      "created_at": "2026-11-14T08:46:15.876586+00:00",
+      "_id": "msg_f19cdfef"
+    },
+    {
+      "id": "msg_576f54ac",
+      "user_id": "usr_pearlyn",
+      "project_id": "proj_isums",
+      "sender": "user",
+      "mode": "monitor",
+      "text": "Who can take over Hardware Setup?",
+      "created_at": "2026-11-14T08:46:15.985906+00:00",
+      "_id": "msg_576f54ac"
+    },
+    {
+      "id": "msg_4024c128",
+      "user_id": "usr_pearlyn",
+      "project_id": "proj_isums",
+      "sender": "agent",
+      "mode": "monitor",
+      "text": "**Hardware Setup Reassignment Analysis:**\n\u2022 **Current State:** `Hardware Setup` (3 Days, High Priority, Due **12 Nov**) is **Blocked** (*equipment limited*) and assigned to **Mike** (**92% workload** \u2014 Overloaded above 85% threshold).\n\u2022 **Current Team Workloads:** **Pearlyn** (45%), **Sarah** (60%), **David** (50%), **Mike** (92%).\n\u2022 **Best Candidates to Take Over:**\n  1. **David** (`50%` current \u2192 `63%` after assignment, Backend & APIs, passes Workload Limit <= 85%).\n  2. **Pearlyn** (`45%` current \u2192 `58%` after assignment, lowest team workload with `40%` headroom).\n\u2022 Click **Reassign** on `Hardware Setup` or **Approve** in *AI Detected Issues* to apply.",
+      "created_at": "2026-11-14T08:46:16.010563+00:00",
+      "_id": "msg_4024c128"
+    }
+  ]
+}
