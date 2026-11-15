@@ -286,26 +286,8 @@ def seed_initial_data(db) -> None:
             if patch_u:
                 users.update_one({"id": existing_u["id"]}, patch_u)
 
-    existing_isums = projects.find_one({"id": "proj_isums"})
-    if not existing_isums and not projects.find({"owner_id": "usr_pearlyn"}):
-        projects.insert_one(build_isums("usr_pearlyn"))
-        projects.insert_one(build_campus("usr_pearlyn"))
-    elif existing_isums:
-        tasks = existing_isums.get("tasks", [])
-        if (
-            any(t.get("title") == "Documentation" and t.get("id") == "tsk_108" for t in tasks)
-            or not any(t.get("rule_results") for t in tasks)
-            or not any(t.get("due_display") == "7 Nov" for t in tasks)
-        ):
-            fresh = build_isums(existing_isums.get("owner_id", "usr_pearlyn"))
-            projects.update_one(
-                {"id": "proj_isums"},
-                {
-                    "tasks": fresh["tasks"],
-                    "assignments": fresh.get("assignments", []),
-                    "status": "delegation",
-                },
-            )
+    # Ensure default mock and assistant suggested projects are removed so users start fresh
+    projects.delete_many({"id": {"$in": ["proj_isums", "proj_campus", "proj_568b99"]}})
 
 
 def default_user_settings() -> dict:

@@ -140,16 +140,9 @@ def coordinator_only(user: dict = Depends(current_user)) -> dict:
 
 
 def can_access(project: dict, user: dict) -> bool:
-    if not project.get("owner_id") or project.get("id") in ("proj_isums", "proj_campus"):
-        return True
-    if project.get("owner_id") == user["id"] or "coordinator" in (user.get("role") or "").lower():
-        return True
-    email = user["email"].lower()
-    return any((m.get("email") or "").lower() == email for m in project.get("team_members", []))
-
-
-def is_project_member(project: dict, user: dict) -> bool:
-    if project.get("owner_id") == user["id"]:
+    if not project:
+        return False
+    if project.get("owner_id") == user.get("id"):
         return True
     email = (user.get("email") or "").lower()
     uname = (user.get("name") or "").strip().lower().split(" ")[0]
@@ -159,9 +152,11 @@ def is_project_member(project: dict, user: dict) -> bool:
         mname = (m.get("name") or "").replace("(You)", "").strip().lower().split(" ")[0]
         if uname and mname and uname == mname:
             return True
-    if project.get("id") in ("proj_isums", "proj_campus") and "coordinator" in (user.get("role") or "").lower():
-        return True
     return False
+
+
+def is_project_member(project: dict, user: dict) -> bool:
+    return can_access(project, user)
 
 
 def require_project_member(project: dict, user: dict) -> None:
@@ -171,8 +166,7 @@ def require_project_member(project: dict, user: dict) -> None:
 
 def visible_projects(user: dict) -> list:
     all_projs = list(projects_col.find())
-    matched = [p for p in all_projs if can_access(p, user)]
-    return matched if matched else all_projs
+    return [p for p in all_projs if can_access(p, user)]
 
 
 def enrich(project: dict) -> dict:
@@ -458,20 +452,6 @@ def create_project(payload: CreateProjectSchema, user: dict = Depends(coordinato
         if not md.get("id"):
             md["id"] = f"mem_{idx + 1}_{uuid.uuid4().hex[:4]}"
         members.append(md)
-    user_first = (user.get("name") or "").strip().lower().split(" ")[0]
-    has_coord = any(
-        (m.get("email") or "").lower() == user["email"].lower()
-        or (user_first and user_first in (m.get("name") or "").lower())
-        or "(you)" in (m.get("name") or "").lower()
-        for m in members
-    )
-    if not members and not has_coord:
-        me = TeamMemberSchema(
-            name=f"{user['name']} (You)", role="Project Coordinator", skills=["UI/UX", "Figma", "Design"], email=user["email"],
-            availability="Available", availability_percent=85, current_workload=45,
-        ).model_dump()
-        me["id"] = f"mem_{uuid.uuid4().hex[:6]}"
-        members.insert(0, me)
 
     proj_doc = {
         "id": f"proj_{uuid.uuid4().hex[:6]}",
@@ -1698,7 +1678,12 @@ def record_evaluation_metric_endpoint(
     payload: MetricRecordSchema,
     user: dict = Depends(coordinator_only),
 ):
-    pid = payload.project_id or "proj_isums"
+    pid = payload.project_id
+    if not pid:
+        vis = visible_projects(user)
+        if not vis:
+            raise HTTPException(status_code=400, detail="No active project found.")
+        pid = vis[0]["id"]
     proj = get_project_for(pid, user)
     try:
         dash = evaluation.record_metric_result(
@@ -1722,7 +1707,12 @@ def create_evaluation_case_endpoint(
     payload: TestCaseCreateSchema,
     user: dict = Depends(coordinator_only),
 ):
-    pid = payload.project_id or "proj_isums"
+    pid = payload.project_id
+    if not pid:
+        vis = visible_projects(user)
+        if not vis:
+            raise HTTPException(status_code=400, detail="No active project found.")
+        pid = vis[0]["id"]
     proj = get_project_for(pid, user)
     try:
         dash = evaluation.add_evaluation_test_case(
@@ -1855,11 +1845,12 @@ def _append_user_audit(user_id: str, who: str, action: str, before: dict, after:
 @app.get("/me")
 def get_me_profile_and_settings(user: dict = Depends(current_user)):
     pub = public_user(user)
-    isums = projects_col.find_one({"id": "proj_isums"})
-    proj_settings = workflow.get_project_settings(isums) if isums else {
-        "project_id": "proj_isums",
-        "mode": "Balanced",
-        "allocation_mode": "Balanced",
+    vis = visible_projects(user)
+    user_project = vis[0] if vis else None
+    proj_settings = workflow.get_project_settings(user_project) if user_project else {
+        "project_id": None,
+        "mode": None,
+        "allocation_mode": None,
         "workload_threshold": 85,
         "dependency_checks": True,
         "enable_dependency_checks": True,
@@ -1883,20 +1874,32 @@ def patch_me_profile(payload: MeProfilePatchSchema, user: dict = Depends(current
         updates["name"] = payload.name.strip()
     if payload.department is not None:
         updates["department"] = payload.department.strip()
+    if payload.role is not None and payload.role.strip():
+        updates["role"] = payload.role.strip()
     if payload.avatar_url is not None:
         updates["avatar"] = payload.avatar_url.strip()
 
     updated = users_col.update_one({"id": user["id"]}, updates) if updates else user
 
-    if "name" in updates:
+    u_email = (user.get("email") or "").strip().lower()
+    u_disp = (user.get("display_email") or "").strip().lower()
+    valid_user_emails = {e for e in (u_email, u_disp) if e}
+
+    if "name" in updates or "role" in updates:
         for proj in projects_col.find():
             changed = False
             for m in proj.get("team_members", []):
-                if (m.get("email") or "").lower() in (
-                    (user.get("email") or "").lower(),
-                    (user.get("display_email") or "").lower(),
-                ) or m.get("id") == "mem_pearlyn" and user.get("id") == "usr_pearlyn":
-                    m["name"] = updates["name"]
+                m_email = (m.get("email") or "").strip().lower()
+                is_me = (
+                    (bool(m_email) and m_email in valid_user_emails)
+                    or (m.get("id") == "mem_pearlyn" and user.get("id") == "usr_pearlyn")
+                    or (bool(m.get("user_id")) and m.get("user_id") == user.get("id"))
+                )
+                if is_me:
+                    if "name" in updates:
+                        m["name"] = updates["name"]
+                    if "role" in updates:
+                        m["role"] = updates["role"]
                     changed = True
             if changed:
                 for t in proj.get("tasks", []):

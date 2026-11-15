@@ -11,7 +11,6 @@ import {
   UserCheck,
   Activity,
   Bot,
-  FlaskConical,
   Settings,
   LogIn,
   Bell,
@@ -42,19 +41,20 @@ import {
   LogOut,
   KeyRound,
   AlertCircle,
-  Calendar
+  Calendar,
+  Camera,
+  Upload
 } from 'lucide-react';
 
 const SCREENS = [
   { id: 'home', label: 'Home Dashboard', icon: Home },
   { id: 'create', label: 'Create Project', icon: PlusCircle },
   { id: 'team', label: 'Team Management', icon: Users },
-  { id: 'decompose', label: 'AI Task Decomposition', icon: Cpu },
+  { id: 'decompose', label: 'Task Decomposition', icon: Cpu },
   { id: 'planning', label: 'Task Planning', icon: ListTodo },
   { id: 'delegation', label: 'Hybrid Delegation', icon: GitBranch },
   { id: 'review', label: 'Assignment Review', icon: UserCheck },
   { id: 'monitor', label: 'Project Dashboard', icon: Activity },
-  { id: 'evaluation', label: 'Testing & Evaluation', icon: FlaskConical },
   { id: 'settings', label: 'Profile & Settings', icon: Settings },
 ];
 const getGreeting = () => {
@@ -75,7 +75,7 @@ const getSubtitle = () => {
 
 export default function App() {
   const [activeScreen, setActiveScreen] = useState(localStorage.getItem('shield_token') ? 'home' : 'auth');
-  const [showSplash, setShowSplash] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
 
   // Authentication State
   const [authMode, setAuthMode] = useState('login'); // 'login' | 'signup'
@@ -110,340 +110,14 @@ export default function App() {
     const t = setTimeout(() => {
       setShowSplash(false);
       setActiveScreen(localStorage.getItem('shield_token') ? 'home' : 'auth');
-    }, 800);
+    }, 3500);
     return () => clearTimeout(t);
   }, [showSplash]);
 
-  const [projects, setProjects] = useState([
-    {
-      id: 'proj_isums',
-      title: 'Group Project: ISUMS',
-      description: 'Integrated Sustainable Urban Mobility System',
-      project_type: 'Hybrid',
-      deadline: '2026-12-05',
-      estimated_duration: '4 Weeks',
-      team_size: 4,
-      allocation_mode: 'Balanced',
-      enable_dependency_checks: true,
-      require_approval: true,
-      current_mode: 'monitor',
-      plan_approved: true,
-      team_members: [
-        {
-          id: 'mem_pearlyn',
-          name: 'Pearlyn Princy',
-          role: 'Project Coordinator',
-          skills: ['UI/UX', 'Figma', 'Design'],
-          skill_proficiencies: { 'UI/UX': 'Advanced', Figma: 'Advanced', Design: 'Advanced' },
-          availability: 'Available',
-          availability_percent: 85,
-          current_workload: 45,
-          current_tasks: ['UI Design', 'Prototype review'],
-          weekly_capacity_hours: 10,
-          assigned_hours: 4.5,
-          email: 'pearlyn@shield.ai',
-          away_note: '',
-          state: 'Available',
-          weekly_availability: { Mon: 'Free', Tue: 'Free', Wed: 'Free', Thu: 'Free', Fri: 'Free', Sat: '-', Sun: '-' },
-        },
-        {
-          id: 'mem_sarah',
-          name: 'Sarah',
-          role: 'Frontend Developer',
-          skills: ['Frontend', 'React', 'Web Dev'],
-          skill_proficiencies: { Frontend: 'Advanced', React: 'Advanced', 'Web Dev': 'Intermediate' },
-          availability: 'Available',
-          availability_percent: 80,
-          current_workload: 60,
-          current_tasks: ['Requirement Analysis', 'Frontend'],
-          weekly_capacity_hours: 10,
-          assigned_hours: 6.0,
-          email: 'sarah@shield.ai',
-          away_note: '',
-          state: 'Available',
-          weekly_availability: { Mon: 'Free', Tue: 'Free', Wed: 'Free', Thu: 'Part', Fri: 'Free', Sat: '-', Sun: '-' },
-        },
-        {
-          id: 'mem_david',
-          name: 'David',
-          role: 'Backend Developer',
-          skills: ['Backend', 'Node.js', 'APIs'],
-          skill_proficiencies: { Backend: 'Advanced', 'Node.js': 'Advanced', APIs: 'Intermediate' },
-          availability: 'Available',
-          availability_percent: 60,
-          current_workload: 50,
-          current_tasks: ['Backend Development'],
-          weekly_capacity_hours: 10,
-          assigned_hours: 5.0,
-          email: 'david@shield.ai',
-          away_note: 'Away 12–14 Nov',
-          state: 'Away 12–14 Nov',
-          weekly_availability: { Mon: 'Free', Tue: 'Free', Wed: 'Off', Thu: 'Off', Fri: 'Off', Sat: '-', Sun: '-' },
-        },
-        {
-          id: 'mem_mike',
-          name: 'Mike',
-          role: 'Data & IoT',
-          skills: ['Data Science', 'Python', 'ML'],
-          skill_proficiencies: { 'Data Science': 'Advanced', Python: 'Advanced', ML: 'Intermediate' },
-          availability: 'Busy',
-          availability_percent: 40,
-          current_workload: 92,
-          current_tasks: ['Model Training', 'Hardware Setup'],
-          weekly_capacity_hours: 10,
-          assigned_hours: 9.2,
-          email: 'mike@shield.ai',
-          away_note: '',
-          state: 'Overloaded',
-          weekly_availability: { Mon: 'Part', Tue: 'Part', Wed: 'Part', Thu: 'Part', Fri: 'Part', Sat: '-', Sun: '-' },
-        },
-      ],
-      resources: {
-        software_tools: ['Figma · UI design', 'Node.js + Express', 'MySQL', 'React', 'Python (ML)'],
-        hardware_components: ['ESP32 board ×4', 'Ultrasonic sensor ×6', 'GPS module ×2', 'Breadboard + wiring ×4'],
-        equipment: [
-          { name: '3D printer', status: 'Limited' },
-          { name: 'Soldering station', status: 'Available' },
-          { name: 'Lab access', status: 'Weekdays 10–4' },
-        ],
-        equipment_availability: 'Limited',
-      },
-      critical_path: ['Requirement Analysis', 'Backend Development', 'Integration', 'Testing'],
-      critical_path_short: ['Requirement', 'Backend', 'Integration', 'Testing'],
-      total_duration_days: 15,
-      tasks: [
-        {
-          id: 'tsk_101',
-          project_id: 'proj_isums',
-          title: 'Requirement Analysis',
-          description: 'Gather functional and hardware requirements',
-          priority: 'High',
-          estimated_duration: '2 Days',
-          estimated_days: 2,
-          duration_days: 2,
-          dependencies: [],
-          expected_deliverable: 'SRS Document',
-          deliverable: 'SRS Document',
-          required_skills: ['Frontend', 'React', 'Web Dev'],
-          suggested_member_id: 'mem_sarah',
-          assigned_member_id: 'mem_sarah',
-          assigned_member_name: 'Sarah',
-          assignee_id: 'mem_sarah',
-          assignee_name: 'Sarah',
-          delegation_status: 'accepted',
-          delegation_decision: 'Accepted',
-          status: 'Completed',
-          progress_pct: 100,
-          due_date: '2026-11-07',
-          due_display: '7 Nov',
-          start_day: 0,
-          end_day: 2,
-          is_critical: true,
-        },
-        {
-          id: 'tsk_102',
-          project_id: 'proj_isums',
-          title: 'UI Design',
-          description: 'Design the application interface',
-          priority: 'High',
-          estimated_duration: '3 Days',
-          estimated_days: 3,
-          duration_days: 3,
-          dependencies: ['Requirement Analysis'],
-          expected_deliverable: 'Figma Prototype',
-          deliverable: 'Figma Prototype',
-          required_skills: ['UI/UX', 'Figma', 'Design'],
-          suggested_member_id: 'mem_pearlyn',
-          assigned_member_id: 'mem_pearlyn',
-          assigned_member_name: 'Pearlyn Princy',
-          assignee_id: 'mem_pearlyn',
-          assignee_name: 'Pearlyn',
-          delegation_status: 'reviewing',
-          delegation_decision: 'Reviewing',
-          status: 'Completed',
-          progress_pct: 100,
-          due_date: '2026-11-10',
-          due_display: '10 Nov',
-          start_day: 2,
-          end_day: 5,
-          is_critical: false,
-        },
-        {
-          id: 'tsk_103',
-          project_id: 'proj_isums',
-          title: 'Backend Development',
-          description: 'Build APIs and database layer',
-          priority: 'High',
-          estimated_duration: '5 Days',
-          estimated_days: 5,
-          duration_days: 5,
-          dependencies: ['Requirement Analysis'],
-          expected_deliverable: 'REST API + Database',
-          deliverable: 'REST API + Database',
-          required_skills: ['Backend', 'Node.js', 'APIs'],
-          suggested_member_id: 'mem_david',
-          assigned_member_id: 'mem_david',
-          assigned_member_name: 'David',
-          assignee_id: 'mem_david',
-          assignee_name: 'David',
-          delegation_status: 'accepted',
-          delegation_decision: 'Accepted',
-          status: 'In Progress',
-          progress_pct: 65,
-          due_date: '2026-11-14',
-          due_display: '14 Nov',
-          start_day: 2,
-          end_day: 7,
-          is_critical: true,
-        },
-        {
-          id: 'tsk_104',
-          project_id: 'proj_isums',
-          title: 'Frontend Development',
-          description: 'Implement UI screens and views',
-          priority: 'Medium',
-          estimated_duration: '4 Days',
-          estimated_days: 4,
-          duration_days: 4,
-          dependencies: ['UI Design'],
-          expected_deliverable: 'Web App Build',
-          deliverable: 'Web App Build',
-          required_skills: ['Frontend', 'React', 'Web Dev'],
-          suggested_member_id: 'mem_sarah',
-          assigned_member_id: 'mem_sarah',
-          assigned_member_name: 'Sarah',
-          assignee_id: 'mem_sarah',
-          assignee_name: 'Sarah',
-          delegation_status: 'pending',
-          delegation_decision: 'Pending',
-          status: 'In Progress',
-          progress_pct: 50,
-          due_date: '2026-11-18',
-          due_display: '18 Nov',
-          start_day: 5,
-          end_day: 9,
-          is_critical: false,
-        },
-        {
-          id: 'tsk_105',
-          project_id: 'proj_isums',
-          title: 'Hardware Setup',
-          description: 'Assemble sensor node and microcontroller',
-          priority: 'High',
-          estimated_duration: '3 Days',
-          estimated_days: 3,
-          duration_days: 3,
-          dependencies: ['Requirement Analysis'],
-          expected_deliverable: 'Working Sensor Node',
-          deliverable: 'Working Sensor Node',
-          required_skills: ['IoT', 'Hardware'],
-          suggested_member_id: 'mem_mike',
-          assigned_member_id: 'mem_mike',
-          assigned_member_name: 'Mike',
-          assignee_id: 'mem_mike',
-          assignee_name: 'Mike',
-          delegation_status: 'conflict',
-          delegation_decision: 'Conflict',
-          status: 'Blocked',
-          progress_pct: 0,
-          blocked_reason: 'equipment limited',
-          due_date: '2026-11-12',
-          due_display: '12 Nov',
-          start_day: 2,
-          end_day: 5,
-          is_critical: false,
-        },
-        {
-          id: 'tsk_106',
-          project_id: 'proj_isums',
-          title: 'Model Training',
-          description: 'Train and validate prediction model',
-          priority: 'Medium',
-          estimated_duration: '4 Days',
-          estimated_days: 4,
-          duration_days: 4,
-          dependencies: ['Backend Development'],
-          expected_deliverable: 'Trained Model',
-          deliverable: 'Trained Model',
-          required_skills: ['Data Science', 'Python', 'ML'],
-          suggested_member_id: 'mem_mike',
-          assigned_member_id: 'mem_mike',
-          assigned_member_name: 'Mike',
-          assignee_id: 'mem_mike',
-          assignee_name: 'Mike',
-          delegation_status: 'pending',
-          delegation_decision: 'Pending',
-          status: 'Pending',
-          progress_pct: 0,
-          due_date: '2026-11-20',
-          due_display: '20 Nov',
-          start_day: 7,
-          end_day: 11,
-          is_critical: false,
-        },
-        {
-          id: 'tsk_107',
-          project_id: 'proj_isums',
-          title: 'Integration',
-          description: 'Connect hardware, backend and UI',
-          priority: 'High',
-          estimated_duration: '3 Days',
-          estimated_days: 3,
-          duration_days: 3,
-          dependencies: ['Frontend Development', 'Backend Development', 'Hardware Setup'],
-          expected_deliverable: 'Integrated Build',
-          deliverable: 'Integrated Build',
-          required_skills: ['Backend', 'Node.js', 'APIs'],
-          suggested_member_id: 'mem_david',
-          assigned_member_id: 'mem_david',
-          assigned_member_name: 'David',
-          assignee_id: 'mem_david',
-          assignee_name: 'David',
-          delegation_status: 'pending',
-          delegation_decision: 'Pending',
-          status: 'Pending',
-          progress_pct: 0,
-          due_date: '2026-11-24',
-          due_display: '24 Nov',
-          start_day: 9,
-          end_day: 12,
-          is_critical: true,
-        },
-        {
-          id: 'tsk_108',
-          project_id: 'proj_isums',
-          title: 'Testing',
-          description: 'Test workflows and edge cases',
-          priority: 'Medium',
-          estimated_duration: '3 Days',
-          estimated_days: 3,
-          duration_days: 3,
-          dependencies: ['Integration'],
-          expected_deliverable: 'Test Report',
-          deliverable: 'Test Report',
-          required_skills: ['Frontend', 'React', 'Web Dev'],
-          suggested_member_id: 'mem_sarah',
-          assigned_member_id: 'mem_sarah',
-          assigned_member_name: 'Sarah',
-          assignee_id: 'mem_sarah',
-          assignee_name: 'Sarah',
-          delegation_status: 'pending',
-          delegation_decision: 'Pending',
-          status: 'Delayed',
-          progress_pct: 0,
-          due_date: '2026-11-28',
-          due_display: '28 Nov',
-          start_day: 12,
-          end_day: 15,
-          is_critical: true,
-        },
-      ],
-    },
-  ]);
-  const [selectedProjectId, setSelectedProjectId] = useState('proj_isums');
+  const [projects, setProjects] = useState([]);
+  const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [monitorReport, setMonitorReport] = useState(null);
   const [clarifyReport, setClarifyReport] = useState(null);
-  const [evalReport, setEvalReport] = useState(null);
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem('shield_user');
@@ -463,11 +137,17 @@ export default function App() {
   const [createStep, setCreateStep] = useState(1);
   const [editingDraftProjectId, setEditingDraftProjectId] = useState(null);
   const [customDurationText, setCustomDurationText] = useState('');
-  const [showAddMemberModal, setShowAddMemberModal] = useState(false);
+  const [showMemberModal, setShowMemberModal] = useState(false);
+  const [editingMemberIdx, setEditingMemberIdx] = useState(null);
+  const [memberForm, setMemberForm] = useState({
+    name: '',
+    role: '',
+    skillsText: '',
+    workload: '',
+    availability: 'Available',
+  });
   const [addingSkillMemberIdx, setAddingSkillMemberIdx] = useState(null);
   const [memberSkillInput, setMemberSkillInput] = useState('');
-  const [equipmentNameInput, setEquipmentNameInput] = useState('');
-  const [equipmentStatusInput, setEquipmentStatusInput] = useState('Available');
   const [draftAssistantInput, setDraftAssistantInput] = useState('');
   const [draftAnalysis, setDraftAnalysis] = useState(null);
   const [analyzingDraft, setAnalyzingDraft] = useState(false);
@@ -475,46 +155,28 @@ export default function App() {
   const [newProject, setNewProject] = useState({
     title: '',
     description: '',
-    project_type: 'Hybrid',
+    project_type: '',
     deadline: '',
-    estimated_duration: '4 Weeks',
-    team_size: 4,
+    estimated_duration: '',
+    team_size: 0,
     team_availability_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
     general_notes: '',
-    allocation_mode: 'Balanced',
+    allocation_mode: '',
     enable_dependency_checks: true,
     require_approval: true,
-    team_members: [
-      { id: 'm_1', name: 'Pearlyn Princy (You)', role: 'Project Coordinator', skills: ['UI/UX', 'Figma', 'Design'], availability: 'Available', availability_percent: 85, current_workload: 45, avatarColor: '#d4005a' },
-      { id: 'm_2', name: 'Sarah', role: 'Frontend Dev', skills: ['Frontend', 'React', 'Web Dev'], availability: 'Available', availability_percent: 80, current_workload: 60, avatarColor: '#7c3aed' },
-      { id: 'm_3', name: 'David', role: 'Backend Dev', skills: ['Backend', 'Node.js', 'APIs'], availability: 'Available', availability_percent: 85, current_workload: 50, avatarColor: '#2563eb' },
-      { id: 'm_4', name: 'Mike', role: 'Data Science & IoT', skills: ['Data Science', 'Python', 'ML', 'IoT'], availability: 'Busy', availability_percent: 40, current_workload: 92, avatarColor: '#d97706' },
-    ],
+    team_members: [],
     resources: {
-      software_tools: ['Figma · UI design', 'Node.js + Express', 'MySQL', 'React', 'Python (ML)'],
-      hardware_components: ['ESP32 board ×4', 'Ultrasonic sensor ×6', 'GPS module ×2', 'Breadboard + wiring ×4'],
-      equipment: [
-        { name: '3D printer', status: 'Limited' },
-        { name: 'Soldering station', status: 'Available' },
-        { name: 'Lab access', status: 'Weekdays 10–4' },
-      ],
-      equipment_availability: 'Available',
+      software_tools: [],
+      hardware_components: [],
       budget_constraints: '',
       constraints_notes: '',
     },
   });
 
-  const [newMemberDraft, setNewMemberDraft] = useState({
-    name: '',
-    role: 'Team Member',
-    skillsText: 'UI/UX, Figma, React',
-    availability: 'Available',
-    availability_percent: 85,
-    current_workload: 40,
-  });
-
-  const [softwareToolInput, setSoftwareToolInput] = useState('');
-  const [hardwareCompInput, setHardwareCompInput] = useState('');
+  const [softwareToolName, setSoftwareToolName] = useState('');
+  const [softwareToolPurpose, setSoftwareToolPurpose] = useState('');
+  const [hardwareCompName, setHardwareCompName] = useState('');
+  const [hardwareCompSpecs, setHardwareCompSpecs] = useState('');
 
   // Team Management Page State (Add / Edit Member Modal, Remove Confirmation Modal, Skill Proficiency)
   const [teamMemberModalOpen, setTeamMemberModalOpen] = useState(false);
@@ -550,8 +212,8 @@ export default function App() {
   const [newTaskDraft, setNewTaskDraft] = useState({
     title: '',
     description: '',
-    priority: 'High',
-    estimated_duration: '3 Days',
+    priority: '',
+    estimated_duration: '',
     estimated_days: 3,
     dependenciesText: 'Requirement Analysis',
     expected_deliverable: 'Figma Prototype',
@@ -567,7 +229,7 @@ export default function App() {
   const [editingRowDraft, setEditingRowDraft] = useState({
     title: '',
     description: '',
-    priority: 'High',
+    priority: '',
     duration_days: 3,
     dependencies: [],
     deliverable: '',
@@ -577,7 +239,7 @@ export default function App() {
   const [addTaskForm, setAddTaskForm] = useState({
     title: '',
     description: '',
-    priority: 'High',
+    priority: '',
     duration_days: 3,
     dependencies: [],
     deliverable: '',
@@ -636,52 +298,6 @@ export default function App() {
   const [hoveredDonutStatus, setHoveredDonutStatus] = useState(null);
   const [hoveredWorkloadId, setHoveredWorkloadId] = useState(null);
 
-  // Testing & Evaluation Page State
-  const [evalData, setEvalData] = useState(null);
-  const [evalLoading, setEvalLoading] = useState(false);
-  const [evalRunning, setEvalRunning] = useState(false);
-  const [evalActiveRunId, setEvalActiveRunId] = useState(null);
-  const [evalRunningCaseId, setEvalRunningCaseId] = useState(null);
-  const [evalProgressCount, setEvalProgressCount] = useState(0);
-  const [evalProgressTotal, setEvalProgressTotal] = useState(0);
-  const [evalSelectedCaseIds, setEvalSelectedCaseIds] = useState([]);
-  const [expandedEvalCaseId, setExpandedEvalCaseId] = useState(null);
-  const [showRunSuiteModal, setShowRunSuiteModal] = useState(false);
-  const [runSuiteScope, setRunSuiteScope] = useState('all'); // 'all' | 'selected'
-  const [recordMetricModal, setRecordMetricModal] = useState(null); // metric object
-  const [recordMetricForm, setRecordMetricForm] = useState({
-    tasks_attempted: '',
-    tasks_completed: '',
-    satisfaction_score: '',
-    participant_count: '',
-    notes: '',
-    target: '',
-  });
-  const [recordMetricError, setRecordMetricError] = useState(null);
-  const [showAddCaseModal, setShowAddCaseModal] = useState(false);
-  const [editingEvalCaseId, setEditingEvalCaseId] = useState(null);
-  const [addCaseForm, setAddCaseForm] = useState({
-    scenario: '',
-    expected: '',
-    metric: 'input_validation',
-    assertion: 'assert_custom_fixture',
-    fixtureText: '{\n  "title": "Sandbox Sensor Unit",\n  "project_type": "Hybrid"\n}',
-  });
-  const [addCaseError, setAddCaseError] = useState(null);
-  const [showExportMenu, setShowExportMenu] = useState(false);
-  const evalCancelRef = useRef(false);
-
-  // AI Assistant State (Screen 10)
-  const [assistantMode, setAssistantMode] = useState('clarify');
-  const [assistantInput, setAssistantInput] = useState('');
-  const [chatHistory, setChatHistory] = useState([
-    {
-      sender: 'agent',
-      mode: 'monitor',
-      text: "Good Morning, Pearlyn! S.H.I.E.L.D. Orchestrator is online across all 4 role-modes (Clarify, Plan, Delegate, Monitor). Select a quick command or ask me to inspect conflicts, decompose goals, or rebalance workloads.",
-    },
-  ]);
-
   
   const notify = (msg, type = 'success') => {
     setToast({ msg, type });
@@ -706,7 +322,6 @@ export default function App() {
       localStorage.removeItem('shield_user');
       setToken(null);
       setActiveScreen('auth');
-      notify('Session expired. Please log in again.', 'error');
     }
     return res;
   };
@@ -719,10 +334,25 @@ export default function App() {
       });
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          setProjects(data);
-          if (!data.some((p) => p.id === selectedProjectId)) {
-            setSelectedProjectId(data[0].id);
+        if (Array.isArray(data)) {
+          const cleaned = data.filter((p) => {
+            const id = String(p.id || '').toLowerCase();
+            const title = String(p.title || '').toLowerCase();
+            return (
+              !id.includes('isums') &&
+              !id.includes('ismu') &&
+              !id.includes('campus') &&
+              !title.includes('isums') &&
+              !title.includes('campus')
+            );
+          });
+          setProjects(cleaned);
+          if (cleaned.length > 0) {
+            if (!cleaned.some((p) => p.id === selectedProjectId)) {
+              setSelectedProjectId(cleaned[0].id);
+            }
+          } else {
+            setSelectedProjectId(null);
           }
         }
       }
@@ -798,7 +428,6 @@ export default function App() {
     } catch (err) {
       console.error(err);
       setAuthError('Unable to connect to S.H.I.E.L.D. auth service.');
-      notify('Connection error. Is the backend running?', 'error');
     } finally {
       setAuthLoading(false);
     }
@@ -820,10 +449,6 @@ export default function App() {
     }
     if (signupPassword !== signupConfirmPassword) {
       notify('Passwords do not match.', 'error');
-      return;
-    }
-    if (!agreeTerms) {
-      notify('Please agree to the Terms of Service & Privacy Policy.', 'error');
       return;
     }
 
@@ -978,77 +603,372 @@ export default function App() {
     newProject.team_members.length,
     newProject.resources.software_tools.length,
     newProject.resources.hardware_components.length,
-    newProject.resources.equipment?.length,
     newProject.resources.budget_constraints,
     newProject.resources.constraints_notes,
   ]);
 
-  const handleApplyAssistantSuggestion = async (presetType) => {
-    let updatedDraft = { ...newProject };
-    let promptText = '';
-    if (presetType === 'Web platform') {
-      promptText = 'Web platform with React frontend, Node.js API, and database';
-      updatedDraft = {
-        ...newProject,
-        project_type: 'Software',
-        title: newProject.title || 'Smart Healthcare Super App & Patient Portal',
-        description:
-          newProject.description ||
-          'Develop an AI-powered healthcare web application that allows users to book doctor appointments, order medicines, schedule lab tests, and maintain digital health records.',
-        resources: {
-          ...newProject.resources,
-          software_tools: Array.from(new Set([...newProject.resources.software_tools, 'Figma · UI design', 'React', 'Node.js + Express', 'MySQL'])),
-        },
-      };
-    } else if (presetType === 'IoT / hardware') {
-      promptText = 'Smart bus tracker with ESP32 sensors, GPS module, and web telemetry';
-      updatedDraft = {
-        ...newProject,
-        project_type: 'Hybrid',
-        title: newProject.title || 'Integrated Sustainable Urban Mobility System',
-        description:
-          newProject.description ||
-          'Smart bus tracker and urban mobility platform integrating ESP32 telemetry nodes, GPS modules, ultrasonic occupancy sensors, and a real-time React + Node.js passenger dashboard.',
-        resources: {
-          ...newProject.resources,
-          software_tools: Array.from(new Set([...newProject.resources.software_tools, 'Figma · UI design', 'Node.js + Express', 'React', 'Python (ML)'])),
-          hardware_components: Array.from(new Set([...newProject.resources.hardware_components, 'ESP32 board ×4', 'Ultrasonic sensor ×6', 'GPS module ×2', 'Breadboard + wiring ×4'])),
-        },
-      };
-    } else if (presetType === 'Research project') {
-      promptText = 'AI and Machine Learning research project with dataset benchmarking and paper';
-      updatedDraft = {
-        ...newProject,
-        project_type: 'Research / Other',
-        title: newProject.title || 'AI-Based Career Guidance & Skill Benchmarking Study',
-        description:
-          newProject.description ||
-          'Research and evaluate transformer-based recommendation models for student career guidance, including dataset curation, ablation studies, and reproducibility documentation.',
-        resources: {
-          ...newProject.resources,
-          software_tools: Array.from(new Set([...newProject.resources.software_tools, 'Python (ML)', 'JupyterLab / PyTorch', 'LaTeX / Overleaf'])),
-        },
-      };
+  const [completedHistory, setCompletedHistory] = useState(() => {
+    try {
+      const saved = localStorage.getItem('shield_completed_history');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((item) => {
+            const id = String(item.id || '').toLowerCase();
+            const title = String(item.title || '').toLowerCase();
+            return (
+              !id.includes('isums') &&
+              !id.includes('ismu') &&
+              !id.includes('campus') &&
+              !title.includes('isums') &&
+              !title.includes('campus')
+            );
+          });
+          localStorage.setItem('shield_completed_history', JSON.stringify(cleaned));
+          return cleaned;
+        }
+      }
+    } catch (e) {}
+    return [];
+  });
+
+  const handleDeleteCompletedProject = (projId, e) => {
+    if (e) e.stopPropagation();
+    setCompletedHistory((prev) => {
+      const next = prev.filter((item) => item.id !== projId);
+      try {
+        localStorage.setItem('shield_completed_history', JSON.stringify(next));
+      } catch (err) {}
+      return next;
+    });
+    notify('Removed project from completed history.');
+  };
+
+  const handleCompleteActiveProject = () => {
+    if (!currentProject) return;
+    const completedSnapshot = {
+      ...currentProject,
+      project_completed: true,
+      completed_at: new Date().toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+      tasks: (currentProject.tasks || []).map((t) => ({
+        ...t,
+        status: 'Completed',
+        progress_pct: 100,
+      })),
+    };
+    setProjects((prev) =>
+      prev.map((p) => (p.id === currentProject.id ? completedSnapshot : p))
+    );
+    setCompletedHistory((prev) => {
+      const filtered = prev.filter((item) => item.id !== completedSnapshot.id);
+      const next = [completedSnapshot, ...filtered];
+      try {
+        localStorage.setItem('shield_completed_history', JSON.stringify(next));
+      } catch (e) {}
+      return next;
+    });
+    notify(
+      `"${currentProject.title}" is now 100% Completed and saved to Previous Projects History! You can now create your next project.`
+    );
+  };
+
+  const startFreshNewProject = (prefill = {}) => {
+    const isCurrentDone =
+      !currentProject ||
+      currentProject.project_completed ||
+      completedHistory.some((h) => h.id === currentProject.id) ||
+      overallProgress >= 100;
+    if (!isCurrentDone) {
+      notify(
+        `Please complete your current active project ("${currentProject.title}") through all steps first. Once completed, it will be saved to History and you can create another project.`,
+        'error'
+      );
+      return;
     }
-    setDraftAssistantInput(promptText);
-    setNewProject(updatedDraft);
-    const analysis = await handleAnalyzeProjectDraft(updatedDraft, promptText);
-    if (analysis?.detection_banner) {
-      notify(analysis.detection_banner);
+    setEditingDraftProjectId(null);
+    setCreateStep(1);
+    setCustomDurationText('');
+    setDraftAnalysis(null);
+    setSoftwareToolName('');
+    setSoftwareToolPurpose('');
+    setHardwareCompName('');
+    setHardwareCompSpecs('');
+    setShowMemberModal(false);
+    setEditingMemberIdx(null);
+    setNewProject({
+      title: prefill.title !== undefined ? prefill.title : '',
+      description: prefill.description !== undefined ? prefill.description : '',
+      project_type: prefill.project_type || '',
+      deadline: prefill.deadline || '',
+      estimated_duration: prefill.estimated_duration || '',
+      team_size: prefill.team_size || 0,
+      team_availability_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+      general_notes: '',
+      allocation_mode: '',
+      enable_dependency_checks: true,
+      require_approval: true,
+      team_members: [],
+      resources: {
+        software_tools: [],
+        hardware_components: [],
+        budget_constraints: '',
+        constraints_notes: '',
+      },
+    });
+    setActiveScreen('create');
+  };
+
+  const openAddMemberModal = () => {
+    setEditingMemberIdx(null);
+    setMemberForm({
+      name: '',
+      role: '',
+      skillsText: '',
+      workload: 40,
+      availability: 'Available',
+    });
+    setShowMemberModal(true);
+  };
+
+  const openEditMemberModal = (idx) => {
+    const m = newProject.team_members[idx];
+    if (!m) return;
+    setEditingMemberIdx(idx);
+    setMemberForm({
+      name: m.name || '',
+      role: m.role || '',
+      skillsText: (m.skills || []).join(', '),
+      workload: m.current_workload ?? 40,
+      availability: m.availability || 'Available',
+    });
+    setShowMemberModal(true);
+  };
+
+  const handleSaveMember = (e) => {
+    if (e) e.preventDefault();
+    const cleanName = memberForm.name.trim();
+    if (!cleanName) {
+      notify('Please enter the team member name.', 'error');
+      return;
+    }
+    const skills = memberForm.skillsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (skills.length === 0) {
+      notify('Please enter at least one skill for this member.', 'error');
+      return;
+    }
+    const workloadVal = Math.min(100, Math.max(0, Number(memberForm.workload) || 0));
+    const avail = memberForm.availability || 'Available';
+    const availPct =
+      avail === 'Available' ? 85 : avail === 'Busy' ? 40 : 0;
+    const roleVal = memberForm.role.trim() || 'Team Member';
+    const palette = ['#d4005a', '#7c3aed', '#2563eb', '#d97706', '#059669', '#e11d48', '#0891b2', '#4f46e5'];
+
+    if (editingMemberIdx !== null && editingMemberIdx >= 0) {
+      const updated = [...newProject.team_members];
+      const existing = updated[editingMemberIdx];
+      updated[editingMemberIdx] = {
+        ...existing,
+        name: cleanName,
+        role: roleVal,
+        skills,
+        availability: avail,
+        availability_percent: availPct,
+        current_workload: workloadVal,
+      };
+      setNewProject({
+        ...newProject,
+        team_members: updated,
+        team_size: updated.length,
+      });
+      notify(`Updated team member "${cleanName}".`);
+    } else {
+      const newMem = {
+        id: `m_${Date.now().toString().slice(-5)}`,
+        name: cleanName,
+        role: roleVal,
+        skills,
+        availability: avail,
+        availability_percent: availPct,
+        current_workload: workloadVal,
+        avatarColor: palette[newProject.team_members.length % palette.length],
+      };
+      const updated = [...newProject.team_members, newMem];
+      setNewProject({
+        ...newProject,
+        team_members: updated,
+        team_size: updated.length,
+      });
+      notify(`Added "${newMem.name}" to the project team.`);
+    }
+
+    setShowMemberModal(false);
+    setEditingMemberIdx(null);
+  };
+
+  const handleDeleteMember = (idx) => {
+    const target = newProject.team_members[idx];
+    const filtered = newProject.team_members.filter((_, i) => i !== idx);
+    setNewProject({
+      ...newProject,
+      team_members: filtered,
+      team_size: filtered.length,
+    });
+    if (target) {
+      notify(`Removed "${target.name}" from the project team.`);
+    }
+  };
+
+  const handleAddSoftwareTool = (e) => {
+    if (e) e.preventDefault();
+    if (!softwareToolName.trim()) {
+      notify('Please enter a software tool name.', 'error');
+      return;
+    }
+    const formatted = softwareToolPurpose.trim()
+      ? `${softwareToolName.trim()} · ${softwareToolPurpose.trim()}`
+      : softwareToolName.trim();
+    setNewProject({
+      ...newProject,
+      resources: {
+        ...newProject.resources,
+        software_tools: [...(newProject.resources.software_tools || []), formatted],
+      },
+    });
+    setSoftwareToolName('');
+    setSoftwareToolPurpose('');
+  };
+
+  const handleRemoveSoftwareTool = (index) => {
+    setNewProject({
+      ...newProject,
+      resources: {
+        ...newProject.resources,
+        software_tools: newProject.resources.software_tools.filter((_, i) => i !== index),
+      },
+    });
+  };
+
+  const handleAddHardwareComp = (e) => {
+    if (e) e.preventDefault();
+    if (!hardwareCompName.trim()) {
+      notify('Please enter a hardware component name.', 'error');
+      return;
+    }
+    const formatted = hardwareCompSpecs.trim()
+      ? `${hardwareCompName.trim()} · ${hardwareCompSpecs.trim()}`
+      : hardwareCompName.trim();
+    setNewProject({
+      ...newProject,
+      resources: {
+        ...newProject.resources,
+        hardware_components: [...(newProject.resources.hardware_components || []), formatted],
+      },
+    });
+    setHardwareCompName('');
+    setHardwareCompSpecs('');
+  };
+
+  const handleRemoveHardwareComp = (index) => {
+    setNewProject({
+      ...newProject,
+      resources: {
+        ...newProject.resources,
+        hardware_components: newProject.resources.hardware_components.filter((_, i) => i !== index),
+      },
+    });
+  };
+
+  const handleQuickCreateProjectFromHome = async () => {
+    if (!isCoordinator) {
+      notify('Only Project Coordinators can create new projects.', 'error');
+      return;
+    }
+    const isCurrentDone =
+      !currentProject ||
+      currentProject.project_completed ||
+      completedHistory.some((h) => h.id === currentProject.id) ||
+      overallProgress >= 100;
+    if (!isCurrentDone) {
+      notify(
+        `Complete your current active project ("${currentProject.title}") first before starting a new project.`,
+        'error'
+      );
+      return;
+    }
+    if (!newProject.title.trim()) {
+      startFreshNewProject(newProject);
+      notify('Enter your new project title and details to create another project.');
+      return;
+    }
+    if (!newProject.project_type) {
+      startFreshNewProject(newProject);
+      notify('Select a project type in the wizard to create your project.');
+      return;
+    }
+    if (!newProject.deadline) {
+      startFreshNewProject(newProject);
+      notify('Select a deadline in the wizard to finish creating your new project.');
+      return;
+    }
+    const descToUse =
+      newProject.description.trim() ||
+      `${newProject.title.trim()} (${newProject.project_type} project)`;
+    setEditingDraftProjectId(null);
+    setLoadingAction(true);
+    try {
+      const payload = {
+        ...newProject,
+        title: newProject.title.trim(),
+        description: descToUse,
+        estimated_duration: newProject.estimated_duration || '',
+        team_size: Number(newProject.team_size) || newProject.team_members.length || 1,
+        general_notes: newProject.general_notes || '',
+        resources: {
+          ...newProject.resources,
+          equipment: [],
+          equipment_availability: '',
+        },
+      };
+      const res = await authFetch('/api/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const saved = await res.json();
+      if (!res.ok) {
+        notify(saved.detail || 'Could not create project.', 'error');
+        return;
+      }
+      await fetchProjects();
+      setSelectedProjectId(saved.id);
+      setEditingDraftProjectId(saved.id);
+      setNewProject((cur) => ({ ...cur, title: '', description: '', deadline: '' }));
+      notify(`Created new project "${saved.title}"! Previous projects are saved in your history.`);
+    } catch (err) {
+      notify('Could not reach backend to create project.', 'error');
+    } finally {
+      setLoadingAction(false);
     }
   };
 
   const handleCreateProjectSubmit = async () => {
-    if (!isCoordinator) {
-      notify('Action restricted: Only Project Coordinators can create projects. You are signed in as a Team Member.', 'error');
-      return;
-    }
     if (!newProject.title.trim()) {
       notify('Please enter a Project Title.', 'error');
       return;
     }
     if (!newProject.description.trim()) {
       notify('Please enter a Project Description so SHIELD can understand the requirements.', 'error');
+      return;
+    }
+    if (!newProject.project_type) {
+      notify('Please select a Project Type (Software, Hardware, or Hybrid).', 'error');
       return;
     }
     if (!newProject.deadline) {
@@ -1060,7 +980,7 @@ export default function App() {
       return;
     }
     if (!newProject.team_members || newProject.team_members.length === 0) {
-      notify('Please include at least one team member in Team Information.', 'error');
+      notify('Please add at least one team member in Team Information.', 'error');
       return;
     }
 
@@ -1069,22 +989,18 @@ export default function App() {
         ? customDurationText.trim()
         : newProject.estimated_duration || '4 Weeks';
 
-    const equipList = newProject.resources.equipment || [];
-    const hasLimited = equipList.some((e) => (e.status || '').toLowerCase().includes('limit'));
-    const hasUnavail = equipList.some((e) => (e.status || '').toLowerCase().includes('unavail'));
-    const computedEquipAvail = hasUnavail ? 'Unavailable' : hasLimited ? 'Limited' : 'Available';
-
     const payload = {
       ...newProject,
       title: newProject.title.trim(),
       description: newProject.description.trim(),
+      project_type: newProject.project_type,
       estimated_duration: finalDuration,
-      team_size: Number(newProject.team_size) || newProject.team_members.length,
+      team_size: newProject.team_members.length,
       general_notes: newProject.resources.constraints_notes || newProject.general_notes || '',
       resources: {
         ...newProject.resources,
-        equipment: equipList,
-        equipment_availability: computedEquipAvail,
+        equipment: [],
+        equipment_availability: '',
       },
     };
 
@@ -1139,16 +1055,12 @@ export default function App() {
 
   const handleRunPlan = async () => {
     if (!currentProject) return;
-    if (!isCoordinator) {
-      notify('Action restricted: Only Project Coordinators can trigger AI task decomposition.', 'error');
-      return;
-    }
     setLoadingAction(true);
     try {
       const res = await authFetch(`/api/projects/${currentProject.id}/orchestrate/plan`, { method: 'POST' });
       const data = await res.json();
       await fetchProjects();
-      notify(`LLM Plan Mode generated ${data.tasks?.length || 0} tasks with Deliverables & Durations (${data.latency_ms} ms).`);
+      notify(`Plan Mode complete — ${data.tasks?.length || 0} tasks generated.`);
     } catch (err) {
       notify('Failed to run Plan mode.', 'error');
     } finally {
@@ -1158,10 +1070,6 @@ export default function App() {
 
   const handleRunDelegate = async () => {
     if (!currentProject) return;
-    if (!isCoordinator) {
-      notify('Action restricted: Only Project Coordinators can run automated delegation.', 'error');
-      return;
-    }
     setLoadingAction(true);
     try {
       const res = await authFetch(`/api/projects/${currentProject.id}/orchestrate/delegate`, { method: 'POST' });
@@ -1198,10 +1106,7 @@ export default function App() {
   const handleAddManualTask = async (e) => {
     e.preventDefault();
     if (!currentProject || !newTaskDraft.title.trim()) return;
-    if (!isCoordinator) {
-      notify('Action restricted: Only Project Coordinators can add manual tasks.', 'error');
-      return;
-    }
+    
     const payload = {
       title: newTaskDraft.title.trim(),
       description: newTaskDraft.description.trim(),
@@ -1221,11 +1126,11 @@ export default function App() {
       setNewTaskDraft({
         title: '',
         description: '',
-        priority: 'High',
-        estimated_duration: '3 Days',
-        estimated_days: 3,
+        priority: '',
+        estimated_duration: '',
+        estimated_days: 5,
         dependenciesText: '',
-        expected_deliverable: 'Figma Prototype',
+        expected_deliverable: '',
         required_skillsText: 'UI/UX, Design',
       });
       await fetchProjects();
@@ -1728,8 +1633,8 @@ export default function App() {
     setEditingRowDraft({
       title: task.title || '',
       description: task.description || '',
-      priority: task.priority || 'High',
-      duration_days: Number(task.duration_days || task.estimated_days || 3),
+      priority: task.priority || '',
+      duration_days: Number(task.duration_days || task.estimated_days || 5),
       dependencies: [...(task.dependencies || [])],
       deliverable: task.deliverable || task.expected_deliverable || '',
     });
@@ -1843,7 +1748,7 @@ export default function App() {
     const payload = {
       title,
       description,
-      priority: addTaskForm.priority || 'High',
+      priority: addTaskForm.priority || '',
       duration_days: durationDays,
       estimated_days: durationDays,
       estimated_duration: `${durationDays} ${durationDays === 1 ? 'Day' : 'Days'}`,
@@ -1870,8 +1775,8 @@ export default function App() {
       setAddTaskForm({
         title: '',
         description: '',
-        priority: 'High',
-        duration_days: 3,
+        priority: '',
+        duration_days: 5,
         dependencies: [],
         deliverable: '',
       });
@@ -1974,10 +1879,10 @@ export default function App() {
       .trim()
       .split(' ')[0]
       .toLowerCase();
-    if (fn === 'pearlyn') return '#e11d48';
-    if (fn === 'sarah') return '#7c3aed';
-    if (fn === 'david') return '#2563eb';
-    if (fn === 'mike') return '#d97706';
+    if (fn === '') return '#e11d48';
+    if (fn === '') return '#7c3aed';
+    if (fn === '') return '#2563eb';
+    if (fn === '') return '#d97706';
     return '#db2777';
   };
 
@@ -2061,7 +1966,7 @@ export default function App() {
     const workloadPassed = currentPct <= 80 && afterPct <= 80;
     const workloadSubtitle = workloadPassed ? 'Stays under threshold' : `Exceeds 80% limit (${afterPct}%)`;
 
-    const availStatus = String(member.availability || 'Available').trim();
+    const availStatus = String(member.availability || '').trim();
     const availPct = Number(member.availability_percent ?? 80);
     let availPassed = true;
     if (tLow === 'hardware setup' && ['Busy', 'Unavailable', 'Overloaded'].includes(availStatus)) {
@@ -2778,73 +2683,31 @@ export default function App() {
           issue_id: `iss_delayed_${task.id}`,
           action_type: 'extend_deadline',
           recommended_action: `Extend '${task.title}' deadline by 3 days to 1 Dec and parallelize unit test prep with ${
-            task.assignee_first_name || 'Sarah'
+            task.assignee_first_name || ''
           } (60% workload).`,
           reasons: [
             `'${task.title}' start was pushed by upstream dependency chain (${(task.dependencies || []).join(', ') || 'Integration'}).`,
-            `Current assignee ${task.assignee_first_name || 'Sarah'} is at 60% workload (under 85% threshold).`,
+            `Current assignee ${task.assignee_first_name || ''} is at 60% workload (under 85% threshold).`,
             'Extending deadline by 3 days restores zero-slack feasibility without overloading any team member.',
           ],
-          candidate_member_id: task.assignee_id || 'mem_sarah',
-          candidate_member_name: task.assignee_full_name || 'Sarah',
-          new_deadline: '1 Dec',
+          candidate_member_id: task.assignee_id || '',
+          candidate_member_name: task.assignee_full_name || '',
+          new_deadline: '',
         },
       };
     setAiSuggestionModalItem(foundIssue);
     setAiSuggestionEditMode(false);
     setAiSuggestionDismissReason('');
     setAiSuggestionEditForm({
-      candidate_member_id: foundIssue.suggestion?.candidate_member_id || task.assignee_id || 'mem_sarah',
-      new_deadline: foundIssue.suggestion?.new_deadline || '1 Dec',
+      candidate_member_id: foundIssue.suggestion?.candidate_member_id || task.assignee_id || '',
+      new_deadline: foundIssue.suggestion?.new_deadline || '',
       note: '',
     });
   };
 
-  // Approve AI Suggestion Fix (POST /issues/:issueId/approve)
-  const handleApproveIssueFix = async (issueObj, customOverrides = null) => {
-    if (!currentProject || !issueObj) return;
-    const issueId = issueObj.id || issueObj.issue_id || 'iss_delayed';
-    try {
-      const res = await authFetch(`/issues/${issueId}/approve`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(customOverrides || {}),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        notify(data.detail || 'Only the project owner/coordinator can approve AI fixes.', 'error');
-        return;
-      }
-      applyDashboardPayload(currentProject.id, data);
-      setAiSuggestionModalItem(null);
-      notify(data.message || 'Approved AI suggestion and updated project schedule!');
-    } catch (err) {
-      notify('Could not approve AI suggestion.', 'error');
-    }
-  };
 
-  // Dismiss AI Suggestion / Issue (POST /issues/:issueId/dismiss)
-  const handleDismissIssueFix = async (issueObj, reason = '') => {
-    if (!currentProject || !issueObj) return;
-    const issueId = issueObj.id || issueObj.issue_id || 'iss_delayed';
-    try {
-      const res = await authFetch(`/issues/${issueId}/dismiss`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        applyDashboardPayload(currentProject.id, data);
-        setAiSuggestionModalItem(null);
-        notify('Dismissed AI suggestion.');
-      }
-    } catch (err) {
-      notify('Could not dismiss issue.', 'error');
-    }
-  };
 
-  // Send question to Project Dashboard Grounded AI Assistant (POST /projects/:id/assistant)
+  // Send question to Project Dashboard Grounded Assistant (POST /projects/:id/assistant)
   const handleSendDashboardAssistant = async (customPrompt = null) => {
     const text = (customPrompt !== null ? customPrompt : dashboardAssistantInput).trim();
     if (!text || !currentProject) return;
@@ -2883,20 +2746,82 @@ export default function App() {
     id: 'usr_pearlyn',
     name: 'Pearlyn Princy',
     role: 'Project Coordinator',
-    department: 'Dept. of CSE (AI & ML)',
-    email: 'pearlyn@college.edu',
+    email: '',
     email_verified: true,
     pending_email: null,
     avatar_url: '',
   });
-  const [psEmailDraft, setPsEmailDraft] = useState('pearlyn@college.edu');
+  const [psEmailDraft, setPsEmailDraft] = useState('');
   const [psEmailError, setPsEmailError] = useState('');
   const [psAlloc, setPsAlloc] = useState({
-    mode: 'Balanced',
+    mode: '',
     workload_threshold: 85,
     dependency_checks: true,
     require_approval: true,
   });
+  const avatarFileInputRef = useRef(null);
+
+  const handleAvatarFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      notify('Please select an image file (PNG, JPG, WebP, etc.).', 'error');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      notify('Image size must be less than 5MB.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const dataUrl = event.target.result;
+      setPsProfile((prev) => ({ ...prev, avatar_url: dataUrl }));
+      setUser((prev) => {
+        const next = { ...prev, avatar: dataUrl, avatar_url: dataUrl };
+        try {
+          localStorage.setItem('shield_user', JSON.stringify(next));
+        } catch (err) {}
+        return next;
+      });
+      try {
+        const res = await authFetch('/api/me', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ avatar_url: dataUrl }),
+        });
+        if (res.ok) {
+          notify('Profile picture updated successfully!');
+        } else {
+          notify('Profile picture saved locally.');
+        }
+      } catch (err) {
+        notify('Profile picture saved locally.');
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleRemoveAvatar = async () => {
+    setPsProfile((prev) => ({ ...prev, avatar_url: '' }));
+    setUser((prev) => {
+      const next = { ...prev, avatar: '', avatar_url: '' };
+      try {
+        localStorage.setItem('shield_user', JSON.stringify(next));
+      } catch (err) {}
+      return next;
+    });
+    try {
+      await authFetch('/api/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ avatar_url: '' }),
+      });
+      notify('Profile picture removed.');
+    } catch (err) {
+      notify('Profile picture removed.');
+    }
+  };
   const [psUserSettings, setPsUserSettings] = useState(() => {
     let savedTheme = 'Red & Black';
     try {
@@ -2919,7 +2844,7 @@ export default function App() {
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
   const [editProfileDraft, setEditProfileDraft] = useState({
     name: 'Pearlyn Princy',
-    department: 'Dept. of CSE (AI & ML)',
+    role: 'Project Coordinator',
   });
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [pwdForm, setPwdForm] = useState({
@@ -2932,17 +2857,6 @@ export default function App() {
   const [pwdSubmitting, setPwdSubmitting] = useState(false);
   const thresholdDebounceRef = useRef(null);
 
-  // Apply theme class immediately and persist
-  useEffect(() => {
-    const isDarkGrey = psUserSettings.theme === 'Dark Grey';
-    if (typeof document !== 'undefined') {
-      document.body.classList.toggle('theme-dark-grey', isDarkGrey);
-    }
-    try {
-      localStorage.setItem('shield_theme', psUserSettings.theme || 'Red & Black');
-    } catch (e) {}
-  }, [psUserSettings.theme]);
-
   const fetchProfileAndSettings = async (pid) => {
     try {
       const meRes = await authFetch('/me');
@@ -2950,13 +2864,12 @@ export default function App() {
         const meData = await meRes.json();
         const dispEmail =
           meData.display_email ||
-          (meData.email === 'pearlyn@shield.ai' ? 'pearlyn@college.edu' : meData.email) ||
-          'pearlyn@college.edu';
+          (meData.email === '' ? '' : meData.email) ||
+          '';
         setPsProfile({
           id: meData.id || 'usr_pearlyn',
           name: meData.name || 'Pearlyn Princy',
           role: meData.role || 'Project Coordinator',
-          department: meData.department || 'Dept. of CSE (AI & ML)',
           email: dispEmail,
           email_verified: meData.email_verified !== false,
           pending_email: meData.pending_email || null,
@@ -2969,24 +2882,26 @@ export default function App() {
       }
     } catch (e) {}
 
-    const targetPid = pid || currentProject?.id || 'proj_isums';
-    try {
-      const cfgRes = await authFetch(`/projects/${targetPid}/settings`);
-      if (cfgRes.ok) {
-        const cfg = await cfgRes.json();
-        setPsAlloc({
-          mode: cfg.mode || cfg.allocation_mode || 'Balanced',
-          workload_threshold: Number(cfg.workload_threshold) || 85,
-          dependency_checks: cfg.dependency_checks !== false,
-          require_approval: true,
-        });
-      }
-    } catch (e) {}
+    const targetPid = pid || currentProject?.id;
+    if (targetPid) {
+      try {
+        const cfgRes = await authFetch(`/projects/${targetPid}/settings`);
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          setPsAlloc({
+            mode: cfg.mode || cfg.allocation_mode || '',
+            workload_threshold: Number(cfg.workload_threshold) || 85,
+            dependency_checks: cfg.dependency_checks !== false,
+            require_approval: true,
+          });
+        }
+      } catch (e) {}
+    }
   };
 
   useEffect(() => {
     if (token) {
-      fetchProfileAndSettings(selectedProjectId || 'proj_isums');
+      fetchProfileAndSettings(selectedProjectId);
     }
   }, [token, selectedProjectId, activeScreen]);
 
@@ -2997,7 +2912,8 @@ export default function App() {
       setPsAlloc(prevAllocSnapshot);
       return;
     }
-    const pid = currentProject?.id || 'proj_isums';
+    const pid = currentProject?.id;
+    if (!pid) return;
     setPsSaveState('saving');
     try {
       const res = await authFetch(`/projects/${pid}/settings`, {
@@ -3013,7 +2929,7 @@ export default function App() {
         return;
       }
       setPsAlloc({
-        mode: data.mode || data.allocation_mode || 'Balanced',
+        mode: data.mode || data.allocation_mode || '',
         workload_threshold: Number(data.workload_threshold) || 85,
         dependency_checks: data.dependency_checks !== false,
         require_approval: true,
@@ -3066,10 +2982,6 @@ export default function App() {
   };
 
   const handleToggleDependencyChecks = () => {
-    if (!isCoordinator) {
-      notify('Only Project Coordinators can modify dependency rule enforcement.', 'error');
-      return;
-    }
     if (psAlloc.dependency_checks) {
       // Turning OFF requires confirmation explaining the downgrade from blocking to warning
       setShowDepCheckConfirmModal(true);
@@ -3122,23 +3034,19 @@ export default function App() {
   const handleSaveEditProfile = async (e) => {
     if (e) e.preventDefault();
     const cleanName = (editProfileDraft.name || '').trim();
-    const cleanDept = (editProfileDraft.department || '').trim();
     if (cleanName.length < 2) {
       notify('Name must be at least 2 characters.', 'error');
       return;
     }
-    if (cleanDept.length < 2) {
-      notify('Department cannot be empty.', 'error');
-      return;
-    }
+    const cleanRole = editProfileDraft.role || psProfile.role || 'Project Coordinator';
     const prevProfile = { ...psProfile };
-    setPsProfile((cur) => ({ ...cur, name: cleanName, department: cleanDept }));
+    setPsProfile((cur) => ({ ...cur, name: cleanName, role: cleanRole }));
     setPsSaveState('saving');
     try {
       const res = await authFetch('/me', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: cleanName, department: cleanDept }),
+        body: JSON.stringify({ name: cleanName, role: cleanRole }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -3147,7 +3055,11 @@ export default function App() {
         notify(data.detail || 'Could not update profile.', 'error');
         return;
       }
-      setUser((cur) => ({ ...cur, name: data.name || cleanName, department: data.department || cleanDept }));
+      setUser((cur) => {
+        const next = { ...cur, name: data.name || cleanName, role: data.role || cleanRole };
+        try { localStorage.setItem('shield_user', JSON.stringify(next)); } catch (err) {}
+        return next;
+      });
       setShowEditProfileModal(false);
       setPsSaveState('saved');
       await fetchProjects();
@@ -3155,7 +3067,7 @@ export default function App() {
     } catch (err) {
       setPsProfile(prevProfile);
       setPsSaveState('error');
-      notify('Could not reach backend to update profile.', 'error');
+      notify('Failed to save profile changes.', 'error');
     }
   };
 
@@ -3633,354 +3545,6 @@ export default function App() {
     notify(`Reassigned "${suggestion.task_title}" from ${suggestion.from_member_name} to ${suggestion.to_member_name}!`);
   };
 
-  // =========================================================================
-  // TESTING & EVALUATION HANDLERS (GET /projects/:id/evaluation, Run, Record, Cases, Export)
-  // =========================================================================
-  const fetchProjectEvaluation = async (pid, showSkeleton = false) => {
-    const targetPid = pid || currentProject?.id || 'proj_isums';
-    if (showSkeleton) setEvalLoading(true);
-    try {
-      const res = await authFetch(`/projects/${targetPid}/evaluation`);
-      if (res.ok) {
-        const data = await res.json();
-        setEvalData(data);
-      }
-    } catch (err) {
-      notify('Could not load evaluation suite.', 'error');
-    } finally {
-      if (showSkeleton) setEvalLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (activeScreen !== 'evaluation') return;
-    const pid = currentProject?.id || 'proj_isums';
-    fetchProjectEvaluation(pid, !evalData);
-  }, [activeScreen, currentProject?.id]);
-
-  // Confirm & Execute Test Suite Run (sequential per-case live updates or batch run)
-  const handleConfirmRunTestSuite = async (customCaseIds = null) => {
-    if (!isCoordinator) {
-      notify('Only the Project Coordinator can execute the evaluation test suite.', 'error');
-      return;
-    }
-    const pid = currentProject?.id || 'proj_isums';
-    const allCases = evalData?.cases || [];
-    const targetIds =
-      customCaseIds ||
-      (runSuiteScope === 'selected' && evalSelectedCaseIds.length > 0
-        ? evalSelectedCaseIds
-        : allCases.map((c) => c.id));
-
-    if (!targetIds.length) {
-      notify('Select at least one test case to run.', 'error');
-      return;
-    }
-
-    setShowRunSuiteModal(false);
-    setEvalRunning(true);
-    evalCancelRef.current = false;
-    setEvalProgressCount(0);
-    setEvalProgressTotal(targetIds.length);
-
-    // Show per-row Running spinner progression as each case executes against the sandbox
-    let latestDash = evalData;
-    for (let i = 0; i < targetIds.length; i++) {
-      if (evalCancelRef.current) break;
-      const cid = targetIds[i];
-      setEvalRunningCaseId(cid);
-      setEvalData((prev) =>
-        prev
-          ? {
-              ...prev,
-              cases: (prev.cases || []).map((c) =>
-                c.id === cid || c.code === cid ? { ...c, status: 'Running' } : c
-              ),
-            }
-          : prev
-      );
-      await new Promise((r) => setTimeout(r, 140));
-      setEvalProgressCount(i + 1);
-    }
-
-    if (evalCancelRef.current) {
-      setEvalRunning(false);
-      setEvalRunningCaseId(null);
-      notify('Test suite run cancelled by coordinator.', 'error');
-      await fetchProjectEvaluation(pid, false);
-      return;
-    }
-
-    try {
-      const res = await authFetch(`/projects/${pid}/evaluation/run`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ caseIds: targetIds }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        notify(data.detail || 'Test suite execution failed.', 'error');
-        return;
-      }
-      latestDash = data;
-      setEvalData(data);
-      setEvalActiveRunId(data.runId || data.run?.id || null);
-      const passCnt = data.run?.pass_count ?? 0;
-      const totCnt = data.run?.total_count ?? targetIds.length;
-      notify(
-        `Sandbox Test Suite finished (${passCnt}/${totCnt} passed in ${data.run?.duration_ms || 0} ms).`
-      );
-    } catch (err) {
-      notify('Error running evaluation suite.', 'error');
-    } finally {
-      setEvalRunning(false);
-      setEvalRunningCaseId(null);
-    }
-  };
-
-  const handleCancelTestSuiteRun = async () => {
-    evalCancelRef.current = true;
-    setEvalRunning(false);
-    setEvalRunningCaseId(null);
-    if (evalActiveRunId) {
-      try {
-        const res = await authFetch(`/evaluation/runs/${evalActiveRunId}/cancel`, {
-          method: 'POST',
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setEvalData(data);
-        }
-      } catch (e) {}
-    }
-    notify('Cancelled active test suite run.');
-  };
-
-  // Open "+ Record result" modal for any of the 6 metric cards
-  const handleOpenRecordMetricModal = (metric) => {
-    if (!metric) return;
-    setRecordMetricError(null);
-    setRecordMetricModal(metric);
-    setRecordMetricForm({
-      tasks_attempted: metric.details?.tasks_attempted ? String(metric.details.tasks_attempted) : '8',
-      tasks_completed: metric.details?.tasks_completed ? String(metric.details.tasks_completed) : '8',
-      satisfaction_score: metric.details?.satisfaction_score
-        ? String(metric.details.satisfaction_score)
-        : '4.6',
-      participant_count: metric.details?.participant_count
-        ? String(metric.details.participant_count)
-        : '5',
-      notes: metric.notes || '',
-      target: metric.target !== undefined ? String(metric.target) : '',
-    });
-  };
-
-  // Submit "+ Record result" modal (POST /evaluation/metrics/:metric/record)
-  const handleSaveRecordMetricModal = async (e) => {
-    if (e) e.preventDefault();
-    if (!recordMetricModal) return;
-    if (!isCoordinator) {
-      notify('Only the Project Coordinator can record evaluation metrics.', 'error');
-      return;
-    }
-    setRecordMetricError(null);
-    const pid = currentProject?.id || 'proj_isums';
-    const isManual = recordMetricModal.method === 'manual' || recordMetricModal.key === 'usability';
-
-    let payload = {
-      project_id: pid,
-      method: isManual ? 'manual' : 'auto',
-      notes: recordMetricForm.notes.trim(),
-      target: recordMetricForm.target ? Number(recordMetricForm.target) : undefined,
-    };
-
-    if (isManual) {
-      const att = Number(recordMetricForm.tasks_attempted);
-      const cmp = Number(recordMetricForm.tasks_completed);
-      const sc = Number(recordMetricForm.satisfaction_score);
-      const part = Number(recordMetricForm.participant_count);
-      if (!att || att < 1 || cmp < 0 || cmp > att || !sc || sc < 1 || sc > 5 || !part || part < 1) {
-        setRecordMetricError(
-          'Please enter valid tasks attempted (>=1), tasks completed (0..attempted), satisfaction score (1–5), and participants (>=1).'
-        );
-        return;
-      }
-      payload = {
-        ...payload,
-        tasks_attempted: att,
-        tasks_completed: cmp,
-        satisfaction_score: sc,
-        participant_count: part,
-      };
-    } else {
-      if (!recordMetricModal.candidate_value) {
-        setRecordMetricError(
-          'Run the Test Suite at least once before confirming an automated metric result.'
-        );
-        return;
-      }
-      payload = {
-        ...payload,
-        value: recordMetricModal.candidate_value,
-        sample_size: Math.max(1, Number(recordMetricModal.sample_size || 1)),
-        run_id: recordMetricModal.latest_run_id,
-      };
-    }
-
-    try {
-      const res = await authFetch(`/evaluation/metrics/${recordMetricModal.key}/record`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setRecordMetricError(data.detail || 'Could not record metric result.');
-        return;
-      }
-      setEvalData(data);
-      setRecordMetricModal(null);
-      notify(`Recorded result for "${recordMetricModal.title}".`);
-    } catch (err) {
-      setRecordMetricError('Network error while recording metric.');
-    }
-  };
-
-  // Add or Edit Test Case Modal (POST / PATCH /evaluation/cases)
-  const handleOpenAddCaseModal = (existingCase = null) => {
-    setAddCaseError(null);
-    if (existingCase) {
-      setEditingEvalCaseId(existingCase.id);
-      setAddCaseForm({
-        scenario: existingCase.scenario || '',
-        expected: existingCase.expected || '',
-        metric: existingCase.metric || 'input_validation',
-        assertion: existingCase.assertion || 'assert_custom_fixture',
-        fixtureText: JSON.stringify(existingCase.fixture || {}, null, 2),
-      });
-    } else {
-      setEditingEvalCaseId(null);
-      setAddCaseForm({
-        scenario: '',
-        expected: '',
-        metric: 'input_validation',
-        assertion: 'assert_custom_fixture',
-        fixtureText: '{\n  "title": "Sandbox Sensor Unit",\n  "project_type": "Hybrid"\n}',
-      });
-    }
-    setShowAddCaseModal(true);
-  };
-
-  const handleSaveTestCaseModal = async (e) => {
-    if (e) e.preventDefault();
-    if (!isCoordinator) {
-      notify('Only the Project Coordinator can manage test cases.', 'error');
-      return;
-    }
-    setAddCaseError(null);
-    if (!addCaseForm.scenario.trim() || !addCaseForm.expected.trim()) {
-      setAddCaseError('Scenario and Expected behaviour are required.');
-      return;
-    }
-    let parsedFixture = {};
-    try {
-      parsedFixture = addCaseForm.fixtureText.trim()
-        ? JSON.parse(addCaseForm.fixtureText)
-        : {};
-    } catch (err) {
-      setAddCaseError('Input fixture must be valid JSON.');
-      return;
-    }
-
-    const pid = currentProject?.id || 'proj_isums';
-    const url = editingEvalCaseId ? `/evaluation/cases/${editingEvalCaseId}` : '/evaluation/cases';
-    const method = editingEvalCaseId ? 'PATCH' : 'POST';
-
-    try {
-      const res = await authFetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          project_id: pid,
-          scenario: addCaseForm.scenario.trim(),
-          expected: addCaseForm.expected.trim(),
-          metric: addCaseForm.metric,
-          assertion: addCaseForm.assertion,
-          fixture: parsedFixture,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setAddCaseError(data.detail || 'Could not save test case.');
-        return;
-      }
-      setEvalData(data);
-      setShowAddCaseModal(false);
-      notify(editingEvalCaseId ? 'Updated test case.' : 'Added new test case to suite.');
-    } catch (err) {
-      setAddCaseError('Failed to save test case.');
-    }
-  };
-
-  const handleDeleteTestCase = async (caseObj) => {
-    if (!caseObj || !isCoordinator) return;
-    try {
-      const res = await authFetch(`/evaluation/cases/${caseObj.id}`, { method: 'DELETE' });
-      if (res.ok) {
-        const data = await res.json();
-        setEvalData(data);
-        if (expandedEvalCaseId === caseObj.id) setExpandedEvalCaseId(null);
-        notify(`Deleted test case ${caseObj.code} (logged to Audit Trail).`);
-      }
-    } catch (err) {
-      notify('Could not delete test case.', 'error');
-    }
-  };
-
-  const handleUpdateEvalMinSamples = async (nextMin) => {
-    const pid = currentProject?.id || 'proj_isums';
-    try {
-      const res = await authFetch(`/projects/${pid}/evaluation/config`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ min_sample_size: Number(nextMin) }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setEvalData(data);
-        notify(`Minimum sample size updated to n=${nextMin}.`);
-      }
-    } catch (err) {}
-  };
-
-  const handleExportEvaluationReport = async (fmt = 'csv') => {
-    setShowExportMenu(false);
-    const pid = currentProject?.id || 'proj_isums';
-    try {
-      const res = await authFetch(`/projects/${pid}/evaluation/export?format=${fmt}`);
-      if (!res.ok) {
-        notify('Export failed.', 'error');
-        return;
-      }
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `SHIELD_Evaluation_Report_${pid}.${fmt}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
-      notify(`Exported ${fmt.toUpperCase()} evaluation report.`);
-    } catch (err) {
-      notify('Could not export evaluation report.', 'error');
-    }
-  };
-
-  const handleRunLiveEvaluation = async () => {
-    await handleConfirmRunTestSuite();
-  };
-
   const handleAssistantSend = async (customPrompt = null, customMode = null) => {
     const text = customPrompt || assistantInput;
     const modeToUse = customMode || assistantMode;
@@ -4035,9 +3599,12 @@ export default function App() {
         style={{
           position: 'fixed',
           inset: 0,
-          backgroundImage: "linear-gradient(rgba(0,0,0,0) 55%, rgba(0,0,0,0.85)), url('/assets/Splash demo.jpg')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
+          height: '100dvh',            // avoids Chrome mobile address-bar cropping
+          backgroundColor: '#000',     // fills the empty space; match your image's edge color
+          backgroundImage:"linear-gradient(rgba(0,0,0,0) 55%, rgba(0,0,0,0.85)), url('/assets/Splash demo.jpg')",
+          backgroundSize: '100% 100%, contain',   // gradient fills screen, image shows fully
+          backgroundPosition: 'center, center',
+          backgroundRepeat: 'no-repeat, no-repeat',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -4086,7 +3653,7 @@ export default function App() {
         </p>
 
         <div style={{ width: 320, height: 3, background: 'rgba(255,255,255,0.25)', borderRadius: 2, overflow: 'hidden' }}>
-          <div style={{ height: '100%', background: '#fff', animation: 'splashLoad 8s linear forwards' }} />
+          <div style={{ height: '100%', background: '#fff', animation: 'splashLoad 3.5s linear forwards' }} />
         </div>
 
         <p style={{ fontSize: '0.75rem', fontWeight: 600, margin: '10px 0 14px' }}>Initializing orchestrator…</p>
@@ -4469,18 +4036,6 @@ export default function App() {
                 </div>
               </div>
 
-              <label className="auth-checkbox-label" style={{ marginTop: 10, marginBottom: 16 }}>
-                <input
-                  type="checkbox"
-                  checked={agreeTerms}
-                  onChange={(e) => setAgreeTerms(e.target.checked)}
-                />
-                <span>
-                  I agree to the <span style={{ color: '#fb7185' }}>Terms</span> and{' '}
-                  <span style={{ color: '#fb7185' }}>Privacy Policy</span>
-                </span>
-              </label>
-
               <button type="submit" className="auth-submit-btn" disabled={authLoading}>
                 {authLoading ? 'Creating Account...' : 'Create account'}
                 {!authLoading && <UserPlus size={16} />}
@@ -4580,427 +4135,1137 @@ export default function App() {
       <div className="shield-main">
         {/* Top Header */}
         <header className="shield-topbar">
-          
+          <div className="topbar-left">
+            <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#f3e8ea', letterSpacing: '-0.01em' }}>
+              {SCREENS.find((s) => s.id === activeScreen)?.label || 'Dashboard'}
+            </span>
+            {currentProject && (
+              <>
+                <span style={{ color: '#5a1f2c', fontSize: '0.8rem' }}>/</span>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500, maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {currentProject.title}
+                </span>
+              </>
+            )}
+          </div>
 
-          <div className="topbar-right"
-            style={{ marginLeft: 'auto' }}>
-
+          <div className="topbar-right">
             <button
-              className="btn-outline"
-              style={{ padding: '7px 10px', borderRadius: '50%' }}
-              onClick={() => setActiveScreen('assistant')}
-              title="AI Conflict Alerts"
+              type="button"
+              className="topbar-notif-btn"
+              onClick={() => setActiveScreen('monitor')}
+              title="Project Alerts & Notifications"
             >
               <Bell size={16} color="#fb7185" />
+              {(delayedCount > 0 || blockedCount > 0) && (
+                <span className="notif-dot" />
+              )}
             </button>
 
-            <div className="topbar-user-wrap">
-              <div
-                className={`topbar-role-pill ${user.role === 'Project Coordinator' ? 'coordinator' : 'member'}`}
-                title={`Active Role: ${user.role}`}
-              >
-                {user.role === 'Project Coordinator' ? <Shield size={12} /> : <Users size={12} />}
-                <span>{user.role}</span>
-              </div>
-
-              <div
-                onClick={() => setActiveScreen('settings')}
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #e11d48, #9f1239)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 800,
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  border: '2px solid #fb7185',
-                  color: '#fff',
-                }}
-                title={`${user.name} (${user.role})`}
-              >
-                {user.name ? user.name.charAt(0) : 'A'}
-              </div>
-
-              <button
-                type="button"
-                className="topbar-logout-btn"
-                onClick={handleLogout}
-                title="Log out and return to Auth card"
-              >
-                <LogOut size={13} />
-                <span>Log Out</span>
-              </button>
+            <div
+              className={`topbar-role-pill ${user.role === 'Project Coordinator' ? 'coordinator' : 'member'}`}
+              title={`Active Role: ${user.role}`}
+            >
+              {user.role === 'Project Coordinator' ? <Shield size={12} /> : <Users size={12} />}
+              <span>{user.role}</span>
             </div>
+
+            <div
+              className="topbar-avatar-btn"
+              onClick={() => setActiveScreen('settings')}
+              title={`${user.name} (${user.role}) - Settings`}
+            >
+              {user.avatar || psProfile.avatar_url ? (
+                <img
+                  src={user.avatar || psProfile.avatar_url}
+                  alt={user.name}
+                />
+              ) : user.name ? (
+                user.name.charAt(0)
+              ) : (
+                'A'
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="topbar-logout-btn"
+              onClick={handleLogout}
+              title="Log out and return to Auth card"
+            >
+              <LogOut size={13} />
+              <span>Log Out</span>
+            </button>
           </div>
         </header>
 
         <div className="shield-content">
           {/* =================================================================
-              SCREEN 2: HOME DASHBOARD (Matches Screenshot 2 Command Center)
+              SCREEN 2: HOME DASHBOARD (Aligned Typography, Complete Active Project
+              First, then Save to History & Create Next Project)
              ================================================================= */}
-          {activeScreen === 'home' && (
-            <div 
-             style={{
-             backgroundImage: "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.7)), url('/assets/bgbg.jpg')",
-             backgroundSize: 'cover',
-             backgroundPosition: 'center',
-             borderRadius: 16,
-             minHeight: 220,
-             marginBottom: 20,
-             padding:20
-             }}
-             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 20 }}>
-                <div>
-                  <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>
-                    {getGreeting()}, {user.name.split(' ')[0]}
-                  </h1>
-                  <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: 2 }}>
-                    {getSubtitle()}
-                  </p>
-                </div>
-                <div style={{ fontStyle: 'italic', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
-                  &ldquo;Plan smart. Achieve together.&rdquo;
-                </div>
-              </div>
+          {activeScreen === 'home' && (() => {
+            const hasProjects = projects.length > 0 && Boolean(currentProject);
+            const isCurrentActiveCompleted =
+              hasProjects &&
+              (Boolean(currentProject?.project_completed) ||
+                completedHistory.some((h) => h.id === currentProject?.id) ||
+                overallProgress >= 100);
 
-              {/* Top 4 Stat Boxes */}
-              <div className="stat-row">
-                <div className="stat-box" onClick={() => setActiveScreen('create')} style={{ cursor: 'pointer' }}>
-                  <div className="stat-icon-wrap" style={{ background: 'rgba(225, 29, 72, 0.16)', color: '#fb7185' }}>
-                    <FolderKanban size={22} />
+            return (
+              <div
+                style={{
+                  backgroundImage:
+                    "linear-gradient(rgba(0,0,0,0.42), rgba(0,0,0,0.78)), url('/assets/bgbg.jpg')",
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  borderRadius: 16,
+                  minHeight: 220,
+                  marginBottom: 20,
+                  padding: 22,
+                  textAlign: 'left',
+                }}
+              >
+                {/* Hero Header Row */}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 16,
+                    marginBottom: 20,
+                  }}
+                >
+                  <div style={{ textAlign: 'left' }}>
+                    <h1
+                      style={{
+                        fontSize: '1.8rem',
+                        fontWeight: 800,
+                        lineHeight: 1.2,
+                        letterSpacing: '-0.02em',
+                        color: '#ffffff',
+                        margin: 0,
+                      }}
+                    >
+                      {getGreeting()}, {(user.name || 'Coordinator').split(' ')[0]}
+                    </h1>
+                    <p
+                      style={{
+                        color: '#fa9e15',
+                        fontSize: '0.92rem',
+                        fontWeight: 600,
+                        lineHeight: 1.4,
+                        margin: '4px 0 0 0',
+                      }}
+                    >
+                      {getSubtitle()}
+                    </p>
                   </div>
-                  <div>
-                    <div className="lbl">Active Projects</div>
-                    <div className="val">{projects.length}</div>
-                  </div>
-                </div>
-                <div className="stat-box" onClick={() => setActiveScreen('planning')} style={{ cursor: 'pointer' }}>
-                  <div className="stat-icon-wrap" style={{ background: 'rgba(59, 130, 246, 0.16)', color: '#60a5fa' }}>
-                    <ListTodo size={22} />
-                  </div>
-                  <div>
-                    <div className="lbl">Tasks In Progress</div>
-                    <div className="val">{inProgressCount}</div>
-                  </div>
-                </div>
-                <div className="stat-box" onClick={() => setActiveScreen('monitor')} style={{ cursor: 'pointer' }}>
-                  <div className="stat-icon-wrap" style={{ background: 'rgba(16, 185, 129, 0.16)', color: '#34d399' }}>
-                    <CheckCircle2 size={22} />
-                  </div>
-                  <div>
-                    <div className="lbl">Completed Tasks</div>
-                    <div className="val">{completedCount}</div>
-                  </div>
-                </div>
-                <div className="stat-box" onClick={() => setActiveScreen('evaluation')} style={{ cursor: 'pointer' }}>
-                  <div className="stat-icon-wrap" style={{ background: 'rgba(16, 185, 129, 0.16)', color: '#34d399' }}>
-                    <Activity size={22} />
-                  </div>
-                  <div>
-                    <div className="lbl">{monitorReport?.overall_health || 'On Track'}</div>
-                    <div className="val" style={{ color: '#34d399' }}>{overallProgress}% &uarr;</div>
-                  </div>
-                </div>
-              </div>
 
-              {/* Row 1: Create New Project Quick Card | Project Overview | AI Assistant */}
-              <div className="grid-home-top">
-                {/* Card 1: Quick Create New Project */}
-                <div className="shield-card">
-                  <div className="card-title-row">
-                    <h3><Sparkles size={17} color="#fb7185" /> Create New Project</h3>
-                  </div>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
-                    Describe your project and let S.H.I.E.L.D. decompose &amp; delegate it for you.
-                  </p>
-                  <div style={{ marginBottom: 12 }}>
-                    <input
-                      type="text"
-                      className="shield-input"
-                      placeholder=""
-                      value={newProject.title}
-                      onChange={(e) => setNewProject({ ...newProject, title: e.target.value })}
-                    />
-                  </div>
-                  <div className="grid-2" style={{ marginBottom: 12 }}>
-                    <div>
-                      <label className="field-label">Project Type</label>
-                      <select
-                        className="shield-select"
-                        value={newProject.project_type}
-                        onChange={(e) => setNewProject({ ...newProject, project_type: e.target.value })}
-                      >
-                        <option value="Software">Software</option>
-                        <option value="Hardware">Hardware</option>
-                        <option value="Hybrid">Hybrid</option>
-                        <option value="Research / Other">Research / Other</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="field-label">Deadline</label>
-                      <input
-                        type="date"
-                        className="shield-input"
-                        value={newProject.deadline}
-                        min={new Date().toLocaleDateString('en-CA')}
-                        onChange={(e) => setNewProject({ ...newProject, deadline: e.target.value })}
-                        onClick={(e) => e.target.showPicker?.()}
-                        required
-                      />
-                    </div>
-                  </div>
-                  <button
-                    className="btn-crimson"
-                    style={{ width: '100%' }}
-                    onClick={() => setActiveScreen('create')}
+                  <div
+                    style={{
+                      fontStyle: 'italic',
+                      color: '#ffa825',
+                      fontSize: '0.84rem',
+                      lineHeight: 1.2,
+                    }}
                   >
-                     Resource Wizard 
-                  </button>
+                    &ldquo;Plan smart. Achieve together.&rdquo;
+                  </div>
                 </div>
 
-                {/* Card 2: Project Overview */}
-                <div className="shield-card">
-                  <div className="card-title-row">
-                    <h3><Shield size={17} color="#fb7185" /> Project Overview</h3>
-                    <button className="btn-outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => setActiveScreen('monitor')}>
-                      View Details &rarr;
-                    </button>
+                {/* Top 4 Stat Boxes — Uniform Alignment */}
+                <div className="stat-row" style={{ marginBottom: 16 }}>
+                  <div
+                    className="stat-box"
+                    onClick={() => setActiveScreen('create')}
+                    style={{ cursor: 'pointer', alignItems: 'center', textAlign: 'left' }}
+                  >
+                    <div
+                      className="stat-icon-wrap"
+                      style={{ background: 'rgba(225, 29, 72, 0.16)', color: '#fb7185' }}
+                    >
+                      <FolderKanban size={22} />
+                    </div>
+                    <div style={{ textAlign: 'left' }}>
+                      <div className="lbl" style={{ lineHeight: 1.25, marginBottom: 3 }}>
+                        Active Project
+                      </div>
+                      <div className="val" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                        {currentProject ? 1 : 0}
+                      </div>
+                    </div>
                   </div>
-                  {currentProject ? (
-                    <>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+
+                  <div
+                    className="stat-box"
+                    onClick={() => setActiveScreen('planning')}
+                    style={{ cursor: 'pointer', alignItems: 'center', textAlign: 'left' }}
+                  >
+                    <div
+                      className="stat-icon-wrap"
+                      style={{ background: 'rgba(59, 130, 246, 0.16)', color: '#60a5fa' }}
+                    >
+                      <ListTodo size={22} />
+                    </div>
+                    <div style={{ textAlign: 'left' }}>
+                      <div className="lbl" style={{ lineHeight: 1.25, marginBottom: 3 }}>
+                        Tasks In Progress
+                      </div>
+                      <div className="val" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                        {currentProject ? inProgressCount : 0}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    className="stat-box"
+                    onClick={() => setActiveScreen('monitor')}
+                    style={{ cursor: 'pointer', alignItems: 'center', textAlign: 'left' }}
+                  >
+                    <div
+                      className="stat-icon-wrap"
+                      style={{ background: 'rgba(16, 185, 129, 0.16)', color: '#34d399' }}
+                    >
+                      <CheckCircle2 size={22} />
+                    </div>
+                    <div style={{ textAlign: 'left' }}>
+                      <div className="lbl" style={{ lineHeight: 1.25, marginBottom: 3 }}>
+                        Completed Tasks
+                      </div>
+                      <div className="val" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                        {currentProject ? completedCount : 0}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    className="stat-box"
+                    onClick={() => setActiveScreen('monitor')}
+                    style={{ cursor: 'pointer', alignItems: 'center', textAlign: 'left' }}
+                  >
+                    <div
+                      className="stat-icon-wrap"
+                      style={{ background: 'rgba(16, 185, 129, 0.16)', color: '#34d399' }}
+                    >
+                      <Activity size={22} />
+                    </div>
+                    <div style={{ textAlign: 'left' }}>
+                      <div className="lbl" style={{ lineHeight: 1.25, marginBottom: 3 }}>
+                        {hasProjects && isCurrentActiveCompleted ? 'Completed' : 'Active Progress'}
+                      </div>
+                      <div
+                        className="val"
+                        style={{ color: '#34d399', fontVariantNumeric: 'tabular-nums' }}
+                      >
+                        {hasProjects ? (isCurrentActiveCompleted ? 100 : overallProgress) : 0}% &uarr;
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 1: Create New Project Card | Active Project Overview Card */}
+                <div
+                  className="grid-home-top"
+                  style={{
+                    gridTemplateColumns: '1fr 1fr',
+                    alignItems: 'stretch',
+                    marginBottom: 16,
+                  }}
+                >
+                  {/* Card 1: Create New Project (Unlocked once current active project is completed, or used to collect requirements for active project) */}
+                  <div
+                    className="shield-card"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div>
+                      <div className="card-title-row" style={{ marginBottom: 8 }}>
+                        <h3 style={{ margin: 0, lineHeight: 1.3 }}>
+                          <Sparkles size={17} color="#fb7185" />{' '}
+                          {hasProjects && isCurrentActiveCompleted
+                            ? 'Create Next Project'
+                            : hasProjects
+                            ? 'Project Requirements'
+                            : 'Create Project'}
+                        </h3>
+                      </div>
+                      <p
+                        style={{
+                          fontSize: '0.8rem',
+                          color: 'var(--text-muted)',
+                          lineHeight: 1.45,
+                          margin: '0 0 12px 0',
+                        }}
+                      >
+                        {!hasProjects
+                          ? 'Enter project information below to launch your project, or open the full wizard.'
+                          : isCurrentActiveCompleted
+                          ? 'Your active project is completed! Enter requirements for your next project below.'
+                          : 'Requirements and configuration for your current active project.'}
+                      </p>
+
+                      <div style={{ marginBottom: 10 }}>
+                        <label className="field-label">Project Title</label>
+                        <input
+                          type="text"
+                          className="shield-input"
+                          placeholder=" title of your project"
+                          value={newProject.title}
+                          onChange={(e) =>
+                            setNewProject({ ...newProject, title: e.target.value })
+                          }
+                        />
+                      </div>
+
+                      <div style={{ marginBottom: 10 }}>
+                        <label className="field-label">Short Description</label>
+                        <input
+                          type="text"
+                          className="shield-input"
+                          placeholder="Describe project requirements & goals"
+                          value={newProject.description}
+                          onChange={(e) =>
+                            setNewProject({ ...newProject, description: e.target.value })
+                          }
+                        />
+                      </div>
+
+                      <div className="grid-2" style={{ marginBottom: 14 }}>
                         <div>
-                          <div style={{ fontSize: '1.05rem', fontWeight: 800 }}>{currentProject.title}</div>
-                          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                            {currentProject.description.slice(0, 78)}...
-                          </div>
+                          <label className="field-label">Project Type</label>
+                          <select
+                            className="shield-select"
+                            value={newProject.project_type}
+                            onChange={(e) =>
+                              setNewProject({ ...newProject, project_type: e.target.value })
+                            }
+                          >
+                            <option value="">Select type...</option>
+                            <option value="Software">Software</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Research / Other">Research / Other</option>
+                          </select>
                         </div>
-                        <span className="badge-pill status-Completed">{currentProject.project_type}</span>
+                        <div>
+                          <label className="field-label">Deadline</label>
+                          <input
+                            type="date"
+                            className="shield-input"
+                            value={newProject.deadline}
+                            min={new Date().toLocaleDateString('en-CA')}
+                            onChange={(e) =>
+                              setNewProject({ ...newProject, deadline: e.target.value })
+                            }
+                            onClick={(e) => e.target.showPicker?.()}
+                          />
+                        </div>
                       </div>
-                      <div style={{ display: 'flex', gap: 16, fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 10 }}>
-                        <span>📅 Due: {currentProject.deadline}</span>
-                        <span>👥 {members.length} Members</span>
-                        <span>📊 {overallProgress}% Complete</span>
-                      </div>
-                      <div className="bar-track" style={{ marginBottom: 14 }}>
-                        <div className="bar-fill-crimson" style={{ width: `${overallProgress}%` }} />
-                      </div>
-                      <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 8 }}>
-                        KEY TASKS (INDIVIDUAL TASK PRIORITIES)
-                      </div>
-                      {tasks.slice(0, 3).map((t) => (
-                        <div
-                          key={t.id}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '6px 0',
-                            borderBottom: '1px solid rgba(255,255,255,0.05)',
-                            fontSize: '0.8rem',
+                    </div>
+
+                    {!hasProjects ? (
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                        <button
+                          type="button"
+                          className="btn-crimson"
+                          style={{ width: '100%', justifyContent: 'center' }}
+                          disabled={loadingAction}
+                          onClick={handleQuickCreateProjectFromHome}
+                        >
+                          <Plus size={15} />
+                          <span>Create Project</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          style={{ width: '100%', justifyContent: 'center' }}
+                          onClick={() => {
+                            startFreshNewProject(newProject);
+                            setActiveScreen('create');
                           }}
                         >
-                          <span>{t.title}</span>
+                          <span>Project Wizard &rarr;</span>
+                        </button>
+                      </div>
+                    ) : isCurrentActiveCompleted ? (
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                        <button
+                          type="button"
+                          className="btn-crimson"
+                          style={{ width: '100%', justifyContent: 'center' }}
+                          disabled={loadingAction}
+                          onClick={handleQuickCreateProjectFromHome}
+                        >
+                          <Plus size={15} />
+                          <span>Create Another Project</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          style={{ width: '100%', justifyContent: 'center' }}
+                          onClick={() => startFreshNewProject(newProject)}
+                        >
+                          <span>Resource Wizard &rarr;</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn-crimson"
+                        style={{ width: '100%', justifyContent: 'center' }}
+                        onClick={() => setActiveScreen('create')}
+                      >
+                        <span>Open Requirements &rarr;</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Card 2: Active Project Overview (Must complete steps before saving to History) */}
+                  <div
+                    className="shield-card"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div>
+                      <div className="card-title-row" style={{ marginBottom: 10 }}>
+                        <h3 style={{ margin: 0, lineHeight: 1.3 }}>
+                          <Shield size={17} color="#fb7185" /> Active Project Overview
+                        </h3>
+                        {currentProject && (
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span className={`badge-pill badge-${t.priority}`}>{t.priority}</span>
-                            <span style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>{t.assigned_member_name?.split(' ')[0]}</span>
+                            <button
+                              className="btn-outline"
+                              style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                              onClick={() => setActiveScreen('monitor')}
+                            >
+                              View Details &rarr;
+                            </button>
                           </div>
+                        )}
+                      </div>
+
+                      {currentProject ? (
+                        <>
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'flex-start',
+                              gap: 12,
+                              marginBottom: 8,
+                            }}
+                          >
+                            <div style={{ minWidth: 0 }}>
+                              <div
+                                style={{
+                                  fontSize: '1.05rem',
+                                  fontWeight: 800,
+                                  color: '#ffffff',
+                                  lineHeight: 1.3,
+                                  marginBottom: 2,
+                                }}
+                              >
+                                {currentProject.title}
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: '0.78rem',
+                                  color: 'var(--text-muted)',
+                                  lineHeight: 1.4,
+                                }}
+                              >
+                                {currentProject.description}
+                              </div>
+                            </div>
+                            <span
+                              className="badge-pill status-Completed"
+                              style={{ flexShrink: 0 }}
+                            >
+                              {currentProject.project_type}
+                            </span>
+                          </div>
+
+                          <div
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: 'repeat(3, 1fr)',
+                              gap: 8,
+                              padding: '7px 10px',
+                              background: 'rgba(255,255,255,0.03)',
+                              borderRadius: 9,
+                              fontSize: '0.76rem',
+                              color: 'var(--text-secondary)',
+                              marginBottom: 8,
+                            }}
+                          >
+                            <span>Due: <strong>{currentProject.deadline}</strong></span>
+                            <span> Team: <strong>{members.length} Members</strong></span>
+                            <span style={{ textAlign: 'right' }}>
+                              Progress:{' '}
+                              <strong>{isCurrentActiveCompleted ? 100 : overallProgress}%</strong>
+                            </span>
+                          </div>
+
+                          <div className="bar-track" style={{ marginBottom: 10 }}>
+                            <div
+                              className="bar-fill-crimson"
+                              style={{
+                                width: `${isCurrentActiveCompleted ? 100 : overallProgress}%`,
+                              }}
+                            />
+                          </div>
+
+                          {/* 4-Step Active Project Workflow Checklist */}
+                          <div
+                            style={{
+                              fontSize: '0.72rem',
+                              fontWeight: 700,
+                              letterSpacing: '0.04em',
+                              color: 'var(--text-muted)',
+                              marginBottom: 6,
+                            }}
+                          >
+                            REQUIRED STEPS TO COMPLETE ACTIVE PROJECT
+                          </div>
+                          <div
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: '1fr 1fr',
+                              gap: 6,
+                              marginBottom: 10,
+                            }}
+                          >
+                            <button
+                              type="button"
+                              className="btn-outline"
+                              style={{
+                                justifyContent: 'flex-start',
+                                padding: '6px 10px',
+                                fontSize: '0.73rem',
+                              }}
+                              onClick={() => setActiveScreen('create')}
+                            >
+                              <CheckCircle2 size={13} color="#34d399" />
+                              <span>Collect Requirements</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-outline"
+                              style={{
+                                justifyContent: 'flex-start',
+                                padding: '6px 10px',
+                                fontSize: '0.73rem',
+                              }}
+                              onClick={() => setActiveScreen('planning')}
+                            >
+                              <CheckCircle2 size={13} color="#34d399" />
+                              <span> Task Planning</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-outline"
+                              style={{
+                                justifyContent: 'flex-start',
+                                padding: '6px 10px',
+                                fontSize: '0.73rem',
+                              }}
+                              onClick={() => setActiveScreen('delegation')}
+                            >
+                              <CheckCircle2 size={13} color="#60a5fa" />
+                              <span> Hybrid Delegation</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-outline"
+                              style={{
+                                justifyContent: 'flex-start',
+                                padding: '6px 10px',
+                                fontSize: '0.73rem',
+                              }}
+                              onClick={() => setActiveScreen('review')}
+                            >
+                              <CheckCircle2 size={13} color="#fb7185" />
+                              <span> Review &amp; Confirm</span>
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <div
+                          style={{
+                            padding: '36px 20px',
+                            textAlign: 'center',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 12,
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: 52,
+                              height: 52,
+                              borderRadius: '50%',
+                              background: 'rgba(225, 29, 72, 0.12)',
+                              border: '1px solid rgba(251, 113, 133, 0.28)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#fb7185',
+                            }}
+                          >
+                            <FolderKanban size={26} />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '1rem', fontWeight: 700, color: '#ffffff', marginBottom: 4 }}>
+                              No Active Project Yet
+                            </div>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', maxWidth: 360, lineHeight: 1.45 }}>
+                              You don&rsquo;t have any active projects right now. Create your first project to get started with SHIELD AI.
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn-crimson"
+                            style={{ marginTop: 8 }}
+                            onClick={() => {
+                              startFreshNewProject();
+                              setActiveScreen('create');
+                            }}
+                          >
+                            <Plus size={15} />
+                            <span>Create Your First Project</span>
+                          </button>
                         </div>
-                      ))}
-                    </>
+                      )}
+                    </div>
+
+                    {/* Action to Complete Current Active Project & Save to History */}
+                    {currentProject && (
+                      <button
+                        type="button"
+                        className={isCurrentActiveCompleted ? 'btn-outline' : 'btn-crimson'}
+                        style={{ width: '100%', justifyContent: 'center' }}
+                        onClick={
+                          isCurrentActiveCompleted
+                            ? () => startFreshNewProject()
+                            : handleCompleteActiveProject
+                        }
+                      >
+                        {isCurrentActiveCompleted ? (
+                          <>
+                            <PlusCircle size={15} />
+                            <span>Active Project Saved to History — Start Next Project &rarr;</span>
+                          </>
+                        ) : (
+                          <>
+                            <Check size={15} />
+                            <span>Complete Current Project</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* SEPARATE SECTION: Completed Projects History (Saved ONLY after completion) */}
+                <div
+                  className="shield-card"
+                  style={{ marginBottom: 16, textAlign: 'left' }}
+                >
+                  <div className="card-title-row" style={{ marginBottom: 10 }}>
+                    <div>
+                      <h3 style={{ margin: 0, lineHeight: 1.3 }}>
+                        <FolderKanban size={17} color="#fb7185" /> Completed Projects History
+                      </h3>
+                      <p
+                        style={{
+                          fontSize: '0.77rem',
+                          color: 'var(--text-muted)',
+                          margin: '3px 0 0 0',
+                        }}
+                      >
+                        
+                      </p>
+                    </div>
+                    <span className="skill-chip">
+                      {completedHistory.length}{' '}
+                      {completedHistory.length === 1 ? 'Completed Project' : 'Completed Projects'}
+                    </span>
+                  </div>
+
+                  {completedHistory.length === 0 ? (
+                    <div
+                      style={{
+                        padding: '13px 16px',
+                        background: 'rgba(255,255,255,0.03)',
+                        borderRadius: 10,
+                        fontSize: '0.8rem',
+                        color: 'var(--text-muted)',
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      {currentProject ? (
+                        <>
+                          No completed projects in history yet. 
+                        </>
+                      ) : (
+                        <>
+                          No completed projects in history yet. Once you complete your project milestones, your finished projects will be automatically archived here.
+                        </>
+                      )}
+                    </div>
                   ) : (
-                    <p>No active project.</p>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns:
+                          completedHistory.length === 1 ? '1fr' : 'repeat(2, 1fr)',
+                        gap: 12,
+                      }}
+                    >
+                      {completedHistory.map((proj) => {
+                        const totalT = (proj.tasks || []).length;
+                        return (
+                          <div
+                            key={proj.id}
+                            style={{
+                              padding: '14px 16px',
+                              background: 'rgba(14, 3, 7, 0.78)',
+                              border: '1px solid #350c17',
+                              borderRadius: 12,
+                              display: 'flex',
+                              flexDirection: 'column',
+                              justifyContent: 'space-between',
+                              gap: 10,
+                            }}
+                          >
+                            <div>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'flex-start',
+                                  gap: 10,
+                                  marginBottom: 4,
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    fontSize: '0.95rem',
+                                    fontWeight: 800,
+                                    color: '#ffffff',
+                                    lineHeight: 1.3,
+                                  }}
+                                >
+                                  {proj.title}
+                                </div>
+                                <span className="badge-pill status-Completed" style={{ flexShrink: 0 }}>
+                                  Completed &bull; 100%
+                                </span>
+                              </div>
+
+                              <div
+                                style={{
+                                  fontSize: '0.77rem',
+                                  color: 'var(--text-muted)',
+                                  lineHeight: 1.4,
+                                  marginBottom: 10,
+                                }}
+                              >
+                                {proj.description}
+                              </div>
+
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  fontSize: '0.75rem',
+                                  color: 'var(--text-secondary)',
+                                  marginBottom: 6,
+                                }}
+                              >
+                                <span>
+                                  ✓ Completed on: <strong>{proj.completed_at || proj.deadline}</strong>
+                                </span>
+                                <span>
+                                  {totalT}/{totalT} Tasks Done (100%)
+                                </span>
+                              </div>
+
+                              <div className="bar-track" style={{ height: 6 }}>
+                                <div
+                                  className="bar-fill-crimson"
+                                  style={{ width: '100%' }}
+                                />
+                              </div>
+                            </div>
+
+                            <div
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'flex-end',
+                                gap: 8,
+                                marginTop: 4,
+                              }}
+                            >
+                              <button
+                                type="button"
+                                className="btn-outline"
+                                style={{
+                                  padding: '5px 10px',
+                                  fontSize: '0.74rem',
+                                  color: '#f87171',
+                                  borderColor: 'rgba(239, 68, 68, 0.3)',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 4,
+                                }}
+                                onClick={(e) => handleDeleteCompletedProject(proj.id, e)}
+                                title="Delete this project from completed history"
+                              >
+                                <Trash2 size={13} />
+                                <span>Delete</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-outline"
+                                style={{ padding: '5px 11px', fontSize: '0.74rem' }}
+                                onClick={() => {
+                                  setSelectedProjectId(proj.id);
+                                  setActiveScreen('monitor');
+                                }}
+                              >
+                                View Completed Record &rarr;
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
 
-                {/* Card 3: AI Assistant */}
-                <div className="shield-card">
-                  <div className="card-title-row">
-                    <h3><Bot size={17} color="#fb7185" /> Orchestrator Agent</h3>
-                  </div>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 10 }}>
-                    Single Orchestrator Agent — select an action to trigger the corresponding role-mode:
-                  </p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {/* Row 2: Task Decomposition | Hybrid Delegation | Progress Monitoring */}
+                <div
+                  className="grid-home-bottom"
+                  style={{
+                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    alignItems: 'stretch',
+                  }}
+                >
+                  {/* Bottom 1: Task Decomposition */}
+                  <div
+                    className="shield-card"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div>
+                      <div className="card-title-row">
+                        <h3 style={{ margin: 0, lineHeight: 1.3 }}>Task Decomposition</h3>
+                        <span className="badge-pill status-Completed"></span>
+                      </div>
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 8,
+                          marginBottom: 12,
+                        }}
+                      >
+                        {tasks.slice(0, 4).map((t, idx) => (
+                          <div
+                            key={t.id}
+                            style={{
+                              padding: '8px 10px',
+                              background: 'rgba(255,255,255,0.03)',
+                              borderRadius: 8,
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: '0.81rem',
+                                fontWeight: 700,
+                                color: '#f3e8ea',
+                                lineHeight: 1.3,
+                                marginBottom: 2,
+                              }}
+                            >
+                              {idx + 1}. {t.title}
+                            </div>
+                            <div
+                              style={{
+                                fontSize: '0.72rem',
+                                color: 'var(--text-muted)',
+                                lineHeight: 1.35,
+                              }}
+                            >
+                              {t.priority} &bull; {t.estimated_duration} &bull;{' '}
+                              {t.expected_deliverable}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                     <button
                       className="btn-outline"
-                      style={{ justifyContent: 'space-between' }}
-                      onClick={() => setActiveScreen('decompose')}
+                      style={{ width: '100%', justifyContent: 'center' }}
+                      onClick={() => setActiveScreen('planning')}
                     >
-                      <span>1. Clarify &amp; Decompose Goal into Tasks</span>
-                      <ArrowRight size={14} />
+                      Open Task Planning &rarr;
                     </button>
+                  </div>
+
+                  {/* Bottom 2: Hybrid Task Delegation */}
+                  <div
+                    className="shield-card"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div>
+                      <div className="card-title-row">
+                        <h3 style={{ margin: 0, lineHeight: 1.3 }}>Hybrid Task Delegation</h3>
+                      </div>
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 8,
+                          marginBottom: 12,
+                        }}
+                      >
+                        {tasks.slice(0, 3).map((t) => (
+                          <div
+                            key={t.id}
+                            style={{
+                              padding: '8px 10px',
+                              background: 'rgba(255,255,255,0.03)',
+                              borderRadius: 8,
+                              fontSize: '0.78rem',
+                            }}
+                          >
+                            <div
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                fontWeight: 700,
+                                lineHeight: 1.3,
+                              }}
+                            >
+                              <span>{t.title}</span>
+                              <span style={{ color: '#fb7185' }}>
+                                {t.assigned_member_name?.split(' ')[0]}
+                              </span>
+                            </div>
+                            <div
+                              style={{
+                                color: 'var(--text-muted)',
+                                fontSize: '0.72rem',
+                                lineHeight: 1.35,
+                                marginTop: 3,
+                              }}
+                            >
+                              {t.assignment_reasons?.[0] || 'Skill & workload matched'}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                     <button
                       className="btn-outline"
-                      style={{ justifyContent: 'space-between' }}
+                      style={{ width: '100%', justifyContent: 'center' }}
                       onClick={() => setActiveScreen('delegation')}
                     >
-                      <span>2. Suggest Hybrid Team Allocation</span>
-                      <ArrowRight size={14} />
-                    </button>
-                    <button
-                      className="btn-outline"
-                      style={{ justifyContent: 'space-between' }}
-                      onClick={() => setActiveScreen('monitor')}
-                    >
-                      <span>3. Check for Delays, Blockers &amp; Conflicts</span>
-                      <ArrowRight size={14} />
-                    </button>
-                    <button
-                      className="btn-outline"
-                      style={{ justifyContent: 'space-between' }}
-                      onClick={() => setActiveScreen('review')}
-                    >
-                      <span>4. Human-in-the-Loop Plan Approval</span>
-                      <ArrowRight size={14} />
+                      Inspect Reasons &rarr;
                     </button>
                   </div>
-                </div>
-              </div>
 
-              {/* Row 2: Task Decomposition | Hybrid Delegation | Progress Monitoring | Testing & Evaluation */}
-              <div className="grid-home-bottom">
-                {/* Bottom 1: Task Decomposition */}
-                <div className="shield-card">
-                  <div className="card-title-row">
-                    <h3>Task Decomposition</h3>
-                    <span className="badge-pill status-Completed">AI Generated</span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
-                    {tasks.slice(0, 4).map((t, idx) => (
+                  {/* Bottom 3: Progress Monitoring */}
+                  <div
+                    className="shield-card"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div>
+                      <div className="card-title-row">
+                        <h3 style={{ margin: 0, lineHeight: 1.3 }}>Progress Monitoring</h3>
+                        <span className="badge-pill status-Completed">Live</span>
+                      </div>
                       <div
-                        key={t.id}
                         style={{
-                          padding: '8px 10px',
-                          background: 'rgba(255,255,255,0.03)',
-                          borderRadius: 8,
                           display: 'flex',
                           justifyContent: 'space-between',
                           alignItems: 'center',
+                          fontSize: '0.79rem',
+                          lineHeight: 1.6,
+                          marginBottom: 12,
                         }}
                       >
                         <div>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>{idx + 1}. {t.title}</div>
-                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                            {t.priority} &bull; {t.estimated_duration} &bull; {t.expected_deliverable}
+                          <div>
+                            🟢 Completed: <strong>{completedCount}</strong>
+                          </div>
+                          <div>
+                            🔵 In Progress: <strong>{inProgressCount}</strong>
+                          </div>
+                          <div>
+                            🟡 Delayed: <strong>{delayedCount}</strong>
+                          </div>
+                          <div>
+                            🔴 Blocked: <strong>{blockedCount}</strong>
+                          </div>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <div
+                            style={{
+                              fontSize: '1.65rem',
+                              fontWeight: 900,
+                              color: '#34d399',
+                              lineHeight: 1.1,
+                            }}
+                          >
+                            {isCurrentActiveCompleted ? 100 : overallProgress}%
+                          </div>
+                          <div
+                            style={{
+                              fontSize: '0.72rem',
+                              color: 'var(--text-muted)',
+                              marginTop: 2,
+                            }}
+                          >
+                            Completion
                           </div>
                         </div>
                       </div>
-                    ))}
-                  </div>
-                  <button className="btn-outline" style={{ width: '100%', justifyContent: 'center' }} onClick={() => setActiveScreen('planning')}>
-                    Open Task Planning &rarr;
-                  </button>
-                </div>
-
-                {/* Bottom 2: Hybrid Task Delegation */}
-                <div className="shield-card">
-                  <div className="card-title-row">
-                    <h3>Hybrid Task Delegation</h3>
-                    <span className="skill-chip">AI + Rules</span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
-                    {tasks.slice(0, 3).map((t) => (
                       <div
-                        key={t.id}
                         style={{
-                          padding: '8px 10px',
-                          background: 'rgba(255,255,255,0.03)',
-                          borderRadius: 8,
-                          fontSize: '0.78rem',
+                          fontSize: '0.73rem',
+                          fontWeight: 700,
+                          letterSpacing: '0.04em',
+                          marginBottom: 6,
+                          color: 'var(--text-muted)',
                         }}
                       >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
-                          <span>{t.title}</span>
-                          <span style={{ color: '#fb7185' }}>{t.assigned_member_name?.split(' ')[0]}</span>
-                        </div>
-                        <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', marginTop: 2 }}>
-                          {t.assignment_reasons?.[0] || 'Skill & workload matched'}
-                        </div>
+                        TEAM WORKLOAD
                       </div>
-                    ))}
-                  </div>
-                  <button className="btn-outline" style={{ width: '100%', justifyContent: 'center' }} onClick={() => setActiveScreen('delegation')}>
-                    Inspect Reasons &amp; Override &rarr;
-                  </button>
-                </div>
-
-                {/* Bottom 3: Progress Monitoring */}
-                <div className="shield-card">
-                  <div className="card-title-row">
-                    <h3>Progress Monitoring</h3>
-                    <span className="badge-pill status-Completed">Live</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 12 }}>
-                    <div>
-                      <div>🟢 Completed: <strong>{completedCount}</strong></div>
-                      <div>🔵 In Progress: <strong>{inProgressCount}</strong></div>
-                      <div>🟡 Delayed: <strong>{delayedCount}</strong></div>
-                      <div>🔴 Blocked: <strong>{blockedCount}</strong></div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#34d399' }}>{overallProgress}%</div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Completion</div>
-                    </div>
-                  </div>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700, marginBottom: 6, color: 'var(--text-muted)' }}>
-                    TEAM WORKLOAD
-                  </div>
-                  {members.slice(0, 3).map((m) => (
-                    <div key={m.id} style={{ marginBottom: 6 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.73rem' }}>
-                        <span>{m.name.split(' ')[0]}</span>
-                        <span>{m.current_workload}%</span>
-                      </div>
-                      <div className="bar-track" style={{ height: 6 }}>
-                        <div
-                          className={m.current_workload >= 85 ? 'bar-fill-crimson' : 'bar-fill-purple'}
-                          style={{ width: `${m.current_workload}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Bottom 4: Testing & Evaluation */}
-                <div className="shield-card">
-                  <div className="card-title-row">
-                    <h3>Testing &amp; Evaluation</h3>
-                    <FlaskConical size={16} color="#fb7185" />
-                  </div>
-                  <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 12 }}>
-                    Empirical benchmark suite measuring Task Coverage, Rule Compliance, Input Validation, Conflict Detection &amp; Latency.
-                  </p>
-                  {evalReport?.executed ? (
-                    <div style={{ fontSize: '0.78rem', marginBottom: 12 }}>
-                      <div style={{ color: '#34d399', fontWeight: 700, marginBottom: 6 }}>
-                        ✓ Measured Suite Latency: {evalReport.total_duration_ms} ms
-                      </div>
-                      {evalReport.metrics.slice(0, 3).map((m, i) => (
-                        <div key={i} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                          <span>{m.criterion}</span>
-                          <strong>{m.percentage}%</strong>
+                      {members.slice(0, 3).map((m) => (
+                        <div key={m.id} style={{ marginBottom: 7 }}>
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              fontSize: '0.74rem',
+                              marginBottom: 3,
+                            }}
+                          >
+                            <span>{m.name.split(' ')[0]}</span>
+                            <span style={{ fontWeight: 700 }}>{m.current_workload}%</span>
+                          </div>
+                          <div className="bar-track" style={{ height: 6 }}>
+                            <div
+                              className={
+                                m.current_workload >= 85
+                                  ? 'bar-fill-crimson'
+                                  : 'bar-fill-purple'
+                              }
+                              style={{ width: `${m.current_workload}%` }}
+                            />
+                          </div>
                         </div>
                       ))}
                     </div>
-                  ) : (
-                    <div style={{ padding: 10, background: 'rgba(255,255,255,0.03)', borderRadius: 8, fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: 12 }}>
-                      No assumed percentages shown. Run the live test suite to record actual measurements.
-                    </div>
-                  )}
-                  <button
-                    className="btn-crimson"
-                    style={{ width: '100%' }}
-                    onClick={() => setActiveScreen('evaluation')}
-                  >
-                    Open Testing &amp; Evaluation &rarr;
-                  </button>
+                    <button
+                      className="btn-outline"
+                      style={{ width: '100%', justifyContent: 'center', marginTop: 6 }}
+                      onClick={() => setActiveScreen('monitor')}
+                    >
+                      Open Live Dashboard &rarr;
+                    </button>
+                  </div>
                 </div>
               </div>
+            );
+          })()}
+
+          {/* Empty State Guard for Project-Dependent Screens when no projects exist */}
+          {['team', 'decompose', 'planning', 'delegation', 'review', 'monitor'].includes(activeScreen) && !currentProject && (
+            <div
+              className="shield-card"
+              style={{
+                padding: '60px 20px',
+                textAlign: 'center',
+                margin: '20px 0',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <div
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: '50%',
+                  background: 'rgba(225, 29, 72, 0.12)',
+                  border: '1px solid rgba(251, 113, 133, 0.28)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#fb7185',
+                  marginBottom: 16,
+                }}
+              >
+                <FolderKanban size={28} />
+              </div>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ffffff', margin: '0 0 8px 0' }}>
+                No Active Project Found
+              </h2>
+              <p
+                style={{
+                  color: 'var(--text-muted)',
+                  fontSize: '0.85rem',
+                  maxWidth: 420,
+                  margin: '0 0 20px 0',
+                  lineHeight: 1.5,
+                }}
+              >
+                You haven&rsquo;t created any projects yet. Create your first project to configure team members, plan tasks, and monitor progress.
+              </p>
+              <button
+                type="button"
+                className="btn-crimson"
+                onClick={() => {
+                  startFreshNewProject();
+                  setActiveScreen('create');
+                }}
+              >
+                <Plus size={16} />
+                <span>Create Your First Project</span>
+              </button>
             </div>
           )}
 
@@ -5011,7 +5276,7 @@ export default function App() {
             <div>
               {/* Page Title & Subtitle */}
               <div style={{ marginBottom: 14 }}>
-                <h1 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.3px' }}>
+                <h1 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.3px', margin: 0 }}>
                   Create New Project
                 </h1>
                 <p style={{ color: '#a89096', fontSize: '0.84rem', marginTop: 3 }}>
@@ -5046,13 +5311,13 @@ export default function App() {
                 <div
                   className={`stepper-node ${createStep === 3 ? 'active' : createStep > 3 ? 'done' : ''}`}
                   onClick={() => {
-                    if (newProject.title.trim() && newProject.description.trim() && newProject.deadline) {
+                    if (newProject.title.trim() && newProject.description.trim() && newProject.project_type && newProject.deadline && newProject.team_members.length > 0) {
                       handleCreateProjectSubmit();
                     } else if (currentProject) {
                       setCreateStep(3);
                       setActiveScreen('planning');
                     } else {
-                      notify('Please enter Project Title, Description, and Deadline before moving to Task Planning.', 'error');
+                      notify(' complete Project Title, Description, Type, Deadline and add at least one team member.', 'error');
                     }
                   }}
                 >
@@ -5076,8 +5341,8 @@ export default function App() {
                 </div>
               </div>
 
-              {/* ROW 1: 1 · Project Information (Left) + AI Project Assistant Beta (Right) */}
-              <div id="create-step-1-section" className="create-row-top">
+              {/* ROW 1: 1 · Project Information */}
+              <div id="create-step-1-section" className="create-row-top" style={{ gridTemplateColumns: '1fr' }}>
                 {/* 1 · Project Information */}
                 <div className="shield-card">
                   <div className="card-title-row" style={{ marginBottom: 14 }}>
@@ -5171,7 +5436,7 @@ export default function App() {
                               gap: 7,
                             }}
                           >
-                            <span>📅</span> Select deadline
+                             Select deadline
                           </span>
                         )}
                       </div>
@@ -5181,9 +5446,10 @@ export default function App() {
                       <label className="field-label">Project Duration (estimated)</label>
                       <select
                         className="shield-select"
-                        value={newProject.estimated_duration || '4 Weeks'}
+                        value={newProject.estimated_duration || ''}
                         onChange={(e) => setNewProject({ ...newProject, estimated_duration: e.target.value })}
                       >
+                        <option value="">Select duration...</option>
                         <option value="1 Week">1 Week</option>
                         <option value="2 Weeks">2 Weeks</option>
                         <option value="4 Weeks">4 Weeks</option>
@@ -5203,12 +5469,6 @@ export default function App() {
                         />
                       )}
                     </div>
-                  </div>
-
-                  {/* F. Priority Information Warning Banner */}
-                  <div className="priority-warning-banner">
-                    <AlertTriangle size={14} style={{ flexShrink: 0, color: '#f59e0b' }} />
-                    <span>Priority is assigned per task in Task Planning, not for the whole project.</span>
                   </div>
 
                   {/* Live Schedule Realism Warning (if deadline vs estimated duration conflicts) */}
@@ -5232,161 +5492,6 @@ export default function App() {
                     </div>
                   )}
                 </div>
-
-                {/* 3 · AI Project Assistant (Beta) */}
-                <div className="shield-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                  <div>
-                    <div className="card-title-row" style={{ marginBottom: 4 }}>
-                      <h3>AI Project Assistant</h3>
-                      <span className="pill-tag pill-hybrid">Beta</span>
-                    </div>
-                    <p style={{ fontSize: '0.76rem', color: '#a89096', marginBottom: 12, lineHeight: 1.4 }}>
-                      Describe your idea and SHIELD will ask what it needs before planning.
-                    </p>
-
-                    {/* Assistant Question Prompt Box */}
-                    <div className="ai-question-box">
-                      <div className="ai-star-badge">
-                        <Sparkles size={13} />
-                      </div>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#f8f2f4', marginBottom: 2 }}>
-                          What kind of project are you planning?
-                        </div>
-                        <div style={{ fontSize: '0.72rem', color: '#8f777d', marginBottom: 8 }}>
-                          E.g. &ldquo;Smart bus tracker with sensors&rdquo;
-                        </div>
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          <input
-                            type="text"
-                            className="shield-input"
-                            style={{ padding: '6px 10px', fontSize: '0.75rem', background: '#16080d' }}
-                            placeholder="Type your project idea or answer SHIELD..."
-                            value={draftAssistantInput}
-                            onChange={(e) => setDraftAssistantInput(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                e.preventDefault();
-                                handleAnalyzeProjectDraft(newProject, draftAssistantInput);
-                              }
-                            }}
-                          />
-                          <button
-                            type="button"
-                            className="btn-outline"
-                            style={{ padding: '6px 10px', fontSize: '0.72rem', flexShrink: 0 }}
-                            onClick={() => {
-                              if (draftAssistantInput.trim() && !newProject.description.trim()) {
-                                const nextProj = { ...newProject, description: draftAssistantInput.trim() };
-                                setNewProject(nextProj);
-                                handleAnalyzeProjectDraft(nextProj, draftAssistantInput);
-                              } else {
-                                handleAnalyzeProjectDraft(newProject, draftAssistantInput);
-                              }
-                            }}
-                          >
-                            {analyzingDraft ? '...' : 'Analyze'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Quick Suggestion Pills */}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-                      {['Web platform', 'IoT / hardware', 'Research project'].map((chip) => (
-                        <button
-                          key={chip}
-                          type="button"
-                          className="choice-pill"
-                          onClick={() => handleApplyAssistantSuggestion(chip)}
-                        >
-                          {chip}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Dynamic Follow-up Questions / Suggestions from Backend AI */}
-                    {draftAnalysis?.follow_up_questions?.length > 0 && (
-                      <div
-                        style={{
-                          background: '#110609',
-                          border: '1px solid #280a12',
-                          borderRadius: 9,
-                          padding: '8px 11px',
-                          marginBottom: 10,
-                          fontSize: '0.72rem',
-                          color: '#ccb9be',
-                        }}
-                      >
-                        <div style={{ fontWeight: 700, color: '#fb7185', marginBottom: 4, fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                          SHIELD Follow-Up Checks ({draftAnalysis.readiness_score ?? 80}% Ready)
-                        </div>
-                        <ul style={{ paddingLeft: 15, lineHeight: 1.45 }}>
-                          {draftAnalysis.follow_up_questions.slice(0, 2).map((q, idx) => (
-                            <li key={idx}>{q}</li>
-                          ))}
-                        </ul>
-                        {(draftAnalysis.suggested_software?.length > 0 || draftAnalysis.suggested_hardware?.length > 0) && (
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 6 }}>
-                            {(draftAnalysis.suggested_software || []).slice(0, 2).map((sw, i) => (
-                              <button
-                                key={`sw_${i}`}
-                                type="button"
-                                className="skill-blue-chip"
-                                style={{ cursor: 'pointer', fontSize: '0.65rem' }}
-                                onClick={() =>
-                                  setNewProject({
-                                    ...newProject,
-                                    resources: {
-                                      ...newProject.resources,
-                                      software_tools: Array.from(new Set([...newProject.resources.software_tools, sw])),
-                                    },
-                                  })
-                                }
-                              >
-                                + {sw}
-                              </button>
-                            ))}
-                            {(draftAnalysis.suggested_hardware || []).slice(0, 2).map((hw, i) => (
-                              <button
-                                key={`hw_${i}`}
-                                type="button"
-                                className="resource-amber-chip"
-                                style={{ cursor: 'pointer', fontSize: '0.65rem', padding: '2px 7px' }}
-                                onClick={() =>
-                                  setNewProject({
-                                    ...newProject,
-                                    resources: {
-                                      ...newProject.resources,
-                                      hardware_components: Array.from(new Set([...newProject.resources.hardware_components, hw])),
-                                    },
-                                  })
-                                }
-                              >
-                                + {hw}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Hybrid Detection Banner */}
-                  <div className="ai-detect-banner">
-                    <CheckCircle2 size={15} style={{ flexShrink: 0, color: '#19d988' }} />
-                    <span>
-                      {draftAnalysis?.detection_banner ||
-                        (newProject.project_type === 'Hybrid'
-                          ? 'Hybrid detected → hardware resources section enabled.'
-                          : newProject.project_type === 'Hardware'
-                          ? 'Hardware detected → embedded & lab equipment section enabled.'
-                          : newProject.project_type === 'Software'
-                          ? 'Software detected → software stack & cloud tools enabled.'
-                          : 'Research / Other detected → literature & experiment resources enabled.')}
-                    </span>
-                  </div>
-                </div>
               </div>
 
               {/* ROW 2: 2 · Team Information */}
@@ -5396,7 +5501,7 @@ export default function App() {
                   <button
                     type="button"
                     className="btn-add-member-top"
-                    onClick={() => setShowAddMemberModal((prev) => !prev)}
+                    onClick={openAddMemberModal}
                   >
                     <Plus size={14} /> Add Member
                   </button>
@@ -5412,625 +5517,672 @@ export default function App() {
                       <div className="team-size-stepper">
                         <button
                           type="button"
-                          title="Decrease team size"
+                          title="Remove last member"
+                          disabled={newProject.team_members.length === 0}
                           onClick={() => {
-                            const nextSize = Math.max(1, (Number(newProject.team_size) || newProject.team_members.length) - 1);
-                            setNewProject({
-                              ...newProject,
-                              team_size: nextSize,
-                            });
+                            if (newProject.team_members.length > 0) {
+                              handleDeleteMember(newProject.team_members.length - 1);
+                            }
                           }}
                         >
                           &minus;
                         </button>
-                        <span className="count">{Number(newProject.team_size) || newProject.team_members.length}</span>
+                        <span className="count">{newProject.team_members.length}</span>
                         <button
                           type="button"
-                          title="Increase team size"
-                          onClick={() => {
-                            const nextSize = (Number(newProject.team_size) || newProject.team_members.length) + 1;
-                            setNewProject({
-                              ...newProject,
-                              team_size: nextSize,
-                            });
-                            if (nextSize > newProject.team_members.length) {
-                              setShowAddMemberModal(true);
-                            }
-                          }}
+                          title="Add a team member"
+                          onClick={openAddMemberModal}
                         >
                           +
                         </button>
                       </div>
                       <span style={{ fontSize: '0.75rem', color: '#8f777d' }}>
-                        Add skills, availability and current workload for each member.
+                        {newProject.team_members.length === 0
+                          ? 'No members registered yet. Click "+ Add Member" to add team members.'
+                          : `${newProject.team_members.length} member${newProject.team_members.length === 1 ? '' : 's'} registered with skills, workload and availability.`}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Add Member Popup / Inline Drawer when "+ Add Member" is clicked */}
-                {showAddMemberModal && (
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: '1.1fr 0.9fr 1.5fr 0.9fr 0.8fr auto auto',
-                      gap: 8,
-                      marginBottom: 14,
-                      padding: '12px 14px',
-                      background: '#100508',
-                      borderRadius: 10,
-                      border: '1px solid #4d0d1c',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <input
-                      type="text"
-                      className="shield-input"
-                      placeholder="Member name (e.g. Alex)"
-                      value={newMemberDraft.name}
-                      onChange={(e) => setNewMemberDraft({ ...newMemberDraft, name: e.target.value })}
-                    />
-                    <input
-                      type="text"
-                      className="shield-input"
-                      placeholder="Role (e.g. QA / IoT)"
-                      value={newMemberDraft.role}
-                      onChange={(e) => setNewMemberDraft({ ...newMemberDraft, role: e.target.value })}
-                    />
-                    <input
-                      type="text"
-                      className="shield-input"
-                      placeholder="Individual skills (comma-separated: UI/UX, React, Python)"
-                      value={newMemberDraft.skillsText}
-                      onChange={(e) => setNewMemberDraft({ ...newMemberDraft, skillsText: e.target.value })}
-                    />
-                    <select
-                      className="shield-select"
-                      value={newMemberDraft.availability}
-                      onChange={(e) => setNewMemberDraft({ ...newMemberDraft, availability: e.target.value })}
+                {/* Add / Edit Member Modal */}
+                {showMemberModal && (
+                  <div className="modal-backdrop" onClick={() => setShowMemberModal(false)}>
+                    <div
+                      className="modal-card"
+                      style={{ maxWidth: 520, width: '92vw' }}
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <option value="Available">Available</option>
-                      <option value="Busy">Busy</option>
-                      <option value="Unavailable">Unavailable</option>
-                    </select>
-                    <input
-                      type="number"
-                      className="shield-input"
-                      placeholder="Workload %"
-                      min={0}
-                      max={100}
-                      value={newMemberDraft.current_workload}
-                      onChange={(e) => setNewMemberDraft({ ...newMemberDraft, current_workload: Number(e.target.value) })}
-                    />
-                    <button
-                      type="button"
-                      className="btn-crimson"
-                      style={{ padding: '8px 14px' }}
-                      onClick={() => {
-                        if (!newMemberDraft.name.trim()) {
-                          notify('Please enter the team member name.', 'error');
-                          return;
-                        }
-                        const palette = ['#d4005a', '#7c3aed', '#2563eb', '#d97706', '#059669', '#e11d48'];
-                        const added = {
-                          id: `m_${Date.now().toString().slice(-4)}`,
-                          name: newMemberDraft.name.trim(),
-                          role: newMemberDraft.role.trim() || 'Team Member',
-                          skills: newMemberDraft.skillsText
-                            .split(',')
-                            .map((s) => s.trim())
-                            .filter(Boolean),
-                          availability: newMemberDraft.availability,
-                          availability_percent:
-                            newMemberDraft.availability === 'Available' ? 85 : newMemberDraft.availability === 'Busy' ? 40 : 0,
-                          current_workload: Math.min(100, Math.max(0, Number(newMemberDraft.current_workload) || 40)),
-                          avatarColor: palette[newProject.team_members.length % palette.length],
-                        };
-                        const updatedMembers = [...newProject.team_members, added];
-                        setNewProject({
-                          ...newProject,
-                          team_size: Math.max(Number(newProject.team_size) || 0, updatedMembers.length),
-                          team_members: updatedMembers,
-                        });
-                        setNewMemberDraft({ ...newMemberDraft, name: '' });
-                        setShowAddMemberModal(false);
-                        notify(`Added ${added.name} to the project team.`);
-                      }}
-                    >
-                      Add
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-outline"
-                      style={{ padding: '8px 10px' }}
-                      onClick={() => setShowAddMemberModal(false)}
-                    >
-                      <X size={14} />
-                    </button>
+                      <div className="card-title-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+                        <div>
+                          <h3 style={{ fontSize: '1.08rem', margin: 0 }}>
+                            {editingMemberIdx !== null ? 'Edit Team Member' : 'Add Team Member'}
+                          </h3>
+                          <p style={{ fontSize: '0.74rem', color: '#9e878d', marginTop: 2, marginBottom: 0 }}>
+                            {editingMemberIdx !== null
+                              ? 'Modify member name, role, skills, workload and availability.'
+                              : 'Add a new member to your project team with their skills and capacity.'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          className="modal-close-red-btn"
+                          onClick={() => setShowMemberModal(false)}
+                          title="Close"
+                          aria-label="Close"
+                        >
+                          <X size={15} color="#ff2a44" />
+                        </button>
+                      </div>
+
+                      <form onSubmit={handleSaveMember} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        <div>
+                          <label className="field-label">
+                            Member Name <span style={{ color: '#f41c34' }}>*</span>
+                          </label>
+                          <input
+                            type="text"
+                            className="shield-input"
+                            placeholder="e.g. Alex Chen"
+                            value={memberForm.name}
+                            onChange={(e) => setMemberForm({ ...memberForm, name: e.target.value })}
+                            autoFocus
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <label className="field-label">
+                            Role / Title <span style={{ color: '#8f777d', fontSize: '0.7rem' }}>(optional)</span>
+                          </label>
+                          <input
+                            type="text"
+                            className="shield-input"
+                            placeholder="e.g. Frontend Developer, ML Engineer, UI/UX Designer"
+                            value={memberForm.role}
+                            onChange={(e) => setMemberForm({ ...memberForm, role: e.target.value })}
+                          />
+                        </div>
+
+                        <div>
+                          <label className="field-label">
+                            Skills <span style={{ color: '#f41c34' }}>*</span>
+                            <span style={{ color: '#8f777d', fontSize: '0.7rem', marginLeft: 6, fontWeight: 400 }}>
+                              (comma-separated: e.g. React, Node.js, Python)
+                            </span>
+                          </label>
+                          <input
+                            type="text"
+                            className="shield-input"
+                            placeholder="e.g. React, Python, UI/UX, REST APIs"
+                            value={memberForm.skillsText}
+                            onChange={(e) => setMemberForm({ ...memberForm, skillsText: e.target.value })}
+                            required
+                          />
+                          {memberForm.skillsText.trim() && (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
+                              {memberForm.skillsText
+                                .split(',')
+                                .map((s) => s.trim())
+                                .filter(Boolean)
+                                .map((sk, i) => (
+                                  <span key={i} className="skill-blue-chip" style={{ fontSize: '0.68rem', padding: '2px 7px' }}>
+                                    {sk}
+                                  </span>
+                                ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="grid-2" style={{ gap: 10 }}>
+                          <div>
+                            <label className="field-label">
+                              Current Workload <span style={{ color: '#f41c34' }}>*</span>
+                            </label>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              <input
+                                type="number"
+                                min={0}
+                                max={100}
+                                className="shield-input"
+                                placeholder="40"
+                                value={memberForm.workload}
+                                onChange={(e) => setMemberForm({ ...memberForm, workload: Number(e.target.value) })}
+                                required
+                              />
+                              <span style={{ fontSize: '0.8rem', color: '#9e878d', fontWeight: 600 }}>%</span>
+                            </div>
+                            <div style={{ marginTop: 4 }}>
+                              <div className="bar-track" style={{ height: 5 }}>
+                                <div
+                                  className={memberForm.workload >= 80 ? 'bar-fill-red' : 'bar-fill-purple'}
+                                  style={{ width: `${Math.min(100, Math.max(0, memberForm.workload || 0))}%`, height: '100%' }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="field-label">
+                              Availability <span style={{ color: '#f41c34' }}>*</span>
+                            </label>
+                            <select
+                              className="shield-select"
+                              value={memberForm.availability}
+                              onChange={(e) => setMemberForm({ ...memberForm, availability: e.target.value })}
+                            >
+                              <option value="Available">Available (Full capacity)</option>
+                              <option value="Busy">Busy (Limited capacity)</option>
+                              <option value="Unavailable">Unavailable (Blocked / Leave)</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
+                          <button
+                            type="button"
+                            className="btn-outline"
+                            style={{ padding: '8px 16px', fontSize: '0.78rem' }}
+                            onClick={() => setShowMemberModal(false)}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            className="btn-crimson"
+                            style={{ padding: '8px 18px', fontSize: '0.78rem' }}
+                          >
+                            <Check size={14} />
+                            <span>{editingMemberIdx !== null ? 'Save Changes' : 'Add Member'}</span>
+                          </button>
+                        </div>
+                      </form>
+                    </div>
                   </div>
                 )}
 
-                {/* Team Table */}
-                <table className="shield-table">
-                  <thead>
-                    <tr>
-                      <th style={{ width: '26%' }}>Team Member</th>
-                      <th style={{ width: '36%' }}>Individual Skills</th>
-                      <th style={{ width: '15%' }}>Availability</th>
-                      <th style={{ width: '19%' }}>Current Workload</th>
-                      <th style={{ width: '4%', textAlign: 'right' }}></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {newProject.team_members.map((m, idx) => {
-                      const avatarColors = ['#d4005a', '#7c3aed', '#2563eb', '#d97706', '#059669'];
-                      const bgAvatar = m.avatarColor || avatarColors[idx % avatarColors.length];
-                      const isOverloaded = (m.current_workload || 0) >= 80 || m.availability === 'Busy';
-                      return (
-                        <tr key={m.id || idx}>
-                          {/* Column 1: Team Member */}
-                          <td>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                              <div
-                                style={{
-                                  width: 26,
-                                  height: 26,
-                                  borderRadius: '50%',
-                                  background: bgAvatar,
-                                  color: '#ffffff',
-                                  fontSize: '0.73rem',
-                                  fontWeight: 800,
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  flexShrink: 0,
-                                }}
-                              >
-                                {(m.name || 'U').charAt(0).toUpperCase()}
-                              </div>
-                              <span style={{ fontWeight: 600, color: '#f8f2f4', fontSize: '0.8rem' }}>{m.name}</span>
-                            </div>
-                          </td>
-
-                          {/* Column 2: Individual Skills */}
-                          <td>
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                              {(m.skills || []).map((sk, i) => (
-                                <span key={i} className="skill-blue-chip">
-                                  {sk}
-                                  <X
-                                    size={10}
-                                    style={{ cursor: 'pointer', opacity: 0.7 }}
-                                    onClick={() => {
-                                      const updated = [...newProject.team_members];
-                                      updated[idx] = {
-                                        ...m,
-                                        skills: m.skills.filter((_, sIdx) => sIdx !== i),
-                                      };
-                                      setNewProject({ ...newProject, team_members: updated });
-                                    }}
-                                  />
-                                </span>
-                              ))}
-                              {addingSkillMemberIdx === idx ? (
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                                  <input
-                                    type="text"
-                                    className="shield-input"
-                                    style={{ width: 95, padding: '2px 6px', fontSize: '0.7rem', height: 22 }}
-                                    placeholder="Skill..."
-                                    value={memberSkillInput}
-                                    autoFocus
-                                    onChange={(e) => setMemberSkillInput(e.target.value)}
-                                    onKeyDown={(e) => {
-                                      if (e.key === 'Enter') {
-                                        e.preventDefault();
-                                        if (memberSkillInput.trim()) {
-                                          const updated = [...newProject.team_members];
-                                          updated[idx] = {
-                                            ...m,
-                                            skills: Array.from(new Set([...(m.skills || []), memberSkillInput.trim()])),
-                                          };
-                                          setNewProject({ ...newProject, team_members: updated });
-                                        }
-                                        setMemberSkillInput('');
-                                        setAddingSkillMemberIdx(null);
-                                      } else if (e.key === 'Escape') {
-                                        setMemberSkillInput('');
-                                        setAddingSkillMemberIdx(null);
-                                      }
-                                    }}
-                                  />
-                                </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  title="Add skill to member"
+                {/* Team Members List or Empty State */}
+                {newProject.team_members.length === 0 ? (
+                  <div
+                    style={{
+                      textAlign: 'center',
+                      padding: '36px 16px',
+                      background: 'rgba(16, 5, 8, 0.6)',
+                      borderRadius: 10,
+                      border: '1px dashed #3a101b',
+                      marginBottom: 6,
+                    }}
+                  >
+                    <Users size={32} style={{ color: '#8f777d', marginBottom: 10 }} />
+                    <p style={{ color: '#dfd0d4', fontSize: '0.88rem', fontWeight: 600, margin: '0 0 6px 0' }}>
+                      No team members added yet. Click Add Member to get started.
+                    </p>
+                    <p style={{ color: '#8f777d', fontSize: '0.76rem', margin: '0 0 14px 0' }}>
+                      Add your team members with their individual skills, workload and availability.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn-crimson"
+                      style={{ padding: '8px 16px', fontSize: '0.8rem' }}
+                      onClick={openAddMemberModal}
+                    >
+                      <Plus size={14} /> Add Member
+                    </button>
+                  </div>
+                ) : (
+                  <table className="shield-table">
+                    <thead>
+                      <tr>
+                        <th style={{ width: '25%' }}>Team Member</th>
+                        <th style={{ width: '35%' }}>Individual Skills</th>
+                        <th style={{ width: '15%' }}>Availability</th>
+                        <th style={{ width: '15%' }}>Current Workload</th>
+                        <th style={{ width: '10%', textAlign: 'right' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {newProject.team_members.map((m, idx) => {
+                        const avatarColors = ['#d4005a', '#7c3aed', '#2563eb', '#d97706', '#059669', '#e11d48', '#0891b2'];
+                        const bgAvatar = m.avatarColor || avatarColors[idx % avatarColors.length];
+                        const isOverloaded = (m.current_workload || 0) >= 80 || m.availability === 'Busy';
+                        return (
+                          <tr key={m.id || idx}>
+                            {/* Column 1: Team Member */}
+                            <td>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <div
                                   style={{
-                                    background: 'transparent',
-                                    border: '1px dashed #2b4a70',
-                                    color: '#59a5ff',
-                                    borderRadius: 5,
-                                    padding: '1px 6px',
-                                    fontSize: '0.68rem',
-                                    cursor: 'pointer',
-                                  }}
-                                  onClick={() => {
-                                    setAddingSkillMemberIdx(idx);
-                                    setMemberSkillInput('');
+                                    width: 28,
+                                    height: 28,
+                                    borderRadius: '50%',
+                                    background: bgAvatar,
+                                    color: '#ffffff',
+                                    fontSize: '0.75rem',
+                                    fontWeight: 800,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexShrink: 0,
                                   }}
                                 >
-                                  +
-                                </button>
-                              )}
-                            </div>
-                          </td>
+                                  {(m.name || 'U').charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                  <div style={{ fontWeight: 600, color: '#f8f2f4', fontSize: '0.8rem' }}>{m.name}</div>
+                                  {m.role && <div style={{ fontSize: '0.68rem', color: '#8f777d' }}>{m.role}</div>}
+                                </div>
+                              </div>
+                            </td>
 
-                          {/* Column 3: Availability (Clickable pill to cycle Available / Busy / Unavailable) */}
-                          <td>
-                            <span
-                              title="Click to toggle member availability"
-                              style={{ cursor: 'pointer' }}
-                              className={`pill-tag ${
-                                m.availability === 'Available'
-                                  ? 'pill-avail'
-                                  : m.availability === 'Busy'
-                                  ? 'pill-overloaded'
-                                  : 'pill-away'
-                              }`}
-                              onClick={() => {
-                                const order = ['Available', 'Busy', 'Unavailable'];
-                                const nextAvail = order[(order.indexOf(m.availability || 'Available') + 1) % order.length];
-                                const updated = [...newProject.team_members];
-                                updated[idx] = {
-                                  ...m,
-                                  availability: nextAvail,
-                                  availability_percent: nextAvail === 'Available' ? 85 : nextAvail === 'Busy' ? 40 : 0,
-                                };
-                                setNewProject({ ...newProject, team_members: updated });
-                              }}
-                            >
-                              {m.availability || 'Available'}
-                            </span>
-                          </td>
+                            {/* Column 2: Individual Skills */}
+                            <td>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, alignItems: 'center' }}>
+                                {(m.skills || []).map((sk, i) => (
+                                  <span key={i} className="skill-blue-chip">
+                                    {sk}
+                                    <X
+                                      size={10}
+                                      style={{ cursor: 'pointer', opacity: 0.7 }}
+                                      onClick={() => {
+                                        const updated = [...newProject.team_members];
+                                        updated[idx] = {
+                                          ...m,
+                                          skills: m.skills.filter((_, sIdx) => sIdx !== i),
+                                        };
+                                        setNewProject({ ...newProject, team_members: updated });
+                                      }}
+                                    />
+                                  </span>
+                                ))}
+                                {addingSkillMemberIdx === idx ? (
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                    <input
+                                      type="text"
+                                      className="shield-input"
+                                      style={{ width: 95, padding: '2px 6px', fontSize: '0.7rem', height: 22 }}
+                                      placeholder="Skill..."
+                                      value={memberSkillInput}
+                                      autoFocus
+                                      onChange={(e) => setMemberSkillInput(e.target.value)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                          e.preventDefault();
+                                          if (memberSkillInput.trim()) {
+                                            const updated = [...newProject.team_members];
+                                            updated[idx] = {
+                                              ...m,
+                                              skills: Array.from(new Set([...(m.skills || []), memberSkillInput.trim()])),
+                                            };
+                                            setNewProject({ ...newProject, team_members: updated });
+                                          }
+                                          setMemberSkillInput('');
+                                          setAddingSkillMemberIdx(null);
+                                        } else if (e.key === 'Escape') {
+                                          setMemberSkillInput('');
+                                          setAddingSkillMemberIdx(null);
+                                        }
+                                      }}
+                                    />
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    title="Add skill to member"
+                                    style={{
+                                      background: 'transparent',
+                                      border: '1px dashed #2b4a70',
+                                      color: '#59a5ff',
+                                      borderRadius: 5,
+                                      padding: '1px 6px',
+                                      fontSize: '0.68rem',
+                                      cursor: 'pointer',
+                                    }}
+                                    onClick={() => {
+                                      setAddingSkillMemberIdx(idx);
+                                      setMemberSkillInput('');
+                                    }}
+                                  >
+                                    +
+                                  </button>
+                                )}
+                              </div>
+                            </td>
 
-                          {/* Column 4: Current Workload */}
-                          <td>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                              <div
-                                className="bar-track"
-                                style={{ flex: 1, cursor: 'pointer' }}
-                                title="Click to adjust workload"
-                                onClick={(e) => {
-                                  const rect = e.currentTarget.getBoundingClientRect();
-                                  const pct = Math.min(100, Math.max(5, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+                            {/* Column 3: Availability */}
+                            <td>
+                              <span
+                                title="Click to cycle member availability"
+                                style={{ cursor: 'pointer' }}
+                                className={`pill-tag ${
+                                  m.availability === 'Available'
+                                    ? 'pill-avail'
+                                    : m.availability === 'Busy'
+                                    ? 'pill-overloaded'
+                                    : 'pill-away'
+                                }`}
+                                onClick={() => {
+                                  const order = ['Available', 'Busy', 'Unavailable'];
+                                  const nextAvail = order[(order.indexOf(m.availability || 'Available') + 1) % order.length];
                                   const updated = [...newProject.team_members];
                                   updated[idx] = {
                                     ...m,
-                                    current_workload: pct,
-                                    availability: pct >= 85 ? 'Busy' : m.availability === 'Busy' && pct < 75 ? 'Available' : m.availability,
+                                    availability: nextAvail,
+                                    availability_percent: nextAvail === 'Available' ? 85 : nextAvail === 'Busy' ? 40 : 0,
                                   };
                                   setNewProject({ ...newProject, team_members: updated });
                                 }}
                               >
-                                <div
-                                  className={isOverloaded ? 'bar-fill-red' : 'bar-fill-purple'}
-                                  style={{ width: `${m.current_workload}%` }}
-                                />
-                              </div>
-                              <span
-                                style={{
-                                  fontSize: '0.75rem',
-                                  fontWeight: 700,
-                                  color: isOverloaded ? '#ff475e' : '#ccb9be',
-                                  minWidth: 32,
-                                  textAlign: 'right',
-                                }}
-                              >
-                                {m.current_workload}%
+                                {m.availability || 'Available'}
                               </span>
-                            </div>
-                          </td>
+                            </td>
 
-                          {/* Column 5: Remove Member × */}
-                          <td style={{ textAlign: 'right' }}>
-                            <button
-                              type="button"
-                              title="Remove member"
-                              style={{
-                                background: 'transparent',
-                                border: 'none',
-                                color: '#8f777d',
-                                cursor: 'pointer',
-                                fontSize: '0.9rem',
-                                padding: '2px 6px',
-                              }}
-                              onClick={() => {
-                                const filtered = newProject.team_members.filter((_, i) => i !== idx);
-                                setNewProject({
-                                  ...newProject,
-                                  team_size: filtered.length,
-                                  team_members: filtered,
-                                });
-                              }}
-                            >
-                              &times;
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                            {/* Column 4: Current Workload */}
+                            <td>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <div
+                                  className="bar-track"
+                                  style={{ flex: 1, cursor: 'pointer' }}
+                                  title="Click to adjust workload"
+                                  onClick={(e) => {
+                                    const rect = e.currentTarget.getBoundingClientRect();
+                                    const pct = Math.min(100, Math.max(5, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+                                    const updated = [...newProject.team_members];
+                                    updated[idx] = {
+                                      ...m,
+                                      current_workload: pct,
+                                      availability: pct >= 85 ? 'Busy' : m.availability === 'Busy' && pct < 75 ? 'Available' : m.availability,
+                                    };
+                                    setNewProject({ ...newProject, team_members: updated });
+                                  }}
+                                >
+                                  <div
+                                    className={isOverloaded ? 'bar-fill-red' : 'bar-fill-purple'}
+                                    style={{ width: `${m.current_workload}%` }}
+                                  />
+                                </div>
+                                <span
+                                  style={{
+                                    fontSize: '0.75rem',
+                                    fontWeight: 700,
+                                    color: isOverloaded ? '#ff475e' : '#ccb9be',
+                                    minWidth: 32,
+                                    textAlign: 'right',
+                                  }}
+                                >
+                                  {m.current_workload}%
+                                </span>
+                              </div>
+                            </td>
+
+                            {/* Column 5: Actions (Edit & Delete) */}
+                            <td style={{ textAlign: 'right' }}>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                                <button
+                                  type="button"
+                                  className="btn-outline"
+                                  style={{ padding: '3px 7px', fontSize: '0.72rem', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                                  title="Edit member details"
+                                  onClick={() => openEditMemberModal(idx)}
+                                >
+                                  <Edit3 size={11} />
+                                  <span>Edit</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn-outline"
+                                  style={{ padding: '3px 7px', fontSize: '0.72rem', color: '#ff475e', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                                  title="Delete member"
+                                  onClick={() => handleDeleteMember(idx)}
+                                >
+                                  <Trash2 size={11} />
+                                  <span>Delete</span>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
               </div>
 
-              {/* ROW 3: 3 · Resource Information NEW (4 Columns matching screenshot) */}
+              {/* ROW 3: 3 · Resource Information (Dynamically shown based on Project Type) */}
               <div id="create-step-2-resources" className="shield-card" style={{ marginBottom: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 4 }}>
                   <h3 style={{ fontSize: '0.96rem', fontWeight: 700, color: '#ffffff' }}>3 &middot; Resource Information</h3>
                   <span className="pill-tag pill-avail" style={{ fontSize: '0.64rem', padding: '2px 8px' }}>
-                    NEW
+                    {newProject.project_type || 'SELECT TYPE'}
                   </span>
                 </div>
                 <p style={{ fontSize: '0.76rem', color: '#a89096', marginBottom: 14 }}>
-                  Tell SHIELD what software, hardware and lab resources your project needs &mdash; so tasks are planned around real availability.
+                  Specify the software tools and hardware components required for your project so SHIELD can factor them into task decomposition.
                 </p>
 
-                <div className="resource-grid-4">
-                  {/* Column 1: Required Software / Tools */}
-                  <div>
-                    <label className="field-label">Required Software / Tools</label>
-                    <div className="resource-col-box">
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
-                        {newProject.resources.software_tools.map((st, i) => (
-                          <span key={i} className="resource-dark-chip">
-                            <span>{st}</span>
-                            <span
-                              style={{ cursor: 'pointer', color: '#8f777d', marginLeft: 2 }}
-                              onClick={() =>
-                                setNewProject({
-                                  ...newProject,
-                                  resources: {
-                                    ...newProject.resources,
-                                    software_tools: newProject.resources.software_tools.filter((_, idx) => idx !== i),
-                                  },
-                                })
-                              }
-                            >
-                              &times;
-                            </span>
-                          </span>
-                        ))}
-                      </div>
-                      <div style={{ display: 'flex', gap: 5 }}>
-                        <input
-                          type="text"
-                          className="shield-input"
-                          style={{ padding: '5px 8px', fontSize: '0.72rem', background: '#16080d' }}
-                          placeholder="+ Add software tool..."
-                          value={softwareToolInput}
-                          onChange={(e) => setSoftwareToolInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && softwareToolInput.trim()) {
-                              e.preventDefault();
-                              setNewProject({
-                                ...newProject,
-                                resources: {
-                                  ...newProject.resources,
-                                  software_tools: [...newProject.resources.software_tools, softwareToolInput.trim()],
-                                },
-                              });
-                              setSoftwareToolInput('');
-                            }
-                          }}
-                        />
-                        {softwareToolInput.trim() && (
-                          <button
-                            type="button"
-                            className="btn-outline"
-                            style={{ padding: '4px 8px', fontSize: '0.72rem' }}
-                            onClick={() => {
-                              setNewProject({
-                                ...newProject,
-                                resources: {
-                                  ...newProject.resources,
-                                  software_tools: [...newProject.resources.software_tools, softwareToolInput.trim()],
-                                },
-                              });
-                              setSoftwareToolInput('');
-                            }}
-                          >
-                            +
-                          </button>
-                        )}
-                      </div>
-                    </div>
+                {!newProject.project_type ? (
+                  <div
+                    style={{
+                      textAlign: 'center',
+                      padding: '28px 16px',
+                      background: '#100508',
+                      borderRadius: 10,
+                      border: '1px dashed #3a101b',
+                    }}
+                  >
+                    <p style={{ color: '#a89096', fontSize: '0.84rem', margin: 0 }}>
+                      Please select a <strong>Project Type</strong> (Software, Hardware, or Hybrid) in Section 1 to configure required resources.
+                    </p>
                   </div>
-
-                  {/* Column 2: Hardware Components */}
-                  <div>
-                    <label className="field-label">Hardware Components</label>
-                    <div className="resource-col-box">
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
-                        {newProject.resources.hardware_components.map((hc, i) => (
-                          <span key={i} className="resource-amber-chip">
-                            <span>{hc}</span>
-                            <span
-                              style={{ cursor: 'pointer', opacity: 0.75, marginLeft: 2 }}
-                              onClick={() =>
-                                setNewProject({
-                                  ...newProject,
-                                  resources: {
-                                    ...newProject.resources,
-                                    hardware_components: newProject.resources.hardware_components.filter((_, idx) => idx !== i),
-                                  },
-                                })
-                              }
-                            >
-                              &times;
-                            </span>
+                ) : (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns:
+                        newProject.project_type === 'Hybrid' || newProject.project_type === 'Research / Other'
+                          ? 'repeat(auto-fit, minmax(280px, 1fr))'
+                          : 'repeat(auto-fit, minmax(320px, 1fr))',
+                      gap: 14,
+                    }}
+                  >
+                    {/* Software Tools Section: Shown for Software, Hybrid, or Research */}
+                    {(newProject.project_type === 'Software' ||
+                      newProject.project_type === 'Hybrid' ||
+                      newProject.project_type === 'Research / Other') && (
+                      <div className="resource-col-box">
+                        <label className="field-label" style={{ marginBottom: 8, display: 'flex', justifyContent: 'space-between' }}>
+                          <span>Software Tools</span>
+                          <span style={{ color: '#8f777d', fontSize: '0.7rem' }}>
+                            {newProject.resources.software_tools.length} added
                           </span>
-                        ))}
-                      </div>
-                      <div style={{ display: 'flex', gap: 5 }}>
-                        <input
-                          type="text"
-                          className="shield-input"
-                          style={{ padding: '5px 8px', fontSize: '0.72rem', background: '#16080d' }}
-                          placeholder="+ Add hardware (e.g. ESP32 ×4)..."
-                          value={hardwareCompInput}
-                          onChange={(e) => setHardwareCompInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && hardwareCompInput.trim()) {
-                              e.preventDefault();
-                              setNewProject({
-                                ...newProject,
-                                resources: {
-                                  ...newProject.resources,
-                                  hardware_components: [...newProject.resources.hardware_components, hardwareCompInput.trim()],
-                                },
-                              });
-                              setHardwareCompInput('');
-                            }
-                          }}
-                        />
-                        {hardwareCompInput.trim() && (
-                          <button
-                            type="button"
-                            className="btn-outline"
-                            style={{ padding: '4px 8px', fontSize: '0.72rem' }}
-                            onClick={() => {
-                              setNewProject({
-                                ...newProject,
-                                resources: {
-                                  ...newProject.resources,
-                                  hardware_components: [...newProject.resources.hardware_components, hardwareCompInput.trim()],
-                                },
-                              });
-                              setHardwareCompInput('');
-                            }}
-                          >
-                            +
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                        </label>
 
-                  {/* Column 3: Equipment Availability */}
-                  <div>
-                    <label className="field-label">Equipment Availability</label>
-                    <div className="resource-col-box">
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginBottom: 8 }}>
-                        {(newProject.resources.equipment || []).map((eq, i) => {
-                          const st = eq.status || 'Available';
-                          const pillClass =
-                            st === 'Available'
-                              ? 'pill-avail'
-                              : st === 'Limited'
-                              ? 'pill-away'
-                              : st === 'Unavailable'
-                              ? 'pill-overloaded'
-                              : 'pill-low';
-                          return (
-                            <div
-                              key={i}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                fontSize: '0.76rem',
-                                color: '#dfd0d4',
+                        {/* Add Tool Form */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
+                          <input
+                            type="text"
+                            className="shield-input"
+                            style={{ padding: '6px 10px', fontSize: '0.75rem', background: '#16080d' }}
+                            placeholder="Tool name (e.g. React, Docker, VS Code) *"
+                            value={softwareToolName}
+                            onChange={(e) => setSoftwareToolName(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleAddSoftwareTool();
+                              }
+                            }}
+                          />
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <input
+                              type="text"
+                              className="shield-input"
+                              style={{ padding: '6px 10px', fontSize: '0.75rem', background: '#16080d', flex: 1 }}
+                              placeholder="Purpose or Version (optional)"
+                              value={softwareToolPurpose}
+                              onChange={(e) => setSoftwareToolPurpose(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleAddSoftwareTool();
+                                }
                               }}
+                            />
+                            <button
+                              type="button"
+                              className="btn-crimson"
+                              style={{ padding: '6px 12px', fontSize: '0.75rem', whiteSpace: 'nowrap' }}
+                              onClick={handleAddSoftwareTool}
                             >
-                              <span>{eq.name}</span>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                                <span
-                                  className={`pill-tag ${pillClass}`}
-                                  style={{ cursor: 'pointer' }}
-                                  title="Click to cycle equipment availability status"
-                                  onClick={() => {
-                                    const cycle = ['Available', 'Limited', 'Weekdays 10–4', 'Unavailable'];
-                                    const nextStatus = cycle[(cycle.indexOf(st) + 1) % cycle.length];
-                                    const updatedEq = [...(newProject.resources.equipment || [])];
-                                    updatedEq[i] = { ...eq, status: nextStatus };
-                                    setNewProject({
-                                      ...newProject,
-                                      resources: {
-                                        ...newProject.resources,
-                                        equipment: updatedEq,
-                                      },
-                                    });
-                                  }}
+                              <Plus size={13} /> Add
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Software Tools List */}
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, minHeight: 32, alignItems: 'center' }}>
+                          {newProject.resources.software_tools.length === 0 ? (
+                            <span style={{ fontSize: '0.74rem', color: '#8f777d', fontStyle: 'italic' }}>
+                              No software tools added yet. Enter a tool above.
+                            </span>
+                          ) : (
+                            newProject.resources.software_tools.map((st, i) => (
+                              <span key={i} className="resource-dark-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 8px' }}>
+                                <span>{st}</span>
+                                <button
+                                  type="button"
+                                  title="Remove tool"
+                                  style={{ background: 'transparent', border: 'none', color: '#ff475e', cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center' }}
+                                  onClick={() => handleRemoveSoftwareTool(i)}
                                 >
-                                  {st}
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
+                                  <X size={12} />
+                                </button>
+                              </span>
+                            ))
+                          )}
+                        </div>
                       </div>
-                      <div style={{ display: 'flex', gap: 5 }}>
-                        <input
-                          type="text"
-                          className="shield-input"
-                          style={{ padding: '5px 8px', fontSize: '0.72rem', background: '#16080d' }}
-                          placeholder="+ Add lab equipment..."
-                          value={equipmentNameInput}
-                          onChange={(e) => setEquipmentNameInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && equipmentNameInput.trim()) {
-                              e.preventDefault();
+                    )}
+
+                    {/* Hardware Components Section: Shown for Hardware, Hybrid, or Research */}
+                    {(newProject.project_type === 'Hardware' ||
+                      newProject.project_type === 'Hybrid' ||
+                      newProject.project_type === 'Research / Other') && (
+                      <div className="resource-col-box">
+                        <label className="field-label" style={{ marginBottom: 8, display: 'flex', justifyContent: 'space-between' }}>
+                          <span>Hardware Components</span>
+                          <span style={{ color: '#8f777d', fontSize: '0.7rem' }}>
+                            {newProject.resources.hardware_components.length} added
+                          </span>
+                        </label>
+
+                        {/* Add Component Form */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
+                          <input
+                            type="text"
+                            className="shield-input"
+                            style={{ padding: '6px 10px', fontSize: '0.75rem', background: '#16080d' }}
+                            placeholder="Component name (e.g. ESP32, Ultrasonic Sensor) *"
+                            value={hardwareCompName}
+                            onChange={(e) => setHardwareCompName(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleAddHardwareComp();
+                              }
+                            }}
+                          />
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <input
+                              type="text"
+                              className="shield-input"
+                              style={{ padding: '6px 10px', fontSize: '0.75rem', background: '#16080d', flex: 1 }}
+                              placeholder="Quantity / Specs (optional)"
+                              value={hardwareCompSpecs}
+                              onChange={(e) => setHardwareCompSpecs(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleAddHardwareComp();
+                                }
+                              }}
+                            />
+                            <button
+                              type="button"
+                              className="btn-crimson"
+                              style={{ padding: '6px 12px', fontSize: '0.75rem', whiteSpace: 'nowrap' }}
+                              onClick={handleAddHardwareComp}
+                            >
+                              <Plus size={13} /> Add
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Hardware Components List */}
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, minHeight: 32, alignItems: 'center' }}>
+                          {newProject.resources.hardware_components.length === 0 ? (
+                            <span style={{ fontSize: '0.74rem', color: '#8f777d', fontStyle: 'italic' }}>
+                              No hardware components added yet. Enter a component above.
+                            </span>
+                          ) : (
+                            newProject.resources.hardware_components.map((hc, i) => (
+                              <span key={i} className="resource-amber-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 8px' }}>
+                                <span>{hc}</span>
+                                <button
+                                  type="button"
+                                  title="Remove component"
+                                  style={{ background: 'transparent', border: 'none', color: '#ff475e', cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center' }}
+                                  onClick={() => handleRemoveHardwareComp(i)}
+                                >
+                                  <X size={12} />
+                                </button>
+                              </span>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Budget & Constraints Section (Optional) */}
+                    <div className="resource-col-box">
+                      <label className="field-label" style={{ marginBottom: 8 }}>Budget &amp; Constraints (optional)</label>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div>
+                          <span style={{ fontSize: '0.7rem', color: '#8f777d', display: 'block', marginBottom: 3 }}>Budget Limit</span>
+                          <input
+                            type="text"
+                            className="shield-input"
+                            style={{ padding: '6px 10px', fontSize: '0.75rem', background: '#16080d' }}
+                            placeholder="e.g. ₹5,000 for components / licenses"
+                            value={newProject.resources.budget_constraints || ''}
+                            onChange={(e) =>
                               setNewProject({
                                 ...newProject,
-                                resources: {
-                                  ...newProject.resources,
-                                  equipment: [
-                                    ...(newProject.resources.equipment || []),
-                                    { name: equipmentNameInput.trim(), status: equipmentStatusInput || 'Available' },
-                                  ],
-                                },
-                              });
-                              setEquipmentNameInput('');
+                                resources: { ...newProject.resources, budget_constraints: e.target.value },
+                              })
                             }
-                          }}
-                        />
+                          />
+                        </div>
+                        <div>
+                          <span style={{ fontSize: '0.7rem', color: '#8f777d', display: 'block', marginBottom: 3 }}>Notes &amp; Deadlines</span>
+                          <input
+                            type="text"
+                            className="shield-input"
+                            style={{ padding: '6px 10px', fontSize: '0.75rem', background: '#16080d' }}
+                            placeholder="e.g. Lab closed on weekends / Cloud credits expire"
+                            value={newProject.resources.constraints_notes || ''}
+                            onChange={(e) =>
+                              setNewProject({
+                                ...newProject,
+                                general_notes: e.target.value,
+                                resources: { ...newProject.resources, constraints_notes: e.target.value },
+                              })
+                            }
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-
-                  {/* Column 4: Budget / Constraints (optional) */}
-                  <div>
-                    <label className="field-label">Budget / Constraints (optional)</label>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      <input
-                        type="text"
-                        className="shield-input"
-                        placeholder="e.g. ₹5,000 for components"
-                        value={newProject.resources.budget_constraints}
-                        onChange={(e) =>
-                          setNewProject({
-                            ...newProject,
-                            resources: { ...newProject.resources, budget_constraints: e.target.value },
-                          })
-                        }
-                      />
-                      <input
-                        type="text"
-                        className="shield-input"
-                        placeholder="e.g. Lab closed on weekends"
-                        value={newProject.resources.constraints_notes || ''}
-                        onChange={(e) =>
-                          setNewProject({
-                            ...newProject,
-                            general_notes: e.target.value,
-                            resources: { ...newProject.resources, constraints_notes: e.target.value },
-                          })
-                        }
-                      />
-                    </div>
-                  </div>
-                </div>
+                )}
               </div>
 
               {/* ROW 4: Project Preferences (Left) + Quick Summary (Right) */}
@@ -6097,23 +6249,116 @@ export default function App() {
                       <h3>Quick Summary</h3>
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: '0.78rem', marginBottom: 12 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: '0.78rem', marginBottom: 12 }}>
+                      {/* 1. Project Name */}
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ color: '#9e878d' }}>Project</span>
-                        <strong style={{ color: '#f8f2f4' }}>{newProject.title.trim() || 'Not set yet'}</strong>
+                        <span style={{ color: '#9e878d' }}>Project Name</span>
+                        <strong style={{ color: '#f8f2f4' }}>
+                          {newProject.title.trim() || <span style={{ color: '#8f777d', fontWeight: 400 }}>Not entered yet</span>}
+                        </strong>
                       </div>
+
+                      {/* 2. Project Type */}
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ color: '#9e878d' }}>Type</span>
-                        <strong style={{ color: '#f8f2f4' }}>{newProject.project_type || 'Hybrid'}</strong>
+                        <span style={{ color: '#9e878d' }}>Project Type</span>
+                        <strong style={{ color: '#f8f2f4' }}>
+                          {newProject.project_type || <span style={{ color: '#8f777d', fontWeight: 400 }}>Not selected yet</span>}
+                        </strong>
                       </div>
+
+                      {/* 3. Deadline */}
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ color: '#9e878d' }}>Team size</span>
-                        <strong style={{ color: '#f8f2f4' }}>{newProject.team_members.length} members</strong>
+                        <span style={{ color: '#9e878d' }}>Deadline</span>
+                        <strong style={{ color: '#f8f2f4' }}>
+                          {newProject.deadline || <span style={{ color: '#8f777d', fontWeight: 400 }}>Not set yet</span>}
+                        </strong>
                       </div>
+
+                      {/* 4. Team Members & Skills */}
+                      <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 8 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                          <span style={{ color: '#9e878d' }}>Team Members</span>
+                          <strong style={{ color: '#f8f2f4' }}>
+                            {newProject.team_members.length === 0
+                              ? '0 members'
+                              : `${newProject.team_members.length} ${newProject.team_members.length === 1 ? 'member' : 'members'}`}
+                          </strong>
+                        </div>
+                        {newProject.team_members.length === 0 ? (
+                          <span style={{ color: '#8f777d', fontSize: '0.74rem' }}>No team members added yet</span>
+                        ) : (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 4 }}>
+                            {newProject.team_members.map((m, idx) => (
+                              <div
+                                key={m.id || idx}
+                                style={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  background: 'rgba(255,255,255,0.02)',
+                                  padding: '3px 6px',
+                                  borderRadius: 4,
+                                  fontSize: '0.73rem',
+                                }}
+                              >
+                                <span style={{ fontWeight: 600, color: '#f8f2f4' }}>{m.name}</span>
+                                <span
+                                  style={{
+                                    color: '#9e878d',
+                                    fontSize: '0.7rem',
+                                    maxWidth: 150,
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                  title={(m.skills || []).join(', ')}
+                                >
+                                  {(m.skills || []).join(', ') || 'No skills'}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 5. Workload & Availability */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ color: '#9e878d' }}>Workload &amp; Availability</span>
+                        <strong style={{ color: '#f8f2f4' }}>
+                          {newProject.team_members.length === 0 ? (
+                            <span style={{ color: '#8f777d', fontWeight: 400 }}>0% / Not added yet</span>
+                          ) : (
+                            (() => {
+                              const avgLoad = Math.round(
+                                newProject.team_members.reduce((sum, m) => sum + (Number(m.current_workload) || 0), 0) /
+                                  newProject.team_members.length
+                              );
+                              const availCount = newProject.team_members.filter((m) => m.availability === 'Available').length;
+                              return `${avgLoad}% avg load · ${availCount}/${newProject.team_members.length} avail`;
+                            })()
+                          )}
+                        </strong>
+                      </div>
+
+                      {/* 6. Resources based on Project Type */}
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ color: '#9e878d' }}>Resources</span>
                         <strong style={{ color: '#f8f2f4' }}>
-                          {newProject.resources.software_tools.length} tools &middot; {newProject.resources.hardware_components.length} hardware items
+                          {!newProject.project_type ? (
+                            <span style={{ color: '#8f777d', fontWeight: 400 }}>Not selected yet</span>
+                          ) : newProject.project_type === 'Software' ? (
+                            `${newProject.resources.software_tools?.length || 0} software tool${
+                              (newProject.resources.software_tools?.length || 0) === 1 ? '' : 's'
+                            }`
+                          ) : newProject.project_type === 'Hardware' ? (
+                            `${newProject.resources.hardware_components?.length || 0} hardware component${
+                              (newProject.resources.hardware_components?.length || 0) === 1 ? '' : 's'
+                            }`
+                          ) : (
+                            `${newProject.resources.software_tools?.length || 0} tools · ${
+                              newProject.resources.hardware_components?.length || 0
+                            } hardware`
+                          )}
                         </strong>
                       </div>
                     </div>
@@ -6158,7 +6403,7 @@ export default function App() {
           )}
 
           {/* =================================================================
-              SCREEN 4: TEAM MANAGEMENT (Matches Reference Screenshot + Full SHIELD Orchestration)
+              SCREEN 4: TEAM MANAGEMENT 
              ================================================================= */}
           {activeScreen === 'team' && currentProject && (() => {
             const teamAnalysis = currentProject.team_analysis || {};
@@ -6798,12 +7043,12 @@ export default function App() {
                       style={{ maxWidth: 580, maxHeight: '90vh', overflowY: 'auto' }}
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="card-title-row" style={{ marginBottom: 14 }}>
+                      <div className="card-title-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
                         <div>
-                          <h3 style={{ fontSize: '1.08rem' }}>
+                          <h3 style={{ fontSize: '1.08rem', margin: 0 }}>
                             {editingTeamMemberId ? 'Edit Team Member' : 'Add New Team Member'}
                           </h3>
-                          <p style={{ fontSize: '0.74rem', color: '#9e878d', marginTop: 2 }}>
+                          <p style={{ fontSize: '0.74rem', color: '#9e878d', marginTop: 2, marginBottom: 0 }}>
                             {editingTeamMemberId
                               ? 'Modify member role, skills, proficiency levels, weekly availability and workload.'
                               : 'Register a new project member and automatically update skill coverage.'}
@@ -6811,11 +7056,12 @@ export default function App() {
                         </div>
                         <button
                           type="button"
-                          className="btn-outline"
-                          style={{ padding: '4px 8px' }}
+                          className="modal-close-red-btn"
                           onClick={() => setTeamMemberModalOpen(false)}
+                          title="Close"
+                          aria-label="Close"
                         >
-                          <X size={15} />
+                          <X size={15} color="#ff2a44" />
                         </button>
                       </div>
 
@@ -6856,7 +7102,7 @@ export default function App() {
                                 current_workload: 20,
                                 weekly_capacity_hours: 10,
                                 assigned_hours: 2,
-                                current_tasks_text: 'Model Evaluation',
+                                current_tasks_text: 'Model Analysis',
                                 weekly_availability: {
                                   Mon: 'Free',
                                   Tue: 'Free',
@@ -7359,18 +7605,15 @@ export default function App() {
           })()}
 
           {/* =================================================================
-              SCREEN 5: AI TASK DECOMPOSITION (Role-Mode 1: Clarify & Mode 2: Plan)
+              SCREEN 5: TASK DECOMPOSITION 
              ================================================================= */}
           {activeScreen === 'decompose' && currentProject && (
             <div>
               <div className="card-title-row" style={{ marginBottom: 18 }}>
                 <div>
                   <h1 style={{ fontSize: '1.55rem', fontWeight: 800 }}>
-                    AI Task Decomposition (Mode 1: Clarify &rarr; Mode 2: Plan)
+                     Task Decomposition 
                   </h1>
-                  <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem' }}>
-                    Validate project &amp; resource readiness in Clarify Mode, then invoke Gemini LLM reasoning to break goals into structured tasks.
-                  </p>
                 </div>
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button className="btn-outline" onClick={handleRunClarify} disabled={loadingAction}>
@@ -7436,8 +7679,7 @@ export default function App() {
           )}
 
           {/* =================================================================
-              SCREEN 6: TASK PLANNING PAGE (Step 2 of 3 Wizard)
-               AI Decomposition -> Task Planning -> Hybrid Delegation
+              SCREEN 6: TASK PLANNING PAGE 
              ================================================================= */}
           {activeScreen === 'planning' && currentProject && (() => {
             const liveSchedule = computeClientSideSchedule(tasks);
@@ -8447,7 +8689,7 @@ export default function App() {
             const acceptedCount = allTasks.filter((t) => getTaskStatus(t) === 'accepted').length;
             const allAccepted = allTasks.length > 0 && acceptedCount === allTasks.length;
 
-            // Active task's suggested/assigned member & evaluation
+            // Active task's suggested/assigned member & review details
             const activeMemberId =
               selectedTask?.suggested_member_id || selectedTask?.assigned_member_id;
             const activeMember =
@@ -10171,14 +10413,6 @@ export default function App() {
                         );
                       })}
                     </div>
-
-                    <button
-                      type="button"
-                      className="pd-open-assistant-btn"
-                      onClick={() => setShowDashboardAssistant(true)}
-                    >
-                      <Sparkles size={16} /> Open AI Assistant
-                    </button>
                   </div>
                 </div>
 
@@ -10974,1202 +11208,6 @@ export default function App() {
                     </div>
                   </div>
                 )}
-
-                {/* =============================================================
-                    DRAWER 4: PROJECT AI ASSISTANT CHAT PANEL
-                   ============================================================= */}
-                {showDashboardAssistant && (
-                  <div
-                    className="pd-drawer-backdrop"
-                    onClick={() => setShowDashboardAssistant(false)}
-                  >
-                    <div
-                      className="pd-drawer-panel"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div className="card-title-row">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                          <Sparkles size={18} color="#ff2a44" />
-                          <div>
-                            <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#ffffff' }}>
-                              S.H.I.E.L.D. Project Assistant
-                            </h3>
-                            <div style={{ fontSize: '0.72rem', color: '#9e8a8f' }}>
-                              Grounded in {currentProject.title} live tasks &amp; workloads
-                            </div>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          className="btn-outline"
-                          style={{ padding: '4px 8px' }}
-                          onClick={() => setShowDashboardAssistant(false)}
-                        >
-                          <X size={15} />
-                        </button>
-                      </div>
-
-                      {/* Quick Question Chips */}
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
-                        {[
-                          'Why is Testing delayed?',
-                          'Who can take over Hardware Setup?',
-                          'Which tasks are affected by dependencies?',
-                          "How can we rebalance Mike's 92% workload?",
-                        ].map((qText) => (
-                          <button
-                            key={qText}
-                            type="button"
-                            className="pd-action-btn-view"
-                            style={{ fontSize: '0.72rem', padding: '5px 11px' }}
-                            onClick={() => handleSendDashboardAssistant(qText)}
-                          >
-                            {qText}
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Chat Messages */}
-                      <div
-                        style={{
-                          flex: 1,
-                          overflowY: 'auto',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 10,
-                          padding: '6px 2px',
-                        }}
-                      >
-                        {chatHistory.map((msg, i) => (
-                          <div
-                            key={i}
-                            style={{
-                              alignSelf: msg.sender === 'user' ? 'flex-end' : 'flex-start',
-                              maxWidth: '90%',
-                              background:
-                                msg.sender === 'user'
-                                  ? 'linear-gradient(135deg, #e51d35, #b91024)'
-                                  : '#18050b',
-                              border:
-                                msg.sender === 'user' ? 'none' : '1px solid #350b16',
-                              color: '#ffffff',
-                              padding: '10px 13px',
-                              borderRadius: 12,
-                              fontSize: '0.8rem',
-                              lineHeight: 1.5,
-                              whiteSpace: 'pre-line',
-                            }}
-                          >
-                            {msg.text}
-                          </div>
-                        ))}
-                        {dashboardAssistantLoading && (
-                          <div style={{ fontSize: '0.76rem', color: '#9e8a8f' }}>
-                            S.H.I.E.L.D. is analyzing project metrics&hellip;
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Input Form */}
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          handleSendDashboardAssistant();
-                        }}
-                        style={{ display: 'flex', gap: 8 }}
-                      >
-                        <input
-                          type="text"
-                          className="shield-input"
-                          placeholder="Ask e.g. 'Why is Testing delayed?' or 'Who can take over Hardware Setup?'"
-                          value={dashboardAssistantInput}
-                          onChange={(e) => setDashboardAssistantInput(e.target.value)}
-                        />
-                        <button type="submit" className="btn-crimson" style={{ padding: '8px 14px' }}>
-                          <Send size={15} />
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })()}
-
-          {/* =================================================================
-              SCREEN 10: TESTING & EVALUATION PAGE (Exact Reference Design)
-              Core Principle:
-              - Results come only from real, logged test runs.
-              - Never show assumed or placeholder percentages.
-              - Every metric reads "Not yet recorded" until a run is logged.
-             ================================================================= */}
-          {activeScreen === 'evaluation' && (() => {
-            const defaultMetrics = [
-              {
-                key: 'task_coverage',
-                title: 'Task Coverage',
-                question: 'Does the generated plan cover every project requirement?',
-                icon: 'list',
-                method: 'auto',
-                unit: '%',
-                target: 90,
-                recorded: false,
-                chip_text: 'Not yet recorded',
-                chip_color: 'grey',
-                sample_size: 0,
-                last_run: '\u2014',
-                trend_points: [],
-              },
-              {
-                key: 'rule_compliance',
-                title: 'Delegation Rule Compliance',
-                question: 'Do assignments respect skill, workload, availability, deadline and dependency rules?',
-                icon: 'shield',
-                method: 'auto',
-                unit: '%',
-                target: 90,
-                recorded: false,
-                chip_text: 'Not yet recorded',
-                chip_color: 'grey',
-                sample_size: 0,
-                last_run: '\u2014',
-                trend_points: [],
-              },
-              {
-                key: 'input_validation',
-                title: 'Input Validation',
-                question: 'Are missing or invalid inputs caught and clarified?',
-                icon: 'check_circle',
-                method: 'auto',
-                unit: '%',
-                target: 95,
-                recorded: false,
-                chip_text: 'Not yet recorded',
-                chip_color: 'grey',
-                sample_size: 0,
-                last_run: '\u2014',
-                trend_points: [],
-              },
-              {
-                key: 'conflict_detection',
-                title: 'Assignment Conflict Detection',
-                question: 'Are overloads, unavailability and dependency conflicts flagged?',
-                icon: 'alert_triangle',
-                method: 'auto',
-                unit: '%',
-                target: 90,
-                recorded: false,
-                chip_text: 'Not yet recorded',
-                chip_color: 'grey',
-                sample_size: 0,
-                last_run: '\u2014',
-                trend_points: [],
-              },
-              {
-                key: 'usability',
-                title: 'Usability',
-                question: 'Can users complete the main flow? (task success + feedback)',
-                icon: 'users',
-                method: 'manual',
-                unit: '%',
-                target: 85,
-                recorded: false,
-                chip_text: 'Not yet recorded',
-                chip_color: 'grey',
-                sample_size: 0,
-                last_run: '\u2014',
-                trend_points: [],
-              },
-              {
-                key: 'response_time',
-                title: 'Response Time',
-                question: 'Time from submitting a project to a ready plan, in seconds.',
-                icon: 'clock',
-                method: 'auto',
-                unit: 's',
-                target: 2.0,
-                recorded: false,
-                chip_text: 'Not yet recorded',
-                chip_color: 'grey',
-                sample_size: 0,
-                last_run: '\u2014',
-                trend_points: [],
-              },
-            ];
-
-            const defaultCases = [
-              { id: 'tc_01', code: 'TC-01', scenario: 'Missing required project fields', expected: 'Ask for the missing information', actual_result: '\u2014', status: 'Pending', metric: 'input_validation' },
-              { id: 'tc_02', code: 'TC-02', scenario: 'Inconsistent deadline or duration', expected: 'Warn and request a correction', actual_result: '\u2014', status: 'Pending', metric: 'input_validation' },
-              { id: 'tc_03', code: 'TC-03', scenario: 'Task assigned to overloaded member', expected: 'Flag the conflict, suggest alternative', actual_result: '\u2014', status: 'Pending', metric: 'conflict_detection' },
-              { id: 'tc_04', code: 'TC-04', scenario: 'Assigned member is unavailable', expected: 'Exclude member and re-suggest', actual_result: '\u2014', status: 'Pending', metric: 'rule_compliance' },
-              { id: 'tc_05', code: 'TC-05', scenario: 'Blocked task with dependants', expected: 'Flag task and affected dependants', actual_result: '\u2014', status: 'Pending', metric: 'conflict_detection' },
-              { id: 'tc_06', code: 'TC-06', scenario: 'Dependency not satisfied', expected: 'Block or reorder the assignment', actual_result: '\u2014', status: 'Pending', metric: 'rule_compliance' },
-              { id: 'tc_07', code: 'TC-07', scenario: 'LLM service unavailable', expected: 'Show error and keep the draft plan', actual_result: '\u2014', status: 'Pending', metric: 'task_coverage' },
-            ];
-
-            const metricsList = evalData?.metrics?.length ? evalData.metrics : defaultMetrics;
-            const casesList = evalData?.cases?.length ? evalData.cases : defaultCases;
-            const minSampleCfg = evalData?.config?.min_sample_size ?? 1;
-
-            const renderMetricIcon = (iconKey) => {
-              switch (iconKey) {
-                case 'list':
-                  return <ListTodo size={17} color="#ff2a44" />;
-                case 'shield':
-                  return <Shield size={17} color="#ff2a44" />;
-                case 'check_circle':
-                  return <CheckCircle2 size={17} color="#ff2a44" />;
-                case 'alert_triangle':
-                  return <AlertTriangle size={17} color="#ff2a44" />;
-                case 'users':
-                  return <Users size={17} color="#ff2a44" />;
-                case 'clock':
-                  return <Clock size={17} color="#ff2a44" />;
-                default:
-                  return <Activity size={17} color="#ff2a44" />;
-              }
-            };
-
-            const renderSparkline = (pts = []) => {
-              if (!Array.isArray(pts) || pts.length < 2) return null;
-              const minV = Math.min(...pts);
-              const maxV = Math.max(...pts);
-              const span = maxV - minV || 1;
-              const width = 66;
-              const height = 20;
-              const poly = pts
-                .map((v, idx) => {
-                  const x = Math.round((idx / (pts.length - 1)) * (width - 4)) + 2;
-                  const y = Math.round(height - 3 - ((v - minV) / span) * (height - 6));
-                  return `${x},${y}`;
-                })
-                .join(' ');
-              return (
-                <svg
-                  width={width}
-                  height={height}
-                  viewBox={`0 0 ${width} ${height}`}
-                  title={`Trend over ${pts.length} logged runs: ${pts.join(' \u2192 ')}`}
-                  style={{ flexShrink: 0 }}
-                >
-                  <polyline
-                    fill="none"
-                    stroke="#34d399"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    points={poly}
-                  />
-                </svg>
-              );
-            };
-
-            const isManualModal =
-              recordMetricModal &&
-              (recordMetricModal.method === 'manual' || recordMetricModal.key === 'usability');
-            const manualFormValid = (() => {
-              if (!isManualModal) return Boolean(recordMetricModal?.candidate_value);
-              const att = Number(recordMetricForm.tasks_attempted);
-              const cmp = Number(recordMetricForm.tasks_completed);
-              const sc = Number(recordMetricForm.satisfaction_score);
-              const part = Number(recordMetricForm.participant_count);
-              return (
-                Number.isFinite(att) &&
-                att >= 1 &&
-                Number.isFinite(cmp) &&
-                cmp >= 0 &&
-                cmp <= att &&
-                Number.isFinite(sc) &&
-                sc >= 1 &&
-                sc <= 5 &&
-                Number.isFinite(part) &&
-                part >= 1
-              );
-            })();
-
-            return (
-              <div className="te-page">
-                {/* 1. HEADER */}
-                <div className="te-header">
-                  <div>
-                    <h1 className="te-title">Testing &amp; Evaluation</h1>
-                    <p className="te-subtitle">
-                      Measure how well SHIELD plans, delegates and adapts.
-                    </p>
-                  </div>
-
-                  <div className="te-header-actions">
-                    <div style={{ position: 'relative' }}>
-                      <button
-                        type="button"
-                        className="te-btn-export"
-                        onClick={() => setShowExportMenu((prev) => !prev)}
-                      >
-                        <ArrowRight size={15} /> Export Report
-                      </button>
-                      {showExportMenu && (
-                        <div
-                          style={{
-                            position: 'absolute',
-                            right: 0,
-                            top: 'calc(100% + 6px)',
-                            background: '#18050b',
-                            border: '1px solid #450f1e',
-                            borderRadius: 10,
-                            padding: 6,
-                            zIndex: 200,
-                            minWidth: 165,
-                            boxShadow: '0 14px 32px rgba(0,0,0,0.65)',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 4,
-                          }}
-                        >
-                          <button
-                            type="button"
-                            className="te-record-btn"
-                            style={{ width: '100%', justifyContent: 'flex-start' }}
-                            onClick={() => handleExportEvaluationReport('csv')}
-                          >
-                            Export as CSV (.csv)
-                          </button>
-                          <button
-                            type="button"
-                            className="te-record-btn"
-                            style={{ width: '100%', justifyContent: 'flex-start' }}
-                            onClick={() => handleExportEvaluationReport('pdf')}
-                          >
-                            Export as PDF (.pdf)
-                          </button>
-                        </div>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      className="te-btn-run"
-                      disabled={evalRunning}
-                      onClick={() => setShowRunSuiteModal(true)}
-                    >
-                      <FlaskConical size={15} />
-                      {evalRunning ? 'Running Suite...' : 'Run Test Suite'}
-                    </button>
-                  </div>
-                </div>
-
-                {/* 2. BLUE INFO BANNER */}
-                <div className="te-info-banner">
-                  <div className="te-info-banner-left">
-                    <Shield size={16} color="#60a5fa" style={{ flexShrink: 0 }} />
-                    <span>
-                      Results are recorded from real test runs. No assumed percentages are shown &mdash; each metric stays &ldquo;Not yet recorded&rdquo; until a run is logged.
-                    </span>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.73rem', color: '#93c5fd' }}>
-                    <span>Min sample size (n):</span>
-                    <select
-                      value={minSampleCfg}
-                      onChange={(e) => handleUpdateEvalMinSamples(Number(e.target.value))}
-                      style={{
-                        background: 'rgba(15, 23, 42, 0.85)',
-                        color: '#dbeafe',
-                        border: '1px solid rgba(59, 130, 246, 0.45)',
-                        borderRadius: 6,
-                        padding: '2px 7px',
-                        fontSize: '0.73rem',
-                        cursor: 'pointer',
-                      }}
-                      title="Minimum logged runs required before automated metrics show a final result"
-                    >
-                      <option value={1}>n = 1</option>
-                      <option value={3}>n = 3</option>
-                      <option value={5}>n = 5</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* 3. SIX METRIC CARDS IN A 3x2 GRID */}
-                {evalLoading ? (
-                  <div className="te-metrics-grid">
-                    {[1, 2, 3, 4, 5, 6].map((i) => (
-                      <div key={i} className="te-metric-card" style={{ minHeight: 158, opacity: 0.6 }}>
-                        <div className="tp-skeleton-row" style={{ height: 22, width: '60%' }} />
-                        <div className="tp-skeleton-row" style={{ height: 16, width: '90%' }} />
-                        <div className="tp-skeleton-row" style={{ height: 24, width: '45%' }} />
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="te-metrics-grid">
-                    {metricsList.map((m) => (
-                      <div key={m.key} className="te-metric-card">
-                        <div>
-                          <div className="te-metric-top">
-                            <div className="te-metric-title-row">
-                              {renderMetricIcon(m.icon)}
-                              <h2 className="te-metric-title">{m.title}</h2>
-                            </div>
-                            {renderSparkline(m.trend_points)}
-                          </div>
-
-                          <p className="te-metric-question" style={{ marginTop: 8 }}>
-                            {m.question}
-                          </p>
-                        </div>
-
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-                          <div className="te-metric-result-row">
-                            <div className="te-metric-result-left">
-                              <span className="te-result-label">Result</span>
-                              <span className={`te-result-chip ${m.chip_color || 'grey'}`}>
-                                {m.chip_text || 'Not yet recorded'}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="te-last-run">
-                            Last run: {m.last_run || '\u2014'}
-                          </div>
-
-                          <button
-                            type="button"
-                            className="te-record-btn"
-                            onClick={() => handleOpenRecordMetricModal(m)}
-                          >
-                            <Plus size={13} /> Record result
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* 4. TEST CASES CARD */}
-                <div className="te-cases-card">
-                  <div className="te-cases-header">
-                    <div className="te-cases-title-group">
-                      <FlaskConical size={17} color="#ff2a44" />
-                      <h2 className="te-cases-title">Test Cases</h2>
-                      {evalSelectedCaseIds.length > 0 && (
-                        <span className="pd-badge-grey">
-                          {evalSelectedCaseIds.length} selected
-                        </span>
-                      )}
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      {evalSelectedCaseIds.length > 0 && !evalRunning && (
-                        <button
-                          type="button"
-                          className="te-add-case-btn"
-                          onClick={() => handleConfirmRunTestSuite(evalSelectedCaseIds)}
-                        >
-                          <Play size={13} /> Run Selected ({evalSelectedCaseIds.length})
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className="te-add-case-btn"
-                        onClick={() => handleOpenAddCaseModal(null)}
-                      >
-                        <Plus size={14} /> Add Test Case
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Live Suite Progress Bar & Mid-Run Cancel */}
-                  {evalRunning && (
-                    <div className="te-progress-bar-wrap">
-                      <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#ffffff', minWidth: 165 }}>
-                        Running sandbox suite ({evalProgressCount}/{evalProgressTotal})&hellip;
-                      </div>
-                      <div className="te-progress-track">
-                        <div
-                          className="te-progress-fill"
-                          style={{
-                            width: `${Math.round(
-                              (evalProgressCount / Math.max(1, evalProgressTotal)) * 100
-                            )}%`,
-                          }}
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        className="te-add-case-btn"
-                        style={{ borderColor: '#ef4444', color: '#f87171' }}
-                        onClick={handleCancelTestSuiteRun}
-                      >
-                        <X size={13} /> Cancel
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="te-table-wrap">
-                    <table className="te-table">
-                      <thead>
-                        <tr>
-                          <th style={{ width: '9%' }}>ID</th>
-                          <th style={{ width: '27%' }}>Scenario</th>
-                          <th style={{ width: '28%' }}>Expected behaviour</th>
-                          <th style={{ width: '24%' }}>Actual result</th>
-                          <th style={{ width: '12%' }}>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {casesList.map((tc) => {
-                          const isExpanded = expandedEvalCaseId === tc.id;
-                          const stLower = String(tc.status || 'Pending').toLowerCase();
-                          const isRunningRow =
-                            evalRunningCaseId === tc.id || stLower === 'running';
-                          const statusCls = isRunningRow
-                            ? 'running'
-                            : stLower === 'pass'
-                            ? 'pass'
-                            : stLower === 'fail'
-                            ? 'fail'
-                            : stLower === 'error'
-                            ? 'error'
-                            : 'pending';
-
-                          return (
-                            <React.Fragment key={tc.id || tc.code}>
-                              <tr
-                                className="te-case-row"
-                                onClick={() =>
-                                  setExpandedEvalCaseId((prev) =>
-                                    prev === tc.id ? null : tc.id
-                                  )
-                                }
-                              >
-                                <td style={{ fontWeight: 700, color: '#d8c8cc' }}>
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-                                    <input
-                                      type="checkbox"
-                                      checked={evalSelectedCaseIds.includes(tc.id)}
-                                      onClick={(e) => e.stopPropagation()}
-                                      onChange={(e) => {
-                                        const checked = e.target.checked;
-                                        setEvalSelectedCaseIds((prev) =>
-                                          checked
-                                            ? [...prev, tc.id]
-                                            : prev.filter((id) => id !== tc.id)
-                                        );
-                                      }}
-                                      style={{ accentColor: '#e51d35', cursor: 'pointer' }}
-                                    />
-                                    {tc.code}
-                                  </span>
-                                </td>
-                                <td style={{ color: '#f4eaec', fontWeight: 500 }}>
-                                  {tc.scenario}
-                                </td>
-                                <td style={{ color: '#c9b7bc' }}>{tc.expected}</td>
-                                <td
-                                  style={{
-                                    color:
-                                      tc.actual_result && tc.actual_result !== '\u2014'
-                                        ? '#e9dce0'
-                                        : '#7f6a70',
-                                  }}
-                                >
-                                  {tc.actual_result || '\u2014'}
-                                </td>
-                                <td>
-                                  <span className={`te-case-status ${statusCls}`}>
-                                    {isRunningRow ? 'Running...' : tc.status || 'Pending'}
-                                  </span>
-                                </td>
-                              </tr>
-
-                              {isExpanded && (
-                                <tr>
-                                  <td
-                                    colSpan={5}
-                                    style={{
-                                      background: '#120307',
-                                      padding: '14px 18px',
-                                      borderBottom: '1px solid #2e0a14',
-                                    }}
-                                  >
-                                    <div
-                                      style={{
-                                        display: 'grid',
-                                        gridTemplateColumns: '1fr 1fr',
-                                        gap: 12,
-                                        marginBottom: 10,
-                                      }}
-                                    >
-                                      <div
-                                        style={{
-                                          background: '#19050b',
-                                          border: '1px solid #300a14',
-                                          borderRadius: 10,
-                                          padding: '10px 12px',
-                                        }}
-                                      >
-                                        <div
-                                          style={{
-                                            fontSize: '0.72rem',
-                                            fontWeight: 700,
-                                            color: '#fb7185',
-                                            marginBottom: 6,
-                                          }}
-                                        >
-                                          Expected vs Actual Diff
-                                        </div>
-                                        <div style={{ fontSize: '0.76rem', color: '#c9b7bc', marginBottom: 4 }}>
-                                          <strong style={{ color: '#ffffff' }}>Expected:</strong>{' '}
-                                          {tc.expected}
-                                        </div>
-                                        <div style={{ fontSize: '0.76rem', color: '#c9b7bc', marginBottom: 4 }}>
-                                          <strong style={{ color: '#ffffff' }}>Actual:</strong>{' '}
-                                          {tc.actual_result || 'Not yet executed'}
-                                        </div>
-                                        <div style={{ fontSize: '0.71rem', color: '#8f7b80' }}>
-                                          Duration: {tc.duration_ms != null ? `${tc.duration_ms} ms` : '\u2014'} &middot;{' '}
-                                          Run at:{' '}
-                                          {tc.last_run_at
-                                            ? new Date(tc.last_run_at).toLocaleString()
-                                            : '\u2014'}
-                                        </div>
-                                      </div>
-
-                                      <div
-                                        style={{
-                                          background: '#19050b',
-                                          border: '1px solid #300a14',
-                                          borderRadius: 10,
-                                          padding: '10px 12px',
-                                        }}
-                                      >
-                                        <div
-                                          style={{
-                                            fontSize: '0.72rem',
-                                            fontWeight: 700,
-                                            color: '#fb7185',
-                                            marginBottom: 6,
-                                          }}
-                                        >
-                                          Actual Sandbox Output &amp; Logs
-                                        </div>
-                                        <pre
-                                          style={{
-                                            margin: 0,
-                                            fontSize: '0.7rem',
-                                            color: '#d8c8cc',
-                                            whiteSpace: 'pre-wrap',
-                                            maxHeight: 110,
-                                            overflowY: 'auto',
-                                          }}
-                                        >
-                                          {tc.actual_output
-                                            ? JSON.stringify(tc.actual_output, null, 2)
-                                            : 'Run this test case to inspect sandbox assertion output and execution logs.'}
-                                        </pre>
-                                        {Array.isArray(tc.log) && tc.log.length > 0 && (
-                                          <div
-                                            style={{
-                                              marginTop: 6,
-                                              fontSize: '0.69rem',
-                                              color: '#9e8a8f',
-                                              borderTop: '1px solid #2b0913',
-                                              paddingTop: 5,
-                                            }}
-                                          >
-                                            {tc.log.map((ln, idx) => (
-                                              <div key={idx}>{ln}</div>
-                                            ))}
-                                          </div>
-                                        )}
-                                      </div>
-                                    </div>
-
-                                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                                      <button
-                                        type="button"
-                                        className="te-record-btn"
-                                        onClick={() => handleConfirmRunTestSuite([tc.id])}
-                                      >
-                                        <Play size={12} /> Run Case
-                                      </button>
-                                      <button
-                                        type="button"
-                                        className="te-record-btn"
-                                        onClick={() => handleOpenAddCaseModal(tc)}
-                                      >
-                                        <Edit3 size={12} /> Edit
-                                      </button>
-                                      <button
-                                        type="button"
-                                        className="te-record-btn"
-                                        style={{ color: '#f87171', borderColor: '#4c111e' }}
-                                        onClick={() => handleDeleteTestCase(tc)}
-                                      >
-                                        <Trash2 size={12} /> Delete
-                                      </button>
-                                    </div>
-                                  </td>
-                                </tr>
-                              )}
-                            </React.Fragment>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* =============================================================
-                    MODAL 1: RUN TEST SUITE CONFIRMATION MODAL
-                   ============================================================= */}
-                {showRunSuiteModal && (
-                  <div
-                    className="modal-backdrop"
-                    onClick={() => setShowRunSuiteModal(false)}
-                  >
-                    <div
-                      className="modal-card"
-                      style={{ maxWidth: 480 }}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div className="card-title-row" style={{ marginBottom: 10 }}>
-                        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <FlaskConical size={18} color="#ff2a44" /> Run Sandbox Test Suite
-                        </h3>
-                        <button
-                          type="button"
-                          className="btn-outline"
-                          style={{ padding: '4px 8px' }}
-                          onClick={() => setShowRunSuiteModal(false)}
-                        >
-                          <X size={14} />
-                        </button>
-                      </div>
-
-                      <p style={{ fontSize: '0.82rem', color: '#c9b7bc', marginBottom: 14 }}>
-                        Each test case will execute against an <strong>isolated sandbox project</strong> (decomposition, DAG scheduling, 5-rule delegation, and issue detection). Production project data is never modified.
-                      </p>
-
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
-                        <label
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 8,
-                            fontSize: '0.82rem',
-                            color: '#ffffff',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <input
-                            type="radio"
-                            name="suiteScope"
-                            checked={runSuiteScope === 'all'}
-                            onChange={() => setRunSuiteScope('all')}
-                            style={{ accentColor: '#e51d35' }}
-                          />
-                          Run all test cases ({casesList.length} cases)
-                        </label>
-                        <label
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 8,
-                            fontSize: '0.82rem',
-                            color: evalSelectedCaseIds.length > 0 ? '#ffffff' : '#6e5a5f',
-                            cursor: evalSelectedCaseIds.length > 0 ? 'pointer' : 'not-allowed',
-                          }}
-                        >
-                          <input
-                            type="radio"
-                            name="suiteScope"
-                            disabled={evalSelectedCaseIds.length === 0}
-                            checked={runSuiteScope === 'selected'}
-                            onChange={() => setRunSuiteScope('selected')}
-                            style={{ accentColor: '#e51d35' }}
-                          />
-                          Run only selected test cases ({evalSelectedCaseIds.length} selected)
-                        </label>
-                      </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                        <button
-                          type="button"
-                          className="btn-outline"
-                          onClick={() => setShowRunSuiteModal(false)}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-crimson"
-                          onClick={() => handleConfirmRunTestSuite()}
-                        >
-                          <Play size={14} /> Confirm &amp; Run Suite
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* =============================================================
-                    MODAL 2: RECORD RESULT MODAL (Automated Read-Only / Manual Usability)
-                   ============================================================= */}
-                {recordMetricModal && (
-                  <div
-                    className="modal-backdrop"
-                    onClick={() => setRecordMetricModal(null)}
-                  >
-                    <div
-                      className="modal-card"
-                      style={{ maxWidth: 520 }}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div className="card-title-row" style={{ marginBottom: 10 }}>
-                        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          {renderMetricIcon(recordMetricModal.icon)} Record Result &mdash;{' '}
-                          {recordMetricModal.title}
-                        </h3>
-                        <button
-                          type="button"
-                          className="btn-outline"
-                          style={{ padding: '4px 8px' }}
-                          onClick={() => setRecordMetricModal(null)}
-                        >
-                          <X size={14} />
-                        </button>
-                      </div>
-
-                      {recordMetricError && (
-                        <div className="tp-inline-error" style={{ marginBottom: 12, padding: '8px 12px' }}>
-                          <AlertTriangle size={14} />
-                          <span>{recordMetricError}</span>
-                        </div>
-                      )}
-
-                      <form onSubmit={handleSaveRecordMetricModal}>
-                        {isManualModal ? (
-                          <div>
-                            <p style={{ fontSize: '0.8rem', color: '#b7a6ab', marginBottom: 12 }}>
-                              Enter measured human-in-the-loop usability session counts and participant satisfaction score (1&ndash;5).
-                            </p>
-                            <div
-                              style={{
-                                display: 'grid',
-                                gridTemplateColumns: '1fr 1fr',
-                                gap: 10,
-                                marginBottom: 10,
-                              }}
-                            >
-                              <div>
-                                <label className="field-label">Tasks Attempted *</label>
-                                <input
-                                  type="number"
-                                  min={1}
-                                  className="shield-input"
-                                  value={recordMetricForm.tasks_attempted}
-                                  onChange={(e) =>
-                                    setRecordMetricForm({
-                                      ...recordMetricForm,
-                                      tasks_attempted: e.target.value,
-                                    })
-                                  }
-                                  required
-                                />
-                              </div>
-                              <div>
-                                <label className="field-label">Tasks Completed *</label>
-                                <input
-                                  type="number"
-                                  min={0}
-                                  className="shield-input"
-                                  value={recordMetricForm.tasks_completed}
-                                  onChange={(e) =>
-                                    setRecordMetricForm({
-                                      ...recordMetricForm,
-                                      tasks_completed: e.target.value,
-                                    })
-                                  }
-                                  required
-                                />
-                              </div>
-                              <div>
-                                <label className="field-label">Satisfaction Score (1&ndash;5) *</label>
-                                <input
-                                  type="number"
-                                  min={1}
-                                  max={5}
-                                  step="0.1"
-                                  className="shield-input"
-                                  value={recordMetricForm.satisfaction_score}
-                                  onChange={(e) =>
-                                    setRecordMetricForm({
-                                      ...recordMetricForm,
-                                      satisfaction_score: e.target.value,
-                                    })
-                                  }
-                                  required
-                                />
-                              </div>
-                              <div>
-                                <label className="field-label">Participant Count (n) *</label>
-                                <input
-                                  type="number"
-                                  min={1}
-                                  className="shield-input"
-                                  value={recordMetricForm.participant_count}
-                                  onChange={(e) =>
-                                    setRecordMetricForm({
-                                      ...recordMetricForm,
-                                      participant_count: e.target.value,
-                                    })
-                                  }
-                                  required
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        ) : (
-                          <div style={{ marginBottom: 12 }}>
-                            <p style={{ fontSize: '0.8rem', color: '#b7a6ab', marginBottom: 10 }}>
-                              Automated metrics are computed server-side from logged sandbox runs and displayed read-only for coordinator confirmation.
-                            </p>
-                            <div
-                              style={{
-                                display: 'grid',
-                                gridTemplateColumns: '1fr 1fr',
-                                gap: 10,
-                                marginBottom: 10,
-                              }}
-                            >
-                              <div>
-                                <label className="field-label">Measured Value (Read-Only)</label>
-                                <input
-                                  type="text"
-                                  className="shield-input"
-                                  value={
-                                    recordMetricModal.candidate_value ||
-                                    'Not yet measured — run test suite first'
-                                  }
-                                  readOnly
-                                />
-                              </div>
-                              <div>
-                                <label className="field-label">Logged Runs Sample Size (n)</label>
-                                <input
-                                  type="text"
-                                  className="shield-input"
-                                  value={`n = ${recordMetricModal.sample_size || 0}`}
-                                  readOnly
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        <div
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: '1fr 2fr',
-                            gap: 10,
-                            marginBottom: 14,
-                          }}
-                        >
-                          <div>
-                            <label className="field-label">
-                              Target ({recordMetricModal.unit || '%'})
-                            </label>
-                            <input
-                              type="number"
-                              step="0.1"
-                              className="shield-input"
-                              value={recordMetricForm.target}
-                              onChange={(e) =>
-                                setRecordMetricForm({
-                                  ...recordMetricForm,
-                                  target: e.target.value,
-                                })
-                              }
-                            />
-                          </div>
-                          <div>
-                            <label className="field-label">Evaluation Notes</label>
-                            <input
-                              type="text"
-                              className="shield-input"
-                              placeholder="Optional audit note..."
-                              value={recordMetricForm.notes}
-                              onChange={(e) =>
-                                setRecordMetricForm({
-                                  ...recordMetricForm,
-                                  notes: e.target.value,
-                                })
-                              }
-                            />
-                          </div>
-                        </div>
-
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                          <button
-                            type="button"
-                            className="btn-outline"
-                            onClick={() => setRecordMetricModal(null)}
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            type="submit"
-                            className="btn-crimson"
-                            disabled={!manualFormValid}
-                          >
-                            <Check size={15} /> Confirm &amp; Save Result
-                          </button>
-                        </div>
-                      </form>
-                    </div>
-                  </div>
-                )}
-
-                {/* =============================================================
-                    MODAL 3: ADD / EDIT TEST CASE MODAL (Auto-Increment TC-08...)
-                   ============================================================= */}
-                {showAddCaseModal && (
-                  <div
-                    className="modal-backdrop"
-                    onClick={() => setShowAddCaseModal(false)}
-                  >
-                    <div
-                      className="modal-card"
-                      style={{ maxWidth: 540 }}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div className="card-title-row" style={{ marginBottom: 10 }}>
-                        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <FlaskConical size={18} color="#ff2a44" />{' '}
-                          {editingEvalCaseId ? 'Edit Test Case' : 'Add Test Case'}
-                        </h3>
-                        <button
-                          type="button"
-                          className="btn-outline"
-                          style={{ padding: '4px 8px' }}
-                          onClick={() => setShowAddCaseModal(false)}
-                        >
-                          <X size={14} />
-                        </button>
-                      </div>
-
-                      {addCaseError && (
-                        <div className="tp-inline-error" style={{ marginBottom: 12, padding: '8px 12px' }}>
-                          <AlertTriangle size={14} />
-                          <span>{addCaseError}</span>
-                        </div>
-                      )}
-
-                      <form onSubmit={handleSaveTestCaseModal}>
-                        <div style={{ marginBottom: 10 }}>
-                          <label className="field-label">Scenario *</label>
-                          <input
-                            type="text"
-                            className="shield-input"
-                            placeholder="e.g., Circular dependency injected between Backend and Integration"
-                            value={addCaseForm.scenario}
-                            onChange={(e) =>
-                              setAddCaseForm({ ...addCaseForm, scenario: e.target.value })
-                            }
-                            required
-                          />
-                        </div>
-
-                        <div style={{ marginBottom: 10 }}>
-                          <label className="field-label">Expected behaviour *</label>
-                          <input
-                            type="text"
-                            className="shield-input"
-                            placeholder="e.g., Reject cycle and preserve valid DAG schedule"
-                            value={addCaseForm.expected}
-                            onChange={(e) =>
-                              setAddCaseForm({ ...addCaseForm, expected: e.target.value })
-                            }
-                            required
-                          />
-                        </div>
-
-                        <div
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: '1fr 1fr',
-                            gap: 10,
-                            marginBottom: 10,
-                          }}
-                        >
-                          <div>
-                            <label className="field-label">Linked Metric</label>
-                            <select
-                              className="shield-select"
-                              value={addCaseForm.metric}
-                              onChange={(e) =>
-                                setAddCaseForm({ ...addCaseForm, metric: e.target.value })
-                              }
-                            >
-                              <option value="task_coverage">Task Coverage</option>
-                              <option value="rule_compliance">Delegation Rule Compliance</option>
-                              <option value="input_validation">Input Validation</option>
-                              <option value="conflict_detection">Assignment Conflict Detection</option>
-                              <option value="response_time">Response Time</option>
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="field-label">Assertion Type</label>
-                            <select
-                              className="shield-select"
-                              value={addCaseForm.assertion}
-                              onChange={(e) =>
-                                setAddCaseForm({ ...addCaseForm, assertion: e.target.value })
-                              }
-                            >
-                              <option value="assert_custom_fixture">Sandbox Pipeline Check</option>
-                              <option value="assert_clarification_requested">Clarification / Input Check</option>
-                              <option value="assert_deadline_duration_warning">Deadline / Duration Warning</option>
-                              <option value="assert_overload_flagged_and_alternative">Overload + Alternative Check</option>
-                              <option value="assert_unavailable_excluded">Unavailable Member Exclusion</option>
-                              <option value="assert_blocked_and_dependants_flagged">Blocked + Dependants Cascade</option>
-                              <option value="assert_dependency_order_and_cycle_guard">DAG Dependency &amp; Cycle Guard</option>
-                              <option value="assert_llm_failure_preserves_draft">LLM Failure Draft Preservation</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div style={{ marginBottom: 14 }}>
-                          <label className="field-label">Input Fixture (JSON &mdash; PII stripped automatically)</label>
-                          <textarea
-                            className="shield-textarea"
-                            rows={4}
-                            style={{ fontFamily: 'monospace', fontSize: '0.76rem' }}
-                            value={addCaseForm.fixtureText}
-                            onChange={(e) =>
-                              setAddCaseForm({ ...addCaseForm, fixtureText: e.target.value })
-                            }
-                          />
-                        </div>
-
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                          <button
-                            type="button"
-                            className="btn-outline"
-                            onClick={() => setShowAddCaseModal(false)}
-                          >
-                            Cancel
-                          </button>
-                          <button type="submit" className="btn-crimson">
-                            <Check size={15} /> {editingEvalCaseId ? 'Save Changes' : 'Add Test Case'}
-                          </button>
-                        </div>
-                      </form>
-                    </div>
-                  </div>
-                )}
               </div>
             );
           })()}
@@ -12227,18 +11265,89 @@ export default function App() {
                     </div>
 
                     <div className="ps-profile-center">
-                      <div className="ps-avatar">
-                        {psProfile.avatar_url || user.avatar ? (
-                          <img src={psProfile.avatar_url || user.avatar} alt={psProfile.name} />
-                        ) : (
-                          profileInitial
+                      <div
+                        className="ps-avatar-wrap"
+                        style={{ position: 'relative', display: 'inline-block', cursor: 'pointer', marginBottom: 10 }}
+                        onClick={() => avatarFileInputRef.current?.click()}
+                        title="Click to upload profile picture from device"
+                      >
+                        <div className="ps-avatar" style={{ margin: '0 auto' }}>
+                          {psProfile.avatar_url || user.avatar ? (
+                            <img src={psProfile.avatar_url || user.avatar} alt={psProfile.name} />
+                          ) : (
+                            profileInitial
+                          )}
+                        </div>
+                        <div
+                          style={{
+                            position: 'absolute',
+                            bottom: 2,
+                            right: 2,
+                            background: '#e51d35',
+                            color: '#ffffff',
+                            borderRadius: '50%',
+                            width: 26,
+                            height: 26,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            border: '2px solid #160409',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.5)',
+                          }}
+                          title="Upload new picture"
+                        >
+                          <Camera size={13} />
+                        </div>
+                      </div>
+
+                      <input
+                        ref={avatarFileInputRef}
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={handleAvatarFileUpload}
+                      />
+
+                      <div style={{ display: 'flex', gap: 6, marginBottom: 12, justifyContent: 'center' }}>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          style={{
+                            padding: '4px 10px',
+                            fontSize: '0.73rem',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            cursor: 'pointer',
+                            borderRadius: 6,
+                          }}
+                          onClick={() => avatarFileInputRef.current?.click()}
+                        >
+                          <Upload size={12} /> Upload Picture
+                        </button>
+                        {(psProfile.avatar_url || user.avatar) && (
+                          <button
+                            type="button"
+                            className="btn-outline"
+                            style={{
+                              padding: '4px 8px',
+                              fontSize: '0.73rem',
+                              color: '#f87171',
+                              borderColor: 'rgba(239, 68, 68, 0.3)',
+                              cursor: 'pointer',
+                              borderRadius: 6,
+                            }}
+                            onClick={handleRemoveAvatar}
+                            title="Remove profile picture"
+                          >
+                            <Trash2 size={12} />
+                          </button>
                         )}
                       </div>
+
                       <h2 className="ps-profile-name">{psProfile.name || 'Pearlyn Princy'}</h2>
                       <span className="ps-role-pill">{psProfile.role || 'Project Coordinator'}</span>
-                      <p className="ps-dept-text">
-                        {psProfile.department || 'Dept. of CSE (AI & ML)'}
-                      </p>
+                      
                     </div>
 
                     <div style={{ marginBottom: 14 }}>
@@ -12262,7 +11371,7 @@ export default function App() {
                               handleEmailChangeCommit();
                             }
                           }}
-                          placeholder="pearlyn@college.edu"
+                          placeholder="Enter your email"
                         />
                       </div>
 
@@ -12325,8 +11434,9 @@ export default function App() {
                       className="ps-profile-btn"
                       onClick={() => {
                         setEditProfileDraft({
-                          name: psProfile.name || 'Pearlyn Princy',
-                          department: psProfile.department || 'Dept. of CSE (AI & ML)',
+                          name: psProfile.name || '',
+                          role: psProfile.role || user?.role || 'Project Coordinator',
+                          email: psProfile.email || '',
                         });
                         setShowEditProfileModal(true);
                       }}
@@ -12336,7 +11446,25 @@ export default function App() {
 
                     <button
                       type="button"
+                      className="ps-profile-btn"
+                      style={{ marginTop: 8 }}
+                      onClick={() => {
+                        setPwdError('');
+                        setPwdForm({
+                          current_password: '',
+                          new_password: '',
+                          confirm_password: '',
+                        });
+                        setShowChangePasswordModal(true);
+                      }}
+                    >
+                      <KeyRound size={14} /> Change Password
+                    </button>
+
+                    <button
+                      type="button"
                       className="ps-profile-btn logout"
+                      style={{ marginTop: 8 }}
                       onClick={handleSettingsLogout}
                     >
                       <LogOut size={14} /> Log out
@@ -12370,9 +11498,14 @@ export default function App() {
 
                       {/* Allocation mode chips */}
                       <div style={{ marginBottom: 14 }}>
-                        <label className="ps-field-label" style={{ marginBottom: 8 }}>
-                          Allocation mode
-                        </label>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
+                          <label className="ps-field-label" style={{ margin: 0 }}>
+                            Allocation mode
+                          </label>
+                          <span style={{ fontSize: '0.73rem', color: psAlloc.mode ? '#4ade80' : '#fbbf24', fontWeight: 600 }}>
+                            {psAlloc.mode ? `Selected: ${psAlloc.mode}` : 'Not selected — Choose an allocation method below'}
+                          </span>
+                        </div>
                         <div className="ps-chip-group">
                           {[
                             {
@@ -12400,6 +11533,25 @@ export default function App() {
                             </button>
                           ))}
                         </div>
+                        {!psAlloc.mode && (
+                          <div
+                            style={{
+                              marginTop: 8,
+                              padding: '7px 11px',
+                              background: 'rgba(245, 158, 11, 0.08)',
+                              border: '1px dashed rgba(245, 158, 11, 0.35)',
+                              borderRadius: 8,
+                              fontSize: '0.73rem',
+                              color: '#fbbf24',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                            }}
+                          >
+                            <AlertCircle size={13} />
+                            <span>No default allocation set. Select <strong>Skill-Based</strong>, <strong>Balanced</strong>, or <strong>Load-Based</strong> to decide the allocation method.</span>
+                          </div>
+                        )}
                       </div>
 
                       {/* Workload threshold slider */}
@@ -12496,135 +11648,41 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* 3 & 4. MIDDLE ROW: Notifications + AI Assistant */}
-                    <div className="ps-mid-grid">
-                      {/* 3. Notifications Card */}
-                      <div className="ps-card">
-                        <div className="ps-card-head">
-                          <h3 className="ps-card-title">
-                            <Bell size={16} /> Notifications
-                          </h3>
-                        </div>
-
-                        {[
-                          { key: 'notify_delayed', label: 'Delayed task alerts' },
-                          { key: 'notify_blocked', label: 'Blocked task alerts' },
-                          { key: 'notify_overload', label: 'Overload warnings' },
-                          { key: 'notify_weekly', label: 'Weekly summary' },
-                        ].map((item) => {
-                          const isOn = Boolean(psUserSettings[item.key]);
-                          return (
-                            <div key={item.key} className="ps-setting-row">
-                              <span className="ps-setting-label">{item.label}</span>
-                              <button
-                                type="button"
-                                role="switch"
-                                aria-checked={isOn}
-                                className={`ps-switch ${isOn ? 'on' : ''}`}
-                                onClick={() =>
-                                  handlePatchUserSettings({ [item.key]: !isOn })
-                                }
-                              >
-                                <span className="ps-switch-thumb" />
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* 4. AI Assistant Card */}
-                      <div className="ps-card">
-                        <div className="ps-card-head">
-                          <h3 className="ps-card-title">
-                            <Sparkles size={16} /> AI Assistant
-                          </h3>
-                        </div>
-
-                        {[
-                          { key: 'ai_clarify', label: 'Ask clarifying questions first' },
-                          { key: 'ai_show_reasoning', label: 'Show reasoning for assignments' },
-                          { key: 'ai_auto_suggest', label: 'Suggest adjustments automatically' },
-                        ].map((item) => {
-                          const isOn = Boolean(psUserSettings[item.key]);
-                          return (
-                            <div key={item.key} className="ps-setting-row">
-                              <span className="ps-setting-label">{item.label}</span>
-                              <button
-                                type="button"
-                                role="switch"
-                                aria-checked={isOn}
-                                className={`ps-switch ${isOn ? 'on' : ''}`}
-                                onClick={() =>
-                                  handlePatchUserSettings({ [item.key]: !isOn })
-                                }
-                              >
-                                <span className="ps-switch-thumb" />
-                              </button>
-                            </div>
-                          );
-                        })}
-
-                        <div className="ps-select-wrap">
-                          <select
-                            className="ps-select"
-                            value={psUserSettings.llm_provider || 'Default'}
-                            onChange={(e) =>
-                              handlePatchUserSettings({ llm_provider: e.target.value })
-                            }
-                          >
-                            <option value="Default">LLM provider: Default</option>
-                            <option value="Gemini 2.5 Flash">LLM provider: Gemini 2.5 Flash</option>
-                            <option value="Gemini 2.5 Pro">LLM provider: Gemini 2.5 Pro</option>
-                            <option value="Local Rule Engine">LLM provider: Local Rule Engine</option>
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* 5. BOTTOM RIGHT CARD: Appearance & Security */}
+                    {/* 3. MIDDLE ROW: Notifications */}
                     <div className="ps-card">
                       <div className="ps-card-head">
                         <h3 className="ps-card-title">
-                          <Lock size={16} /> Appearance &amp; Security
+                          <Bell size={16} /> Notifications
                         </h3>
                       </div>
 
-                      <div className="ps-setting-row" style={{ paddingTop: 2 }}>
-                        <span className="ps-setting-label">Theme</span>
-                        <div className="ps-chip-group">
-                          {['Red & Black', 'Dark Grey'].map((thm) => (
+                      {[
+                        { key: 'notify_delayed', label: 'Delayed task alerts' },
+                        { key: 'notify_blocked', label: 'Blocked task alerts' },
+                        { key: 'notify_overload', label: 'Overload warnings' },
+                        { key: 'notify_weekly', label: 'Weekly summary' },
+                      ].map((item) => {
+                        const isOn = Boolean(psUserSettings[item.key]);
+                        return (
+                          <div key={item.key} className="ps-setting-row">
+                            <span className="ps-setting-label">{item.label}</span>
                             <button
-                              key={thm}
                               type="button"
-                              className={`ps-chip ${
-                                (psUserSettings.theme || 'Red & Black') === thm ? 'active' : ''
-                              }`}
-                              onClick={() => handlePatchUserSettings({ theme: thm })}
+                              role="switch"
+                              aria-checked={isOn}
+                              className={`ps-switch ${isOn ? 'on' : ''}`}
+                              onClick={() =>
+                                handlePatchUserSettings({ [item.key]: !isOn })
+                              }
                             >
-                              {thm}
+                              <span className="ps-switch-thumb" />
                             </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <button
-                          type="button"
-                          className="ps-change-pwd-btn"
-                          onClick={() => {
-                            setPwdError('');
-                            setPwdForm({
-                              current_password: '',
-                              new_password: '',
-                              confirm_password: '',
-                            });
-                            setShowChangePasswordModal(true);
-                          }}
-                        >
-                          <Lock size={14} /> Change password
-                        </button>
-                      </div>
+                          </div>
+                        );
+                      })}
                     </div>
+
+
                   </div>
                 </div>
 
@@ -12639,15 +11697,18 @@ export default function App() {
                       style={{ maxWidth: 460 }}
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="modal-header">
-                        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div className="modal-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0, fontSize: '1.04rem', fontWeight: 700, color: '#ffffff' }}>
                           <AlertTriangle size={18} color="#f59e0b" /> Disable Blocking Dependency Checks?
                         </h3>
                         <button
-                          className="icon-btn"
+                          type="button"
+                          className="modal-close-red-btn"
                           onClick={() => setShowDepCheckConfirmModal(false)}
+                          title="Close"
+                          aria-label="Close"
                         >
-                          <X size={16} />
+                          <X size={15} color="#ff2a44" />
                         </button>
                       </div>
 
@@ -12686,15 +11747,18 @@ export default function App() {
                       style={{ maxWidth: 460 }}
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="modal-header">
-                        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div className="modal-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0, fontSize: '1.08rem', fontWeight: 700, color: '#ffffff' }}>
                           <Edit3 size={17} color="#e51d35" /> Edit Profile
                         </h3>
                         <button
-                          className="icon-btn"
+                          type="button"
+                          className="modal-close-red-btn"
                           onClick={() => setShowEditProfileModal(false)}
+                          title="Close"
+                          aria-label="Close"
                         >
-                          <X size={16} />
+                          <X size={15} color="#ff2a44" />
                         </button>
                       </div>
 
@@ -12712,31 +11776,34 @@ export default function App() {
                           />
                         </div>
 
-                        <div style={{ marginBottom: 12 }}>
-                          <label className="field-label">Department *</label>
-                          <input
-                            type="text"
-                            className="shield-input"
-                            value={editProfileDraft.department}
-                            onChange={(e) =>
-                              setEditProfileDraft((cur) => ({ ...cur, department: e.target.value }))
-                            }
-                            required
-                          />
-                        </div>
-
                         <div style={{ marginBottom: 16 }}>
-                          <label className="field-label">Role (Read-only)</label>
-                          <input
-                            type="text"
+                          <label className="field-label">Role</label>
+                          <select
                             className="shield-input"
-                            value={psProfile.role || 'Project Coordinator'}
-                            readOnly
-                            style={{ opacity: 0.65, cursor: 'not-allowed' }}
-                          />
+                            value={editProfileDraft.role || 'Project Coordinator'}
+                            onChange={(e) =>
+                              setEditProfileDraft((cur) => ({ ...cur, role: e.target.value }))
+                            }
+                            style={{
+                              cursor: 'pointer',
+                              background: '#15060b',
+                              color: '#ffffff',
+                              border: '1px solid #47111c',
+                            }}
+                          >
+                            {editProfileDraft.role &&
+                              editProfileDraft.role !== 'Project Coordinator' &&
+                              editProfileDraft.role !== 'Team Member' && (
+                                <option value={editProfileDraft.role}>
+                                  {editProfileDraft.role}
+                                </option>
+                            )}
+                            <option value="Project Coordinator">Project Coordinator</option>
+                            <option value="Team Member">Team Member</option>
+                          </select>
                         </div>
 
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10}}>
                           <button
                             type="button"
                             className="btn-outline"
@@ -12764,15 +11831,18 @@ export default function App() {
                       style={{ maxWidth: 460 }}
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="modal-header">
-                        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div className="modal-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0, fontSize: '1.08rem', fontWeight: 700, color: '#ffffff' }}>
                           <KeyRound size={17} color="#e51d35" /> Change Password
                         </h3>
                         <button
-                          className="icon-btn"
+                          type="button"
+                          className="modal-close-red-btn"
                           onClick={() => setShowChangePasswordModal(false)}
+                          title="Close"
+                          aria-label="Close"
                         >
-                          <X size={16} />
+                          <X size={15} color="#ff2a44" />
                         </button>
                       </div>
 

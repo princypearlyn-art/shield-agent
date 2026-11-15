@@ -73,6 +73,8 @@ class MeProfilePatchSchema(BaseModel):
     name: Optional[str] = Field(default=None, min_length=2, max_length=100)
     department: Optional[str] = Field(default=None, min_length=2, max_length=120)
     usn: Optional[str] = Field(default=None, max_length=40)
+    role: Optional[str] = Field(default=None, max_length=50)
+    avatar_url: Optional[str] = None
 
 
 class EmailChangeRequestSchema(BaseModel):

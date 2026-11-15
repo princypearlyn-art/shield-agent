@@ -2977,14 +2977,14 @@ def answer_grounded_project_assistant(project: Dict[str, Any], prompt: str) -> D
 
 def get_project_settings(project: Dict[str, Any]) -> Dict[str, Any]:
     """Returns the single-source-of-truth allocation preferences for a project."""
-    mode = (project.get("allocation_mode") or "Balanced").strip()
+    mode = (project.get("allocation_mode") or "").strip()
     if mode not in ("Balanced", "Skill-Based", "Load-Based"):
-        mode = "Balanced"
+        mode = None
     threshold = int(project.get("workload_threshold") or OVERLOAD_THRESHOLD)
     threshold = max(50, min(100, threshold))
     dep_checks = bool(project.get("dependency_checks", project.get("enable_dependency_checks", True)))
     return {
-        "project_id": project.get("id", "proj_isums"),
+        "project_id": project.get("id"),
         "mode": mode,
         "allocation_mode": mode,
         "workload_threshold": threshold,
