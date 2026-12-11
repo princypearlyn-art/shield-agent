@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: shield-agent
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SHIELD_DEV_MODE
+        value: "false"
+      - key: MONGO_DB_NAME
+        value: shield_agent_db
+      # Optional: paste your MongoDB Atlas URI in the Render dashboard for permanent cloud DB storage
+      - key: MONGO_URI
+        sync: false
+      # Optional: paste your Gemini API key and set SHIELD_USE_GEMINI=true to enable live Gemini calls
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SHIELD_USE_GEMINI
+        value: "false"

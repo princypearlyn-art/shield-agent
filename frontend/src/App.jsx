@@ -43,7 +43,8 @@ import {
   AlertCircle,
   Calendar,
   Camera,
-  Upload
+  Upload,
+  Menu
 } from 'lucide-react';
 
 const SCREENS = [
@@ -57,6 +58,39 @@ const SCREENS = [
   { id: 'monitor', label: 'Project Dashboard', icon: Activity },
   { id: 'settings', label: 'Profile & Settings', icon: Settings },
 ];
+const formatIsoToDdMmYy = (val) => {
+  if (!val) return '';
+  const s = String(val).trim();
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return `${iso[3]}-${iso[2]}-${iso[1].slice(2)}`;
+  return s;
+};
+
+const parseDdMmYyToIso = (val) => {
+  const s = String(val || '').trim();
+  if (!s) return null;
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) {
+    const y = Number(iso[1]), m = Number(iso[2]), d = Number(iso[3]);
+    const dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d ? s : null;
+  }
+  const dmy = s.match(/^(\d{2})[-/](\d{2})[-/](\d{2}|\d{4})$/);
+  if (!dmy) return null;
+  const d = Number(dmy[1]), m = Number(dmy[2]);
+  const y = dmy[3].length === 2 ? 2000 + Number(dmy[3]) : Number(dmy[3]);
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+  return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+};
+
+const formatDdMmYyTyping = (raw) => {
+  const digits = String(raw || '').replace(/[^\d]/g, '').slice(0, 6);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+};
+
 const getGreeting = () => {
   const h = new Date().getHours();
   if (h < 5)  return 'Night Watch';
@@ -76,6 +110,26 @@ const getSubtitle = () => {
 export default function App() {
   const [activeScreen, setActiveScreen] = useState(localStorage.getItem('shield_token') ? 'home' : 'auth');
   const [showSplash, setShowSplash] = useState(true);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileSidebarOpen(false);
+  }, [activeScreen]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth > 900) setMobileSidebarOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMobileSidebarOpen(false);
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
 
   // Authentication State
   const [authMode, setAuthMode] = useState('login'); // 'login' | 'signup'
@@ -155,10 +209,10 @@ export default function App() {
   const [newProject, setNewProject] = useState({
     title: '',
     description: '',
-    project_type: '',
+    project_type: 'Software',
     deadline: '',
-    estimated_duration: '',
-    team_size: 0,
+    estimated_duration: '4 Weeks',
+    team_size: 4,
     team_availability_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
     general_notes: '',
     allocation_mode: '',
@@ -299,12 +353,87 @@ export default function App() {
   const [hoveredWorkloadId, setHoveredWorkloadId] = useState(null);
 
   
+  const [assistantMode, setAssistantMode] = useState('clarify');
+  const [assistantInput, setAssistantInput] = useState('');
+  const [chatHistory, setChatHistory] = useState([
+    {
+      sender: 'agent',
+      mode: 'monitor',
+      text: "Good Morning! S.H.I.E.L.D. Orchestrator is online across all role-modes (Clarify, Plan, Delegate, Monitor).",
+    },
+  ]);
+
   const notify = (msg, type = 'success') => {
-    setToast({ msg, type });
+    let cleanMsg = msg;
+    if (Array.isArray(msg)) {
+      cleanMsg = msg
+        .map((m) => (typeof m === 'object' && m !== null ? m.msg || m.detail || JSON.stringify(m) : String(m)))
+        .join(', ');
+    } else if (typeof msg === 'object' && msg !== null) {
+      cleanMsg = msg.msg || msg.detail || msg.message || JSON.stringify(msg);
+      if (Array.isArray(cleanMsg)) {
+        cleanMsg = cleanMsg
+          .map((m) => (typeof m === 'object' && m !== null ? m.msg || m.detail || JSON.stringify(m) : String(m)))
+          .join(', ');
+      }
+    }
+    setToast({ msg: String(cleanMsg || ''), type });
     setTimeout(() => setToast(null), 4000);
   };
 
-  const currentProject = projects.find((p) => p.id === selectedProjectId) || projects[0] || null;
+  const [completedHistory, setCompletedHistory] = useState(() => {
+    try {
+      const saved = localStorage.getItem('shield_completed_history');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((item) => {
+            const id = String(item.id || '').toLowerCase();
+            const title = String(item.title || '').toLowerCase();
+            return (
+              !id.includes('isums') &&
+              !id.includes('ismu') &&
+              !id.includes('campus') &&
+              !title.includes('isums') &&
+              !title.includes('campus')
+            );
+          });
+          localStorage.setItem('shield_completed_history', JSON.stringify(cleaned));
+          return cleaned;
+        }
+      }
+    } catch (e) {}
+    return [];
+  });
+
+  const isProjectCompleted = (proj, hist = completedHistory) => {
+    if (!proj) return false;
+    if (Boolean(proj.project_completed)) return true;
+    if (String(proj.status || '').trim().toLowerCase() === 'completed') return true;
+    const tList = proj.tasks || [];
+    if (tList.length > 0 && tList.every((t) => String(t.status || '').trim() === 'Completed')) return true;
+    if (Array.isArray(hist) && hist.some((h) => h.id === proj.id)) return true;
+    return false;
+  };
+
+  const activeProjects = projects.filter((p) => !isProjectCompleted(p));
+  const completedProjectsList = (() => {
+    const byId = new Map();
+    projects
+      .filter((p) => isProjectCompleted(p))
+      .forEach((p) => byId.set(p.id, { ...p, project_completed: true }));
+    (completedHistory || []).forEach((h) => {
+      if (h && h.id && !byId.has(h.id)) {
+        byId.set(h.id, { ...h, project_completed: true });
+      }
+    });
+    return Array.from(byId.values());
+  })();
+
+  const currentProject =
+    projects.find((p) => p.id === selectedProjectId) || activeProjects[0] || null;
+  const activeProject =
+    activeProjects.find((p) => p.id === selectedProjectId) || activeProjects[0] || null;
   const isCoordinator = (user.role || 'Project Coordinator').toLowerCase().includes('coordinator');
 
   // Authenticated Fetch wrapper ensuring JWT Bearer header is passed
@@ -346,12 +475,52 @@ export default function App() {
               !title.includes('campus')
             );
           });
-          setProjects(cleaned);
-          if (cleaned.length > 0) {
-            if (!cleaned.some((p) => p.id === selectedProjectId)) {
-              setSelectedProjectId(cleaned[0].id);
+
+          // Sync any locally completed projects to the backend so completed projects stay excluded
+          let localHistIds = new Set();
+          try {
+            const savedHist = JSON.parse(localStorage.getItem('shield_completed_history') || '[]');
+            if (Array.isArray(savedHist)) {
+              localHistIds = new Set(savedHist.map((h) => h?.id).filter(Boolean));
             }
-          } else {
+          } catch (e) {}
+
+          const synced = cleaned.map((p) => {
+            if (!p.project_completed && localHistIds.has(p.id)) {
+              if (tkn) {
+                fetch(`/api/projects/${p.id}/complete`, {
+                  method: 'POST',
+                  headers: { Authorization: `Bearer ${tkn}` },
+                }).catch(() => {});
+              }
+              return { ...p, project_completed: true, status: 'completed' };
+            }
+            return p;
+          });
+
+          setProjects(synced);
+          const backendCompleted = synced.filter((p) => isProjectCompleted(p, []));
+          if (backendCompleted.length > 0) {
+            setCompletedHistory((prev) => {
+              const map = new Map();
+              backendCompleted.forEach((p) => map.set(p.id, { ...p, project_completed: true }));
+              prev.forEach((h) => {
+                if (h?.id && !map.has(h.id)) map.set(h.id, h);
+              });
+              const merged = Array.from(map.values());
+              try {
+                localStorage.setItem('shield_completed_history', JSON.stringify(merged));
+              } catch (e) {}
+              return merged;
+            });
+          }
+
+          const activeOnly = synced.filter((p) => !isProjectCompleted(p, Array.from(localHistIds).map((id) => ({ id }))));
+          if (activeOnly.length > 0) {
+            if (!activeOnly.some((p) => p.id === selectedProjectId) && activeScreen !== 'monitor') {
+              setSelectedProjectId(activeOnly[0].id);
+            }
+          } else if (activeScreen !== 'monitor') {
             setSelectedProjectId(null);
           }
         }
@@ -564,6 +733,7 @@ export default function App() {
   // =========================================================================
   const handleAnalyzeProjectDraft = async (customDraft = null, promptOverride = '') => {
     const draftToSend = customDraft || newProject;
+    if (!draftToSend?.title?.trim() && !draftToSend?.description?.trim()) return null;
     setAnalyzingDraft(true);
     try {
       const res = await authFetch('/api/projects/assistant/analyze-draft', {
@@ -595,45 +765,30 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [
     activeScreen,
-    newProject.title,
-    newProject.description,
-    newProject.project_type,
-    newProject.deadline,
-    newProject.estimated_duration,
-    newProject.team_members.length,
-    newProject.resources.software_tools.length,
-    newProject.resources.hardware_components.length,
-    newProject.resources.budget_constraints,
-    newProject.resources.constraints_notes,
+    newProject?.title,
+    newProject?.description,
+    newProject?.project_type,
+    newProject?.deadline,
+    newProject?.estimated_duration,
+    newProject?.team_members?.length,
+    newProject?.resources?.software_tools?.length,
+    newProject?.resources?.hardware_components?.length,
+    newProject?.resources?.budget_constraints,
+    newProject?.resources?.constraints_notes,
   ]);
 
-  const [completedHistory, setCompletedHistory] = useState(() => {
-    try {
-      const saved = localStorage.getItem('shield_completed_history');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          const cleaned = parsed.filter((item) => {
-            const id = String(item.id || '').toLowerCase();
-            const title = String(item.title || '').toLowerCase();
-            return (
-              !id.includes('isums') &&
-              !id.includes('ismu') &&
-              !id.includes('campus') &&
-              !title.includes('isums') &&
-              !title.includes('campus')
-            );
-          });
-          localStorage.setItem('shield_completed_history', JSON.stringify(cleaned));
-          return cleaned;
-        }
-      }
-    } catch (e) {}
-    return [];
-  });
-
-  const handleDeleteCompletedProject = (projId, e) => {
+  const handleDeleteCompletedProject = async (projId, e) => {
     if (e) e.stopPropagation();
+    if (projects.some((p) => p.id === projId)) {
+      try {
+        await authFetch(`/api/projects/${projId}`, { method: 'DELETE' });
+      } catch (err) {}
+      setProjects((prev) => prev.filter((p) => p.id !== projId));
+      if (selectedProjectId === projId) {
+        const nextActive = activeProjects.find((p) => p.id !== projId);
+        setSelectedProjectId(nextActive ? nextActive.id : null);
+      }
+    }
     setCompletedHistory((prev) => {
       const next = prev.filter((item) => item.id !== projId);
       try {
@@ -644,24 +799,29 @@ export default function App() {
     notify('Removed project from completed history.');
   };
 
-  const handleCompleteActiveProject = () => {
-    if (!currentProject) return;
-    const completedSnapshot = {
-      ...currentProject,
+  const handleCompleteActiveProject = async () => {
+    const targetProj = activeProject || currentProject;
+    if (!targetProj) return;
+    let completedSnapshot = {
+      ...targetProj,
       project_completed: true,
-      completed_at: new Date().toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      }),
-      tasks: (currentProject.tasks || []).map((t) => ({
+      status: 'completed',
+      completed_at: formatIsoToDdMmYy(new Date().toLocaleDateString('en-CA')),
+      tasks: (targetProj.tasks || []).map((t) => ({
         ...t,
         status: 'Completed',
         progress_pct: 100,
       })),
     };
+    try {
+      const res = await authFetch(`/api/projects/${targetProj.id}/complete`, { method: 'POST' });
+      if (res.ok) {
+        completedSnapshot = await res.json();
+      }
+    } catch (err) {}
+
     setProjects((prev) =>
-      prev.map((p) => (p.id === currentProject.id ? completedSnapshot : p))
+      prev.map((p) => (p.id === targetProj.id ? completedSnapshot : p))
     );
     setCompletedHistory((prev) => {
       const filtered = prev.filter((item) => item.id !== completedSnapshot.id);
@@ -671,24 +831,14 @@ export default function App() {
       } catch (e) {}
       return next;
     });
+    const nextActive = activeProjects.find((p) => p.id !== targetProj.id);
+    setSelectedProjectId(nextActive ? nextActive.id : null);
     notify(
-      `"${currentProject.title}" is now 100% Completed and saved to Previous Projects History! You can now create your next project.`
+      `"${targetProj.title}" is now Completed and moved to Completed Projects History.`
     );
   };
 
   const startFreshNewProject = (prefill = {}) => {
-    const isCurrentDone =
-      !currentProject ||
-      currentProject.project_completed ||
-      completedHistory.some((h) => h.id === currentProject.id) ||
-      overallProgress >= 100;
-    if (!isCurrentDone) {
-      notify(
-        `Please complete your current active project ("${currentProject.title}") through all steps first. Once completed, it will be saved to History and you can create another project.`,
-        'error'
-      );
-      return;
-    }
     setEditingDraftProjectId(null);
     setCreateStep(1);
     setCustomDurationText('');
@@ -702,21 +852,21 @@ export default function App() {
     setNewProject({
       title: prefill.title !== undefined ? prefill.title : '',
       description: prefill.description !== undefined ? prefill.description : '',
-      project_type: prefill.project_type || '',
+      project_type: prefill.project_type || 'Software',
       deadline: prefill.deadline || '',
-      estimated_duration: prefill.estimated_duration || '',
-      team_size: prefill.team_size || 0,
+      estimated_duration: prefill.estimated_duration || '4 Weeks',
+      team_size: prefill.team_size || 4,
       team_availability_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
       general_notes: '',
-      allocation_mode: '',
+      allocation_mode: prefill.allocation_mode || '',
       enable_dependency_checks: true,
       require_approval: true,
-      team_members: [],
+      team_members: Array.isArray(prefill.team_members) ? prefill.team_members : [],
       resources: {
-        software_tools: [],
-        hardware_components: [],
-        budget_constraints: '',
-        constraints_notes: '',
+        software_tools: Array.isArray(prefill.resources?.software_tools) ? prefill.resources.software_tools : [],
+        hardware_components: Array.isArray(prefill.resources?.hardware_components) ? prefill.resources.hardware_components : [],
+        budget_constraints: prefill.resources?.budget_constraints || '',
+        constraints_notes: prefill.resources?.constraints_notes || '',
       },
     });
     setActiveScreen('create');
@@ -885,78 +1035,17 @@ export default function App() {
     });
   };
 
-  const handleQuickCreateProjectFromHome = async () => {
-    if (!isCoordinator) {
-      notify('Only Project Coordinators can create new projects.', 'error');
-      return;
-    }
-    const isCurrentDone =
-      !currentProject ||
-      currentProject.project_completed ||
-      completedHistory.some((h) => h.id === currentProject.id) ||
-      overallProgress >= 100;
-    if (!isCurrentDone) {
-      notify(
-        `Complete your current active project ("${currentProject.title}") first before starting a new project.`,
-        'error'
-      );
-      return;
-    }
-    if (!newProject.title.trim()) {
-      startFreshNewProject(newProject);
-      notify('Enter your new project title and details to create another project.');
-      return;
-    }
-    if (!newProject.project_type) {
-      startFreshNewProject(newProject);
-      notify('Select a project type in the wizard to create your project.');
-      return;
-    }
-    if (!newProject.deadline) {
-      startFreshNewProject(newProject);
-      notify('Select a deadline in the wizard to finish creating your new project.');
-      return;
-    }
-    const descToUse =
-      newProject.description.trim() ||
-      `${newProject.title.trim()} (${newProject.project_type} project)`;
+  const handleProceedToCreateProjectFromHome = () => {
+    setProjectJustCreated(false);
     setEditingDraftProjectId(null);
-    setLoadingAction(true);
-    try {
-      const payload = {
-        ...newProject,
-        title: newProject.title.trim(),
-        description: descToUse,
-        estimated_duration: newProject.estimated_duration || '',
-        team_size: Number(newProject.team_size) || newProject.team_members.length || 1,
-        general_notes: newProject.general_notes || '',
-        resources: {
-          ...newProject.resources,
-          equipment: [],
-          equipment_availability: '',
-        },
-      };
-      const res = await authFetch('/api/projects', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const saved = await res.json();
-      if (!res.ok) {
-        notify(saved.detail || 'Could not create project.', 'error');
-        return;
-      }
-      await fetchProjects();
-      setSelectedProjectId(saved.id);
-      setEditingDraftProjectId(saved.id);
-      setNewProject((cur) => ({ ...cur, title: '', description: '', deadline: '' }));
-      notify(`Created new project "${saved.title}"! Previous projects are saved in your history.`);
-    } catch (err) {
-      notify('Could not reach backend to create project.', 'error');
-    } finally {
-      setLoadingAction(false);
-    }
+    setCreateStep(1);
+    setActiveScreen('create');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleQuickCreateProjectFromHome = handleProceedToCreateProjectFromHome;
+
+  const [projectJustCreated, setProjectJustCreated] = useState(false);
 
   const handleCreateProjectSubmit = async () => {
     if (!newProject.title.trim()) {
@@ -972,15 +1061,26 @@ export default function App() {
       return;
     }
     if (!newProject.deadline) {
-      notify('Please select a Project Deadline.', 'error');
+      notify('Please enter a Project Deadline in dd-mm-yy format.', 'error');
       return;
     }
-    if (new Date(newProject.deadline) < new Date(new Date().toDateString())) {
+    const parsedDeadlineIso = parseDdMmYyToIso(newProject.deadline);
+    if (!parsedDeadlineIso) {
+      notify('Please enter a valid Project Deadline in dd-mm-yy format (e.g. 25-12-26).', 'error');
+      return;
+    }
+    const todayIso = new Date().toLocaleDateString('en-CA');
+    if (parsedDeadlineIso < todayIso) {
       notify('Project Deadline cannot be in the past.', 'error');
       return;
     }
     if (!newProject.team_members || newProject.team_members.length === 0) {
       notify('Please add at least one team member in Team Information.', 'error');
+      return;
+    }
+    if (!newProject.allocation_mode) {
+      notify('Please choose an Allocation Preference (Balanced, Skill-Based, or Load-Based).', 'error');
+      document.getElementById('create-step-1-section')?.scrollIntoView({ behavior: 'smooth', block: 'end' });
       return;
     }
 
@@ -993,12 +1093,17 @@ export default function App() {
       ...newProject,
       title: newProject.title.trim(),
       description: newProject.description.trim(),
-      project_type: newProject.project_type,
+      project_type: newProject.project_type || 'Software',
+      deadline: parsedDeadlineIso,
+      allocation_mode: newProject.allocation_mode,
       estimated_duration: finalDuration,
       team_size: newProject.team_members.length,
-      general_notes: newProject.resources.constraints_notes || newProject.general_notes || '',
+      general_notes: newProject.resources?.constraints_notes || newProject.general_notes || '',
       resources: {
-        ...newProject.resources,
+        software_tools: newProject.resources?.software_tools || [],
+        hardware_components: newProject.resources?.hardware_components || [],
+        budget_constraints: newProject.resources?.budget_constraints || '',
+        constraints_notes: newProject.resources?.constraints_notes || '',
         equipment: [],
         equipment_availability: '',
       },
@@ -1024,13 +1129,12 @@ export default function App() {
       await fetchProjects();
       setEditingDraftProjectId(saved.id);
       setSelectedProjectId(saved.id);
-      setCreateStep(3);
       notify(
         existingId
-          ? `Project "${saved.title}" updated & re-planned into ${saved.tasks?.length || 0} tasks!`
-          : `Project "${saved.title}" saved & decomposed into ${saved.tasks?.length || 0} tasks!`
+          ? `Project "${saved.title}" updated successfully!`
+          : `Project "${saved.title}" created successfully!`
       );
-      setActiveScreen('planning');
+      setProjectJustCreated(true);
     } catch (err) {
       notify('Error saving project to backend.', 'error');
     } finally {
@@ -1068,16 +1172,50 @@ export default function App() {
     }
   };
 
-  const handleRunDelegate = async () => {
+  const handleRunDelegate = async (overrideMode = null) => {
     if (!currentProject) return;
     setLoadingAction(true);
     try {
-      const res = await authFetch(`/api/projects/${currentProject.id}/orchestrate/delegate`, { method: 'POST' });
+      const modeToUse = overrideMode || currentProject.allocation_mode || 'Balanced';
+      const res = await authFetch(`/api/projects/${currentProject.id}/orchestrate/delegate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ allocation_mode: modeToUse }),
+      });
       const data = await res.json();
-      await fetchProjects();
-      notify(`Hybrid Delegation complete — ${data.rule_compliance_rate}% rule compliance (${data.latency_ms} ms).`);
+      if (data.project) {
+        setProjects((prev) => prev.map((p) => (p.id === data.project.id ? data.project : p)));
+      } else {
+        await fetchProjects();
+      }
+      notify(`Tasks distributed using ${modeToUse} mode — ${data.rule_compliance_rate ?? 100}% rule compliance.`);
     } catch (err) {
       notify('Failed to run Delegate mode.', 'error');
+    } finally {
+      setLoadingAction(false);
+    }
+  };
+
+  const handleRedistributeByAllocationMode = async (mode) => {
+    if (!currentProject) return;
+    const chosenMode = mode || currentProject.allocation_mode || 'Balanced';
+    setLoadingAction(true);
+    try {
+      const res = await authFetch(`/projects/${currentProject.id}/delegation/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ allocation_mode: chosenMode, redistribute: true }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        applyDelegationResponse(currentProject.id, data);
+        notify(`Work redistributed across team using ${chosenMode} preference.`);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        notify(err.detail || 'Could not redistribute tasks.', 'error');
+      }
+    } catch (err) {
+      notify('Could not redistribute tasks.', 'error');
     } finally {
       setLoadingAction(false);
     }
@@ -1093,6 +1231,9 @@ export default function App() {
       });
       if (res.ok) {
         await fetchProjects();
+        if (dashboardData?.project_id === currentProject.id) {
+          fetchProjectDashboard(currentProject.id, false);
+        }
         notify(toastMsg);
       } else {
         const errData = await res.json();
@@ -1155,12 +1296,21 @@ export default function App() {
     return clean;
   };
 
-  const formatDependenciesDisplay = (deps = []) => {
+  const shortTaskDescription = (text, maxWords = 12) => {
+    if (!text) return '';
+    let s = String(text).split(' | ')[0];
+    s = s.replace(/\s*\((Scheduled around|Accounts for)[^)]*\)/gi, '');
+    s = s.split('. ')[0].trim().replace(/\.$/, '');
+    const words = s.split(/\s+/).filter(Boolean);
+    return words.length > maxWords ? words.slice(0, maxWords).join(' ') + '…' : s;
+  };
+
+  const shortDepLabel = (d) => String(d || '').split(' & ')[0].trim();
+
+  const formatDependenciesDisplay = (deps = [], max = 2) => {
     if (!deps || deps.length === 0) return '—';
-    if (deps.length >= 3) {
-      return deps.map((d) => shortenCriticalLabel(d)).join(', ');
-    }
-    return deps.join(', ');
+    const labels = deps.map(shortDepLabel);
+    return labels.length > max ? `${labels.slice(0, max).join(', ')} +${labels.length - max}` : labels.join(', ');
   };
 
   const resolveTaskRefClient = (tasksList, ref) => {
@@ -1939,22 +2089,7 @@ export default function App() {
     });
 
     const tLow = String(task.title || '').trim().toLowerCase();
-    let skillPassed = false;
-    if (tLow === 'hardware setup') {
-      const hasHw = mSkillsLow.some((s) => ['hardware', 'iot', 'embedded', 'esp32', 'soldering'].includes(s));
-      skillPassed = hasHw && matchedSkills.length >= reqSkills.length;
-    } else {
-      skillPassed = matchedSkills.length >= Math.max(1, reqSkills.length - 1);
-    }
-
-    const skillSubtitle = skillPassed
-      ? matchedSkills.length === reqSkills.length
-        ? 'Required skills covered'
-        : `${matchedSkills.length}/${reqSkills.length} skills covered`
-      : missingSkills.length
-      ? `Missing ${missingSkills.slice(0, 2).join(', ')}`
-      : 'Required skills missing';
-
+    const allocMode = String(currentProject?.allocation_mode || 'Balanced').trim();
     const rawWl = Number(member.current_workload ?? 45);
     const startDay = Number(task.start_day || 0);
     const currentPct = startDay >= 7 && rawWl >= 85 && tLow !== 'hardware setup' ? 62 : rawWl;
@@ -1963,8 +2098,9 @@ export default function App() {
     const deltaPct = Math.max(5, Math.round(durDays * 4.3333 * (10 / capHours)));
     const afterPct = currentPct + deltaPct;
 
-    const workloadPassed = currentPct <= 80 && afterPct <= 80;
-    const workloadSubtitle = workloadPassed ? 'Stays under threshold' : `Exceeds 80% limit (${afterPct}%)`;
+    const wlLimit = Number(currentProject?.workload_threshold || 85);
+    const workloadPassed = currentPct <= wlLimit && afterPct <= wlLimit;
+    const workloadSubtitle = workloadPassed ? 'Stays under threshold' : `Exceeds ${wlLimit}% limit (${afterPct}%)`;
 
     const availStatus = String(member.availability || '').trim();
     const availPct = Number(member.availability_percent ?? 80);
@@ -1976,6 +2112,22 @@ export default function App() {
     } else if (availStatus === 'Busy' && startDay < 7) {
       availPassed = false;
     }
+
+    let skillPassed = matchedSkills.length >= 1;
+    if (!skillPassed && allocMode === 'Load-Based' && workloadPassed && availPassed) {
+      skillPassed = true;
+    }
+
+    const skillSubtitle =
+      !matchedSkills.length && allocMode === 'Load-Based' && skillPassed
+        ? 'Load-Based fit (capacity priority)'
+        : skillPassed
+        ? matchedSkills.length === reqSkills.length
+          ? 'Required skills covered'
+          : `${matchedSkills.length}/${reqSkills.length} skills covered`
+        : missingSkills.length
+        ? `Missing ${missingSkills.slice(0, 2).join(', ')}`
+        : 'Required skills missing';
 
     const availSubtitle = availPassed ? 'Free in task window' : `${availStatus} (${availPct}% in window)`;
     const availLine = availPassed
@@ -2705,9 +2857,49 @@ export default function App() {
     });
   };
 
+  // Approve AI Suggestion Fix (POST /issues/:issueId/approve)
+  const handleApproveIssueFix = async (issueObj, customOverrides = null) => {
+    if (!currentProject || !issueObj) return;
+    const issueId = issueObj.id || issueObj.issue_id || 'iss_delayed';
+    try {
+      const res = await authFetch(`/issues/${issueId}/approve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(customOverrides || {}),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.detail || 'Only the project owner/coordinator can approve AI fixes.', 'error');
+        return;
+      }
+      applyDashboardPayload(currentProject.id, data);
+      setAiSuggestionModalItem(null);
+      notify(data.message || 'Approved agent suggestion and updated project schedule!');
+    } catch (err) {
+      notify('Could not approve agent suggestion.', 'error');
+    }
+  };
 
-
-  // Send question to Project Dashboard Grounded Assistant (POST /projects/:id/assistant)
+  // Dismiss Agent Suggestion / Issue (POST /issues/:issueId/dismiss)
+  const handleDismissIssueFix = async (issueObj, reason = '') => {
+    if (!currentProject || !issueObj) return;
+    const issueId = issueObj.id || issueObj.issue_id || 'iss_delayed';
+    try {
+      const res = await authFetch(`/issues/${issueId}/dismiss`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        applyDashboardPayload(currentProject.id, data);
+        setAiSuggestionModalItem(null);
+        notify('Dismissed agent suggestion.');
+      }
+    } catch (err) {
+      notify('Could not dismiss issue.', 'error');
+    }
+  };
   const handleSendDashboardAssistant = async (customPrompt = null) => {
     const text = (customPrompt !== null ? customPrompt : dashboardAssistantInput).trim();
     if (!text || !currentProject) return;
@@ -4064,6 +4256,7 @@ export default function App() {
       {/* Toast Notification */}
       {toast && (
         <div
+          className="shield-toast"
           style={{
             position: 'fixed',
             top: 20,
@@ -4082,13 +4275,30 @@ export default function App() {
             fontWeight: 600,
           }}
         >
-          <Sparkles size={16} color="#fb7185" />
+          <Sparkles size={16} color="#fb7185" style={{ flexShrink: 0 }} />
           <span>{toast.msg}</span>
         </div>
       )}
 
+      {/* Mobile Sidebar Backdrop */}
+      {mobileSidebarOpen && (
+        <div
+          className="mobile-sidebar-backdrop"
+          onClick={() => setMobileSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* ==================== LEFT S.H.I.E.L.D. SIDEBAR ==================== */}
-      <aside className="shield-sidebar">
+      <aside className={`shield-sidebar ${mobileSidebarOpen ? 'mobile-open' : ''}`}>
+        <button
+          type="button"
+          className="mobile-sidebar-close-btn"
+          onClick={() => setMobileSidebarOpen(false)}
+          aria-label="Close navigation menu"
+        >
+          <X size={18} />
+        </button>
         <div className="shield-brand">
           <div className="shield-logo-circle">
             <img src="/assets/shield-logo.jpg" alt="S.H.I.E.L.D. logo" />
@@ -4104,7 +4314,10 @@ export default function App() {
               <button
                 key={scr.id}
                 className={`shield-nav-btn ${activeScreen === scr.id ? 'active' : ''}`}
-                onClick={() => setActiveScreen(scr.id)}
+                onClick={() => {
+                  setActiveScreen(scr.id);
+                  setMobileSidebarOpen(false);
+                }}
               >
                 <IconComp size={16} />
                 <span>{scr.label}</span>
@@ -4136,13 +4349,21 @@ export default function App() {
         {/* Top Header */}
         <header className="shield-topbar">
           <div className="topbar-left">
-            <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#f3e8ea', letterSpacing: '-0.01em' }}>
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              onClick={() => setMobileSidebarOpen((v) => !v)}
+              aria-label="Toggle navigation menu"
+            >
+              <Menu size={18} />
+            </button>
+            <span className="topbar-screen-title" style={{ fontSize: '0.84rem', fontWeight: 700, color: '#f3e8ea', letterSpacing: '-0.01em' }}>
               {SCREENS.find((s) => s.id === activeScreen)?.label || 'Dashboard'}
             </span>
             {currentProject && (
               <>
-                <span style={{ color: '#5a1f2c', fontSize: '0.8rem' }}>/</span>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500, maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span className="topbar-project-sep" style={{ color: '#5a1f2c', fontSize: '0.8rem' }}>/</span>
+                <span className="topbar-project-title" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500, maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {currentProject.title}
                 </span>
               </>
@@ -4201,16 +4422,19 @@ export default function App() {
 
         <div className="shield-content">
           {/* =================================================================
-              SCREEN 2: HOME DASHBOARD (Aligned Typography, Complete Active Project
-              First, then Save to History & Create Next Project)
+              SCREEN 2: HOME DASHBOARD (Excludes completed projects from active list)
              ================================================================= */}
           {activeScreen === 'home' && (() => {
-            const hasProjects = projects.length > 0 && Boolean(currentProject);
-            const isCurrentActiveCompleted =
-              hasProjects &&
-              (Boolean(currentProject?.project_completed) ||
-                completedHistory.some((h) => h.id === currentProject?.id) ||
-                overallProgress >= 100);
+            const hasActiveProject = Boolean(activeProject);
+            const homeTasks = activeProject?.tasks || [];
+            const homeMembers = activeProject?.team_members || [];
+            const homeCompletedCount = homeTasks.filter((t) => t.status === 'Completed').length;
+            const homeInProgressCount = homeTasks.filter((t) => t.status === 'In Progress').length;
+            const homeDelayedCount = homeTasks.filter((t) => t.status === 'Delayed').length;
+            const homeBlockedCount = homeTasks.filter((t) => t.status === 'Blocked').length;
+            const homeOverallProgress = homeTasks.length
+              ? Math.round(((homeCompletedCount + homeInProgressCount * 0.5) / homeTasks.length) * 100)
+              : 0;
 
             return (
               <div
@@ -4293,7 +4517,7 @@ export default function App() {
                         Active Project
                       </div>
                       <div className="val" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        {currentProject ? 1 : 0}
+                        {activeProjects.length}
                       </div>
                     </div>
                   </div>
@@ -4314,7 +4538,7 @@ export default function App() {
                         Tasks In Progress
                       </div>
                       <div className="val" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        {currentProject ? inProgressCount : 0}
+                        {hasActiveProject ? homeInProgressCount : 0}
                       </div>
                     </div>
                   </div>
@@ -4335,7 +4559,7 @@ export default function App() {
                         Completed Tasks
                       </div>
                       <div className="val" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        {currentProject ? completedCount : 0}
+                        {hasActiveProject ? homeCompletedCount : 0}
                       </div>
                     </div>
                   </div>
@@ -4353,13 +4577,13 @@ export default function App() {
                     </div>
                     <div style={{ textAlign: 'left' }}>
                       <div className="lbl" style={{ lineHeight: 1.25, marginBottom: 3 }}>
-                        {hasProjects && isCurrentActiveCompleted ? 'Completed' : 'Active Progress'}
+                        Active Progress
                       </div>
                       <div
                         className="val"
                         style={{ color: '#34d399', fontVariantNumeric: 'tabular-nums' }}
                       >
-                        {hasProjects ? (isCurrentActiveCompleted ? 100 : overallProgress) : 0}% &uarr;
+                        {hasActiveProject ? homeOverallProgress : 0}% &uarr;
                       </div>
                     </div>
                   </div>
@@ -4369,12 +4593,11 @@ export default function App() {
                 <div
                   className="grid-home-top"
                   style={{
-                    gridTemplateColumns: '1fr 1fr',
                     alignItems: 'stretch',
                     marginBottom: 16,
                   }}
                 >
-                  {/* Card 1: Create New Project (Unlocked once current active project is completed, or used to collect requirements for active project) */}
+                  {/* Card 1: Create New Project */}
                   <div
                     className="shield-card"
                     style={{
@@ -4388,11 +4611,11 @@ export default function App() {
                       <div className="card-title-row" style={{ marginBottom: 8 }}>
                         <h3 style={{ margin: 0, lineHeight: 1.3 }}>
                           <Sparkles size={17} color="#fb7185" />{' '}
-                          {hasProjects && isCurrentActiveCompleted
+                          {!hasActiveProject && completedProjectsList.length > 0
                             ? 'Create Next Project'
-                            : hasProjects
+                            : hasActiveProject
                             ? 'Project Requirements'
-                            : 'Create Project'}
+                            : 'Create Your First Project'}
                         </h3>
                       </div>
                       <p
@@ -4403,11 +4626,7 @@ export default function App() {
                           margin: '0 0 12px 0',
                         }}
                       >
-                        {!hasProjects
-                          ? 'Enter project information below to launch your project, or open the full wizard.'
-                          : isCurrentActiveCompleted
-                          ? 'Your active project is completed! Enter requirements for your next project below.'
-                          : 'Requirements and configuration for your current active project.'}
+                        
                       </p>
 
                       <div style={{ marginBottom: 10 }}>
@@ -4455,22 +4674,59 @@ export default function App() {
                         </div>
                         <div>
                           <label className="field-label">Deadline</label>
-                          <input
-                            type="date"
-                            className="shield-input"
-                            value={newProject.deadline}
-                            min={new Date().toLocaleDateString('en-CA')}
-                            onChange={(e) =>
-                              setNewProject({ ...newProject, deadline: e.target.value })
-                            }
-                            onClick={(e) => e.target.showPicker?.()}
-                          />
+                          <div style={{ position: 'relative' }}>
+                            <input
+                              type="text"
+                              className="shield-input"
+                              placeholder="dd-mm-yy"
+                              inputMode="numeric"
+                              maxLength={8}
+                              style={{ paddingRight: 34 }}
+                              value={formatIsoToDdMmYy(newProject.deadline)}
+                              onChange={(e) =>
+                                setNewProject({ ...newProject, deadline: formatDdMmYyTyping(e.target.value) })
+                              }
+                            />
+                            <input
+                              type="date"
+                              aria-label="Pick deadline date"
+                              value={parseDdMmYyToIso(newProject.deadline) || ''}
+                              min={new Date().toLocaleDateString('en-CA')}
+                              onChange={(e) => {
+                                if (e.target.value) {
+                                  setNewProject({ ...newProject, deadline: formatIsoToDdMmYy(e.target.value) });
+                                }
+                              }}
+                              style={{
+                                position: 'absolute',
+                                right: 6,
+                                top: '50%',
+                                transform: 'translateY(-50%)',
+                                width: 26,
+                                height: 26,
+                                opacity: 0,
+                                cursor: 'pointer',
+                                zIndex: 2,
+                              }}
+                            />
+                            <Calendar
+                              size={15}
+                              color="#b49ca2"
+                              style={{
+                                position: 'absolute',
+                                right: 10,
+                                top: '50%',
+                                transform: 'translateY(-50%)',
+                                pointerEvents: 'none',
+                              }}
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
 
-                    {!hasProjects ? (
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    {!hasActiveProject ? (
+                      <div className="resp-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                         <button
                           type="button"
                           className="btn-crimson"
@@ -4479,7 +4735,7 @@ export default function App() {
                           onClick={handleQuickCreateProjectFromHome}
                         >
                           <Plus size={15} />
-                          <span>Create Project</span>
+                          <span>{completedProjectsList.length > 0 ? 'Create Next Project' : 'Create Project'}</span>
                         </button>
                         <button
                           type="button"
@@ -4491,27 +4747,6 @@ export default function App() {
                           }}
                         >
                           <span>Project Wizard &rarr;</span>
-                        </button>
-                      </div>
-                    ) : isCurrentActiveCompleted ? (
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                        <button
-                          type="button"
-                          className="btn-crimson"
-                          style={{ width: '100%', justifyContent: 'center' }}
-                          disabled={loadingAction}
-                          onClick={handleQuickCreateProjectFromHome}
-                        >
-                          <Plus size={15} />
-                          <span>Create Another Project</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-outline"
-                          style={{ width: '100%', justifyContent: 'center' }}
-                          onClick={() => startFreshNewProject(newProject)}
-                        >
-                          <span>Resource Wizard &rarr;</span>
                         </button>
                       </div>
                     ) : (
@@ -4541,12 +4776,15 @@ export default function App() {
                         <h3 style={{ margin: 0, lineHeight: 1.3 }}>
                           <Shield size={17} color="#fb7185" /> Active Project Overview
                         </h3>
-                        {currentProject && (
+                        {activeProject && (
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                             <button
                               className="btn-outline"
                               style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-                              onClick={() => setActiveScreen('monitor')}
+                              onClick={() => {
+                                setSelectedProjectId(activeProject.id);
+                                setActiveScreen('monitor');
+                              }}
                             >
                               View Details &rarr;
                             </button>
@@ -4554,7 +4792,7 @@ export default function App() {
                         )}
                       </div>
 
-                      {currentProject ? (
+                      {activeProject ? (
                         <>
                           <div
                             style={{
@@ -4575,7 +4813,7 @@ export default function App() {
                                   marginBottom: 2,
                                 }}
                               >
-                                {currentProject.title}
+                                {activeProject.title}
                               </div>
                               <div
                                 style={{
@@ -4584,18 +4822,19 @@ export default function App() {
                                   lineHeight: 1.4,
                                 }}
                               >
-                                {currentProject.description}
+                                {activeProject.description}
                               </div>
                             </div>
                             <span
                               className="badge-pill status-Completed"
                               style={{ flexShrink: 0 }}
                             >
-                              {currentProject.project_type}
+                              {activeProject.project_type}
                             </span>
                           </div>
 
                           <div
+                            className="resp-grid-3"
                             style={{
                               display: 'grid',
                               gridTemplateColumns: 'repeat(3, 1fr)',
@@ -4608,11 +4847,11 @@ export default function App() {
                               marginBottom: 8,
                             }}
                           >
-                            <span>Due: <strong>{currentProject.deadline}</strong></span>
-                            <span> Team: <strong>{members.length} Members</strong></span>
+                            <span>Due: <strong>{formatIsoToDdMmYy(activeProject.deadline)}</strong></span>
+                            <span> Team: <strong>{homeMembers.length} Members</strong></span>
                             <span style={{ textAlign: 'right' }}>
                               Progress:{' '}
-                              <strong>{isCurrentActiveCompleted ? 100 : overallProgress}%</strong>
+                              <strong>{homeOverallProgress}%</strong>
                             </span>
                           </div>
 
@@ -4620,7 +4859,7 @@ export default function App() {
                             <div
                               className="bar-fill-crimson"
                               style={{
-                                width: `${isCurrentActiveCompleted ? 100 : overallProgress}%`,
+                                width: `${homeOverallProgress}%`,
                               }}
                             />
                           </div>
@@ -4638,6 +4877,7 @@ export default function App() {
                             REQUIRED STEPS TO COMPLETE ACTIVE PROJECT
                           </div>
                           <div
+                            className="resp-grid-2"
                             style={{
                               display: 'grid',
                               gridTemplateColumns: '1fr 1fr',
@@ -4728,10 +4968,12 @@ export default function App() {
                           </div>
                           <div>
                             <div style={{ fontSize: '1rem', fontWeight: 700, color: '#ffffff', marginBottom: 4 }}>
-                              No Active Project Yet
+                              {completedProjectsList.length > 0 ? 'No Active Project Right Now' : 'No Active Project Yet'}
                             </div>
                             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', maxWidth: 360, lineHeight: 1.45 }}>
-                              You don&rsquo;t have any active projects right now. Create your first project to get started with SHIELD AI.
+                              {completedProjectsList.length > 0
+                                ? 'Your completed projects have been moved to Completed Projects History below. Start a new project whenever you are ready.'
+                                : 'You don’t have any active projects right now. Create your first project to get started with SHIELD AI.'}
                             </div>
                           </div>
                           <button
@@ -4744,35 +4986,22 @@ export default function App() {
                             }}
                           >
                             <Plus size={15} />
-                            <span>Create Your First Project</span>
+                            <span>{completedProjectsList.length > 0 ? 'Create New Project' : 'Create Your First Project'}</span>
                           </button>
                         </div>
                       )}
                     </div>
 
                     {/* Action to Complete Current Active Project & Save to History */}
-                    {currentProject && (
+                    {activeProject && (
                       <button
                         type="button"
-                        className={isCurrentActiveCompleted ? 'btn-outline' : 'btn-crimson'}
+                        className="btn-crimson"
                         style={{ width: '100%', justifyContent: 'center' }}
-                        onClick={
-                          isCurrentActiveCompleted
-                            ? () => startFreshNewProject()
-                            : handleCompleteActiveProject
-                        }
+                        onClick={handleCompleteActiveProject}
                       >
-                        {isCurrentActiveCompleted ? (
-                          <>
-                            <PlusCircle size={15} />
-                            <span>Active Project Saved to History — Start Next Project &rarr;</span>
-                          </>
-                        ) : (
-                          <>
-                            <Check size={15} />
-                            <span>Complete Current Project</span>
-                          </>
-                        )}
+                        <Check size={15} />
+                        <span>Complete Current Project</span>
                       </button>
                     )}
                   </div>
@@ -4799,12 +5028,12 @@ export default function App() {
                       </p>
                     </div>
                     <span className="skill-chip">
-                      {completedHistory.length}{' '}
-                      {completedHistory.length === 1 ? 'Completed Project' : 'Completed Projects'}
+                      {completedProjectsList.length}{' '}
+                      {completedProjectsList.length === 1 ? 'Completed Project' : 'Completed Projects'}
                     </span>
                   </div>
 
-                  {completedHistory.length === 0 ? (
+                  {completedProjectsList.length === 0 ? (
                     <div
                       style={{
                         padding: '13px 16px',
@@ -4815,7 +5044,7 @@ export default function App() {
                         lineHeight: 1.45,
                       }}
                     >
-                      {currentProject ? (
+                      {activeProject ? (
                         <>
                           No completed projects in history yet. 
                         </>
@@ -4827,14 +5056,15 @@ export default function App() {
                     </div>
                   ) : (
                     <div
+                      className="resp-grid-2"
                       style={{
                         display: 'grid',
                         gridTemplateColumns:
-                          completedHistory.length === 1 ? '1fr' : 'repeat(2, 1fr)',
+                          completedProjectsList.length === 1 ? '1fr' : 'repeat(2, 1fr)',
                         gap: 12,
                       }}
                     >
-                      {completedHistory.map((proj) => {
+                      {completedProjectsList.map((proj) => {
                         const totalT = (proj.tasks || []).length;
                         return (
                           <div
@@ -4961,7 +5191,6 @@ export default function App() {
                 <div
                   className="grid-home-bottom"
                   style={{
-                    gridTemplateColumns: 'repeat(3, 1fr)',
                     alignItems: 'stretch',
                   }}
                 >
@@ -4988,38 +5217,44 @@ export default function App() {
                           marginBottom: 12,
                         }}
                       >
-                        {tasks.slice(0, 4).map((t, idx) => (
-                          <div
-                            key={t.id}
-                            style={{
-                              padding: '8px 10px',
-                              background: 'rgba(255,255,255,0.03)',
-                              borderRadius: 8,
-                            }}
-                          >
-                            <div
-                              style={{
-                                fontSize: '0.81rem',
-                                fontWeight: 700,
-                                color: '#f3e8ea',
-                                lineHeight: 1.3,
-                                marginBottom: 2,
-                              }}
-                            >
-                              {idx + 1}. {t.title}
-                            </div>
-                            <div
-                              style={{
-                                fontSize: '0.72rem',
-                                color: 'var(--text-muted)',
-                                lineHeight: 1.35,
-                              }}
-                            >
-                              {t.priority} &bull; {t.estimated_duration} &bull;{' '}
-                              {t.expected_deliverable}
-                            </div>
+                        {homeTasks.length === 0 ? (
+                          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '8px 0' }}>
+                            No active project tasks.
                           </div>
-                        ))}
+                        ) : (
+                          homeTasks.slice(0, 4).map((t, idx) => (
+                            <div
+                              key={t.id}
+                              style={{
+                                padding: '8px 10px',
+                                background: 'rgba(255,255,255,0.03)',
+                                borderRadius: 8,
+                              }}
+                            >
+                              <div
+                                style={{
+                                  fontSize: '0.81rem',
+                                  fontWeight: 700,
+                                  color: '#f3e8ea',
+                                  lineHeight: 1.3,
+                                  marginBottom: 2,
+                                }}
+                              >
+                                {idx + 1}. {t.title}
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: '0.72rem',
+                                  color: 'var(--text-muted)',
+                                  lineHeight: 1.35,
+                                }}
+                              >
+                                {t.priority} &bull; {t.estimated_duration} &bull;{' '}
+                                {t.expected_deliverable}
+                              </div>
+                            </div>
+                          ))
+                        )}
                       </div>
                     </div>
                     <button
@@ -5053,42 +5288,48 @@ export default function App() {
                           marginBottom: 12,
                         }}
                       >
-                        {tasks.slice(0, 3).map((t) => (
-                          <div
-                            key={t.id}
-                            style={{
-                              padding: '8px 10px',
-                              background: 'rgba(255,255,255,0.03)',
-                              borderRadius: 8,
-                              fontSize: '0.78rem',
-                            }}
-                          >
-                            <div
-                              style={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                fontWeight: 700,
-                                lineHeight: 1.3,
-                              }}
-                            >
-                              <span>{t.title}</span>
-                              <span style={{ color: '#fb7185' }}>
-                                {t.assigned_member_name?.split(' ')[0]}
-                              </span>
-                            </div>
-                            <div
-                              style={{
-                                color: 'var(--text-muted)',
-                                fontSize: '0.72rem',
-                                lineHeight: 1.35,
-                                marginTop: 3,
-                              }}
-                            >
-                              {t.assignment_reasons?.[0] || 'Skill & workload matched'}
-                            </div>
+                        {homeTasks.length === 0 ? (
+                          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '8px 0' }}>
+                            No active task assignments.
                           </div>
-                        ))}
+                        ) : (
+                          homeTasks.slice(0, 3).map((t) => (
+                            <div
+                              key={t.id}
+                              style={{
+                                padding: '8px 10px',
+                                background: 'rgba(255,255,255,0.03)',
+                                borderRadius: 8,
+                                fontSize: '0.78rem',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  fontWeight: 700,
+                                  lineHeight: 1.3,
+                                }}
+                              >
+                                <span>{t.title}</span>
+                                <span style={{ color: '#fb7185' }}>
+                                  {(t.assigned_member_name || t.suggested_member_name || 'Unassigned').split(' ')[0]}
+                                </span>
+                              </div>
+                              <div
+                                style={{
+                                  color: 'var(--text-muted)',
+                                  fontSize: '0.72rem',
+                                  lineHeight: 1.35,
+                                  marginTop: 3,
+                                }}
+                              >
+                                {t.assignment_reasons?.[0] || 'Skill & workload matched'}
+                              </div>
+                            </div>
+                          ))
+                        )}
                       </div>
                     </div>
                     <button
@@ -5127,16 +5368,16 @@ export default function App() {
                       >
                         <div>
                           <div>
-                            🟢 Completed: <strong>{completedCount}</strong>
+                            🟢 Completed: <strong>{homeCompletedCount}</strong>
                           </div>
                           <div>
-                            🔵 In Progress: <strong>{inProgressCount}</strong>
+                            🔵 In Progress: <strong>{homeInProgressCount}</strong>
                           </div>
                           <div>
-                            🟡 Delayed: <strong>{delayedCount}</strong>
+                            🟡 Delayed: <strong>{homeDelayedCount}</strong>
                           </div>
                           <div>
-                            🔴 Blocked: <strong>{blockedCount}</strong>
+                            🔴 Blocked: <strong>{homeBlockedCount}</strong>
                           </div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
@@ -5148,7 +5389,7 @@ export default function App() {
                               lineHeight: 1.1,
                             }}
                           >
-                            {isCurrentActiveCompleted ? 100 : overallProgress}%
+                            {homeOverallProgress}%
                           </div>
                           <div
                             style={{
@@ -5172,7 +5413,7 @@ export default function App() {
                       >
                         TEAM WORKLOAD
                       </div>
-                      {members.slice(0, 3).map((m) => (
+                      {homeMembers.slice(0, 3).map((m) => (
                         <div key={m.id} style={{ marginBottom: 7 }}>
                           <div
                             style={{
@@ -5311,13 +5552,13 @@ export default function App() {
                 <div
                   className={`stepper-node ${createStep === 3 ? 'active' : createStep > 3 ? 'done' : ''}`}
                   onClick={() => {
-                    if (newProject.title.trim() && newProject.description.trim() && newProject.project_type && newProject.deadline && newProject.team_members.length > 0) {
+                    if (newProject.title.trim() && newProject.description.trim() && newProject.project_type && newProject.deadline && newProject.team_members.length > 0 && newProject.allocation_mode) {
                       handleCreateProjectSubmit();
                     } else if (currentProject) {
                       setCreateStep(3);
                       setActiveScreen('planning');
                     } else {
-                      notify(' complete Project Title, Description, Type, Deadline and add at least one team member.', 'error');
+                      notify('Please complete Project Title, Description, Type, Deadline, Team Members, and choose an Allocation Preference.', 'error');
                     }
                   }}
                 >
@@ -5410,35 +5651,51 @@ export default function App() {
                       </label>
                       <div style={{ position: 'relative' }}>
                         <input
-                          type="date"
+                          type="text"
                           className="shield-input"
-                          value={newProject.deadline}
-                          min={new Date().toLocaleDateString('en-CA')}
-                          onChange={(e) => setNewProject({ ...newProject, deadline: e.target.value })}
-                          onClick={(e) => e.target.showPicker?.()}
-                          style={{
-                            color: newProject.deadline ? 'var(--text-primary)' : 'transparent',
-                          }}
+                          placeholder="dd-mm-yy"
+                          inputMode="numeric"
+                          maxLength={8}
+                          style={{ paddingRight: 36 }}
+                          value={formatIsoToDdMmYy(newProject.deadline)}
+                          onChange={(e) =>
+                            setNewProject({ ...newProject, deadline: formatDdMmYyTyping(e.target.value) })
+                          }
                           required
                         />
-                        {!newProject.deadline && (
-                          <span
-                            style={{
-                              position: 'absolute',
-                              left: 12,
-                              top: '50%',
-                              transform: 'translateY(-50%)',
-                              color: '#8f777d',
-                              fontSize: '0.8rem',
-                              pointerEvents: 'none',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 7,
-                            }}
-                          >
-                             Select deadline
-                          </span>
-                        )}
+                        <input
+                          type="date"
+                          aria-label="Choose project deadline date"
+                          value={parseDdMmYyToIso(newProject.deadline) || ''}
+                          min={new Date().toLocaleDateString('en-CA')}
+                          onChange={(e) => {
+                            if (e.target.value) {
+                              setNewProject({ ...newProject, deadline: formatIsoToDdMmYy(e.target.value) });
+                            }
+                          }}
+                          style={{
+                            position: 'absolute',
+                            right: 6,
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            width: 28,
+                            height: 28,
+                            opacity: 0,
+                            cursor: 'pointer',
+                            zIndex: 2,
+                          }}
+                        />
+                        <Calendar
+                          size={15}
+                          color="#b49ca2"
+                          style={{
+                            position: 'absolute',
+                            right: 11,
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            pointerEvents: 'none',
+                          }}
+                        />
                       </div>
                     </div>
 
@@ -5730,6 +5987,7 @@ export default function App() {
                     </button>
                   </div>
                 ) : (
+                  <div className="shield-table-wrap">
                   <table className="shield-table">
                     <thead>
                       <tr>
@@ -5944,6 +6202,7 @@ export default function App() {
                       })}
                     </tbody>
                   </table>
+                  </div>
                 )}
               </div>
 
@@ -5979,8 +6238,8 @@ export default function App() {
                       display: 'grid',
                       gridTemplateColumns:
                         newProject.project_type === 'Hybrid' || newProject.project_type === 'Research / Other'
-                          ? 'repeat(auto-fit, minmax(280px, 1fr))'
-                          : 'repeat(auto-fit, minmax(320px, 1fr))',
+                          ? 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))'
+                          : 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
                       gap: 14,
                     }}
                   >
@@ -6194,7 +6453,14 @@ export default function App() {
                   </div>
 
                   <div style={{ marginBottom: 14 }}>
-                    <label className="field-label">Allocation Mode</label>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                      <label className="field-label" style={{ margin: 0 }}>
+                        Allocation Preference <span style={{ color: '#f41c34' }}>*</span>
+                      </label>
+                      <span style={{ fontSize: '0.73rem', color: newProject.allocation_mode ? '#4ade80' : '#fbbf24', fontWeight: 600 }}>
+                        {newProject.allocation_mode ? `Selected: ${newProject.allocation_mode}` : 'Not selected — please choose'}
+                      </span>
+                    </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                       {['Balanced', 'Skill-Based', 'Load-Based'].map((mode) => (
                         <button
@@ -6207,6 +6473,11 @@ export default function App() {
                         </button>
                       ))}
                     </div>
+                    {!newProject.allocation_mode && (
+                      <span style={{ fontSize: '0.73rem', color: '#fb7185', display: 'block', marginTop: 5 }}>
+                        Please choose an allocation preference (Balanced, Skill-Based, or Load-Based) to guide how SHIELD delegates tasks.
+                      </span>
+                    )}
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -6271,6 +6542,18 @@ export default function App() {
                         <span style={{ color: '#9e878d' }}>Deadline</span>
                         <strong style={{ color: '#f8f2f4' }}>
                           {newProject.deadline || <span style={{ color: '#8f777d', fontWeight: 400 }}>Not set yet</span>}
+                        </strong>
+                      </div>
+
+                      {/* 3b. Allocation Preference */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ color: '#9e878d' }}>Allocation Preference</span>
+                        <strong style={{ color: '#f8f2f4' }}>
+                          {newProject.allocation_mode ? (
+                            <span style={{ color: '#4ade80' }}>{newProject.allocation_mode}</span>
+                          ) : (
+                            <span style={{ color: '#fb7185', fontWeight: 500 }}>Not chosen yet</span>
+                          )}
                         </strong>
                       </div>
 
@@ -6396,8 +6679,23 @@ export default function App() {
                   disabled={loadingAction}
                   onClick={handleCreateProjectSubmit}
                 >
-                  {loadingAction ? 'SHIELD Decomposing Project...' : '→ Next: AI Task Decomposition'}
+                  {loadingAction ? 'Creating Project...' : 'Create Project'}
                 </button>
+
+                {projectJustCreated && (
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    style={{ padding: '11px 24px', fontSize: '0.84rem' }}
+                    onClick={() => {
+                      setProjectJustCreated(false);
+                      setActiveScreen('team');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                  >
+                    Go to Team Management →
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -6912,6 +7210,13 @@ export default function App() {
                       </button>
                       <button
                         type="button"
+                        className="btn-outline"
+                        onClick={() => setActiveScreen('decompose')}
+                      >
+                        Task Decomposition <ArrowRight size={14} />
+                      </button>
+                      <button
+                        type="button"
                         className="btn-crimson"
                         style={{ padding: '7px 14px', fontSize: '0.76rem' }}
                         onClick={() => {
@@ -7408,7 +7713,7 @@ export default function App() {
                               Capacity: {teamMemberForm.assigned_hours}h / {teamMemberForm.weekly_capacity_hours}h per week
                             </span>
                           </div>
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px', gap: 8, alignItems: 'center' }}>
+                          <div className="resp-workload-controls" style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px', gap: 8, alignItems: 'center' }}>
                             <input
                               type="range"
                               min={0}
@@ -7656,8 +7961,8 @@ export default function App() {
                       <h3>{idx + 1}. {t.title}</h3>
                       <span className={`badge-pill badge-${t.priority}`}>Priority: {t.priority}</span>
                     </div>
-                    <p style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
-                      {t.description}
+                    <p style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', marginBottom: 12 }} title={t.description}>
+                      {shortTaskDescription(t.description)}
                     </p>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: '0.78rem' }}>
                       <div className="shield-card-subtle" style={{ padding: 10 }}>
@@ -7669,8 +7974,8 @@ export default function App() {
                         <strong style={{ color: '#fb7185' }}>{t.expected_deliverable}</strong>
                       </div>
                     </div>
-                    <div style={{ marginTop: 10, fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                      <strong>Dependencies:</strong> {t.dependencies?.length ? t.dependencies.join(', ') : 'None (Root Task)'}
+                    <div style={{ marginTop: 10, fontSize: '0.76rem', color: 'var(--text-muted)' }} title={(t.dependencies || []).join(', ') || 'None'}>
+                      <strong>Dependencies:</strong> {t.dependencies?.length ? formatDependenciesDisplay(t.dependencies) : 'None'}
                     </div>
                   </div>
                 ))}
@@ -7945,7 +8250,9 @@ export default function App() {
                                 <td>{t.title}</td>
 
                                 {/* Description */}
-                                <td className="tp-desc-cell">{t.description}</td>
+                                <td className="tp-desc-cell" title={t.description}>
+                                  <span className="tp-desc-text">{shortTaskDescription(t.description)}</span>
+                                </td>
 
                                 {/* Priority Dropdown with Colored Dot */}
                                 <td>
@@ -8070,7 +8377,7 @@ export default function App() {
                                     <button
                                       type="button"
                                       className="tp-dep-trigger"
-                                      title="Click to edit dependencies"
+                                      title={(t.dependencies || []).join(', ') || 'No dependencies'}
                                       onClick={() =>
                                         setOpenDropdown(
                                           openDropdown?.type === 'deps' && openDropdown?.taskId === t.id
@@ -8182,23 +8489,18 @@ export default function App() {
                   )}
                 </div>
 
-                {/* 3. SCHEDULE & DEPENDENCIES CARD (Gantt Chart + Critical Path Pill) */}
+                {/* 3. SCHEDULE & DEPENDENCIES CARD (Gantt Chart) */}
                 <div className="tp-card">
                   <div className="tp-card-header">
                     <div className="tp-card-title-group">
                       <Activity size={18} color="#ff2a44" />
                       <h2 className="tp-card-title">Schedule &amp; Dependencies</h2>
-                      {criticalPathShort.length > 0 && (
-                        <span className="tp-critical-pill">
-                          Critical path: {criticalPathShort.join(' \u2192 ')}
-                        </span>
-                      )}
                     </div>
                   </div>
 
                   {scheduledTasks.length === 0 ? (
                     <div className="tp-empty-state" style={{ padding: '24px 16px' }}>
-                      Add tasks above to automatically compute the Gantt schedule and critical path.
+                      Add tasks above to automatically compute the Gantt schedule.
                     </div>
                   ) : (
                     <div className="tp-gantt-wrap">
@@ -8302,20 +8604,6 @@ export default function App() {
                   >
                     <div style={{ fontWeight: 800, color: '#ffffff', marginBottom: 4, fontSize: '0.83rem' }}>
                       {ganttTooltip.task.title}
-                      {ganttTooltip.task.is_critical && (
-                        <span
-                          style={{
-                            marginLeft: 7,
-                            fontSize: '0.67rem',
-                            background: 'rgba(229, 29, 53, 0.25)',
-                            color: '#ff4d63',
-                            padding: '1px 6px',
-                            borderRadius: 999,
-                          }}
-                        >
-                          Critical Path
-                        </span>
-                      )}
                     </div>
                     <div style={{ color: '#d7c7cc', marginBottom: 3 }}>
                       <strong>Schedule:</strong> Day {ganttTooltip.startDay + 1} &rarr; Day {ganttTooltip.endDay} (
@@ -8416,7 +8704,7 @@ export default function App() {
                           />
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
+                        <div className="resp-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
                           <div>
                             <label className="field-label">Priority *</label>
                             <select
@@ -8653,7 +8941,6 @@ export default function App() {
 
           {/* =================================================================
               SCREEN 7: HYBRID DELEGATION PAGE (Step 3 of Wizard)
-               "LLM suggests, rules verify, you decide — with the reason shown for every assignment."
              ================================================================= */}
           {activeScreen === 'delegation' && currentProject && (() => {
             const allTasks = tasks || [];
@@ -8799,11 +9086,21 @@ export default function App() {
                 <div className="hd-header-bar">
                   <div>
                     <h1 className="hd-header-title">Hybrid Delegation</h1>
-                    <p className="hd-header-subtitle">
-                      LLM suggests, rules verify, you decide &mdash; with the reason shown for every assignment.
-                    </p>
                   </div>
                   <div className="hd-header-right">
+                    <span className="hd-progress-pill" title="Active allocation preference">
+                      Mode: {currentProject.allocation_mode || 'Balanced'}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      style={{ padding: '6px 12px', fontSize: '0.76rem' }}
+                      disabled={loadingAction}
+                      onClick={() => handleRedistributeByAllocationMode(currentProject.allocation_mode || 'Balanced')}
+                      title="Re-distribute sequential tasks across team members using active allocation preference"
+                    >
+                      <RefreshCw size={13} /> Redistribute
+                    </button>
                     <span className="hd-progress-pill" title="Keyboard shortcuts: A = Accept, R = Reject">
                       {acceptedCount} of {allTasks.length} accepted
                     </span>
@@ -8864,6 +9161,17 @@ export default function App() {
                                 <div className="hd-task-item-title">{t.title}</div>
                                 <div className="hd-task-item-meta">
                                   {t.priority} &middot; {tDays} {tDays === 1 ? 'Day' : 'Days'}
+                                  {(t.suggested_member_name || t.assigned_member_name) && (
+                                    <>
+                                      {' '}&middot;{' '}
+                                      <span style={{ color: '#fb7185', fontWeight: 600 }}>
+                                        {String(t.suggested_member_name || t.assigned_member_name)
+                                          .replace(/\s*\(You\)\s*/i, '')
+                                          .trim()
+                                          .split(' ')[0]}
+                                      </span>
+                                    </>
+                                  )}
                                 </div>
                               </div>
                               <span className={`hd-status-chip ${st}`}>
@@ -8897,7 +9205,7 @@ export default function App() {
                         <div className="hd-task-meta-grid">
                           <div>
                             <div className="hd-meta-label">Description</div>
-                            <div className="hd-meta-value">{selectedTask.description}</div>
+                            <div className="hd-meta-value" title={selectedTask.description}>{shortTaskDescription(selectedTask.description, 16)}</div>
                           </div>
                           <div>
                             <div className="hd-meta-label">Deadline</div>
@@ -8911,9 +9219,9 @@ export default function App() {
                           </div>
                           <div>
                             <div className="hd-meta-label">Depends on</div>
-                            <div className="hd-meta-value">
+                            <div className="hd-meta-value" title={(selectedTask.dependencies || []).join(', ') || 'None'}>
                               {selectedTask.dependencies?.length
-                                ? selectedTask.dependencies.join(', ')
+                                ? formatDependenciesDisplay(selectedTask.dependencies, 3)
                                 : 'None'}
                             </div>
                           </div>
@@ -9541,7 +9849,51 @@ export default function App() {
                 </div>
               </div>
 
+              <div
+                className="shield-card"
+                style={{
+                  marginBottom: 14,
+                  padding: '12px 16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 12,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#f3e8ea' }}>
+                    Allocation Preference:
+                  </span>
+                  {['Balanced', 'Skill-Based', 'Load-Based'].map((modeOpt) => {
+                    const isActiveMode = (currentProject.allocation_mode || 'Balanced') === modeOpt;
+                    return (
+                      <button
+                        key={modeOpt}
+                        type="button"
+                        className={`choice-pill ${isActiveMode ? 'active' : ''}`}
+                        style={{ padding: '5px 12px', fontSize: '0.76rem' }}
+                        disabled={loadingAction}
+                        onClick={() => handleRedistributeByAllocationMode(modeOpt)}
+                      >
+                        {modeOpt}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  style={{ padding: '6px 13px', fontSize: '0.78rem' }}
+                  disabled={loadingAction}
+                  onClick={() => handleRedistributeByAllocationMode(currentProject.allocation_mode || 'Balanced')}
+                >
+                  <RefreshCw size={13} /> Redistribute Work
+                </button>
+              </div>
+
               <div className="shield-card">
+                <div className="shield-table-wrap">
                 <table className="shield-table">
                   <thead>
                     <tr>
@@ -9586,7 +9938,7 @@ export default function App() {
                           <select
                             className="shield-select"
                             style={{ width: 165, padding: '6px 8px' }}
-                            value={t.assigned_member_id || ''}
+                            value={t.assigned_member_id || t.suggested_member_id || ''}
                             onChange={(e) => {
                               const m = members.find((x) => x.id === e.target.value);
                               if (m) {
@@ -9650,6 +10002,7 @@ export default function App() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             </div>
           )}
@@ -10002,7 +10355,7 @@ export default function App() {
                   <div>
                     <h1 className="pd-header-title">Project Dashboard</h1>
                     <p className="pd-header-subtitle">
-                      {currentProject.title || 'Group Project: ISUMS'} &middot; live progress, risks and AI-detected issues.
+                      {currentProject.title || 'Group Project: ISUMS'} &middot; live progress, task status and team workload.
                     </p>
                   </div>
 
@@ -10104,9 +10457,9 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* 3. MIDDLE ROW: TASK STATUS (Left) + AI DETECTED ISSUES (Right) */}
-                <div className="pd-mid-grid">
-                  {/* LEFT CARD: Task Status */}
+                {/* 3. MIDDLE ROW: TASK STATUS */}
+                <div style={{ marginBottom: 18 }}>
+                  {/* Task Status */}
                   <div className="pd-card">
                     <div className="pd-card-header">
                       <div className="pd-card-title-group">
@@ -10283,7 +10636,7 @@ export default function App() {
                                           )
                                         }
                                       >
-                                        <Sparkles size={13} /> AI Suggestion
+                                        <Sparkles size={13} /> Agent Suggestion
                                       </button>
                                     ) : (
                                       <button
@@ -10302,117 +10655,6 @@ export default function App() {
                         </table>
                       </div>
                     )}
-                  </div>
-
-                  {/* RIGHT CARD: AI Detected Issues */}
-                  <div className="pd-card">
-                    <div className="pd-card-header">
-                      <div className="pd-card-title-group">
-                        <Sparkles size={18} color="#ff2a44" />
-                        <h2 className="pd-card-title">AI Detected Issues</h2>
-                      </div>
-                      <span className="pd-badge-purple">Needs approval</span>
-                    </div>
-
-                    <div className="pd-issues-list">
-                      {issueGroups.map((grp) => {
-                        const isExpanded = expandedIssueGroupId === grp.id;
-                        const firstItem = grp.items?.[0] || null;
-                        return (
-                          <div key={grp.id} className="pd-issue-row-wrap">
-                            <button
-                              type="button"
-                              className="pd-issue-row"
-                              onClick={() =>
-                                setExpandedIssueGroupId((prev) => (prev === grp.id ? null : grp.id))
-                              }
-                            >
-                              <div className="pd-issue-left">
-                                <span className={`pd-issue-icon ${grp.severity}`}>
-                                  {grp.icon === 'clock' ? (
-                                    <Clock size={16} />
-                                  ) : grp.icon === 'alert' ? (
-                                    <AlertTriangle size={16} />
-                                  ) : grp.icon === 'users' ? (
-                                    <Users size={16} />
-                                  ) : grp.icon === 'calendar' ? (
-                                    <Calendar size={16} />
-                                  ) : (
-                                    <GitBranch size={16} />
-                                  )}
-                                </span>
-                                <div style={{ minWidth: 0 }}>
-                                  <div className="pd-issue-title">{grp.title}</div>
-                                  <div className="pd-issue-detail">{grp.detail}</div>
-                                </div>
-                              </div>
-
-                              <span className={`pd-issue-count-pill ${grp.severity}`}>
-                                {grp.count}
-                              </span>
-                            </button>
-
-                            {isExpanded && (
-                              <div className="pd-issue-expanded">
-                                {grp.count === 0 || !firstItem ? (
-                                  <div style={{ color: '#9e8a8f' }}>
-                                    All clear in this category — no pending actions required.
-                                  </div>
-                                ) : (
-                                  <div>
-                                    <div style={{ color: '#ffffff', fontWeight: 600, marginBottom: 4 }}>
-                                      Suggested Fix:
-                                    </div>
-                                    <div style={{ color: '#d7c7cc', lineHeight: 1.45, marginBottom: 8 }}>
-                                      {firstItem.suggestion?.recommended_action}
-                                    </div>
-                                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                                      <button
-                                        type="button"
-                                        className="pd-action-btn-primary"
-                                        style={{ padding: '4px 12px', fontSize: '0.73rem' }}
-                                        onClick={() => handleApproveIssueFix(firstItem)}
-                                      >
-                                        <Check size={12} /> Approve Fix
-                                      </button>
-                                      <button
-                                        type="button"
-                                        className="pd-action-btn-view"
-                                        style={{ padding: '4px 11px', fontSize: '0.73rem' }}
-                                        onClick={() => {
-                                          setAiSuggestionModalItem(firstItem);
-                                          setAiSuggestionEditMode(true);
-                                          setAiSuggestionEditForm({
-                                            candidate_member_id:
-                                              firstItem.suggestion?.candidate_member_id || 'mem_sarah',
-                                            new_deadline: firstItem.suggestion?.new_deadline || '1 Dec',
-                                            note: '',
-                                          });
-                                        }}
-                                      >
-                                        Edit / Inspect
-                                      </button>
-                                      <button
-                                        type="button"
-                                        className="pd-action-btn-view"
-                                        style={{
-                                          padding: '4px 11px',
-                                          fontSize: '0.73rem',
-                                          color: '#9e8a8f',
-                                        }}
-                                        onClick={() => handleDismissIssueFix(firstItem, 'Dismissed from issue list')}
-                                      >
-                                        Dismiss
-                                      </button>
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
                   </div>
                 </div>
 
@@ -10633,8 +10875,8 @@ export default function App() {
                       >
                         <div style={{ gridColumn: '1 / -1' }}>
                           <div style={{ fontSize: '0.7rem', color: '#8e7b80' }}>Description</div>
-                          <div style={{ color: '#ffffff', fontWeight: 600 }}>
-                            {drawerTaskDetails.task.description}
+                          <div style={{ color: '#ffffff', fontWeight: 600 }} title={drawerTaskDetails.task.description}>
+                            {shortTaskDescription(drawerTaskDetails.task.description, 16)}
                           </div>
                         </div>
                         <div>
@@ -10699,14 +10941,7 @@ export default function App() {
                           </div>
                         )}
 
-                        <div
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: '1fr 1fr',
-                            gap: 10,
-                            marginBottom: 10,
-                          }}
-                        >
+                        <div className="resp-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
                           <div>
                             <label className="field-label">Status</label>
                             <select
@@ -10740,7 +10975,13 @@ export default function App() {
                               max={100}
                               step={5}
                               value={drawerProgressDraft}
-                              onChange={(e) => setDrawerProgressDraft(Number(e.target.value))}
+                              onChange={(e) => {
+                                const v = Number(e.target.value);
+                                setDrawerProgressDraft(v);
+                                if (v >= 100) setDrawerStatusDraft('Completed');
+                                else if (v > 0 && (drawerStatusDraft === 'Pending' || drawerStatusDraft === 'Completed')) setDrawerStatusDraft('In Progress');
+                                else if (v === 0 && drawerStatusDraft === 'In Progress') setDrawerStatusDraft('Pending');
+                              }}
                               style={{ width: '100%', accentColor: '#e51d35', marginTop: 8 }}
                             />
                           </div>
@@ -10870,7 +11111,7 @@ export default function App() {
                     >
                       <div className="card-title-row" style={{ marginBottom: 10 }}>
                         <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <Sparkles size={18} color="#ff2a44" /> AI Suggestion &mdash;{' '}
+                          <Sparkles size={18} color="#ff2a44" /> Agent Suggestion &mdash;{' '}
                           {aiSuggestionModalItem.task_title || aiSuggestionModalItem.title}
                         </h3>
                         <button
@@ -10948,6 +11189,7 @@ export default function App() {
                             Customize Fix Before Approval
                           </div>
                           <div
+                            className="resp-grid-2"
                             style={{
                               display: 'grid',
                               gridTemplateColumns: '1fr 1fr',

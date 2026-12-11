@@ -1,0 +1,14 @@
+{
+  "name": "shield-agent",
+  "private": true,
+  "version": "2.0.0",
+  "description": "S.H.I.E.L.D. AI — Full-stack Task Delegating Orchestrator Agent (React + Vite + FastAPI)",
+  "scripts": {
+    "dev": "node scripts/dev-runner.mjs",
+    "dev:frontend": "npm --prefix frontend run dev:only",
+    "dev:backend": "node scripts/dev-runner.mjs --backend-only",
+    "build": "npm --prefix frontend run build",
+    "start": "node scripts/dev-runner.mjs --prod",
+    "check:startup": "node scripts/dev-runner.mjs --check"
+  }
+}

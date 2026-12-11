@@ -6,6 +6,9 @@ venv/
 .venv/
 env/
 backend/.env
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
 
 # Node / React (Vite)
 node_modules/

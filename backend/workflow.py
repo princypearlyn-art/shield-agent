@@ -8,6 +8,41 @@ VALID_PRIORITIES = ("High", "Medium", "Low", "Critical")
 OVERLOAD_THRESHOLD = 85
 
 
+def is_project_completed(project: Optional[Dict[str, Any]]) -> bool:
+    """Returns True if a project is explicitly completed or all of its tasks are Completed."""
+    if not project or not isinstance(project, dict):
+        return False
+    if bool(project.get("project_completed")):
+        return True
+    if str(project.get("status") or "").strip().lower() == "completed":
+        return True
+    tasks = project.get("tasks") or []
+    return len(tasks) > 0 and all(
+        str(t.get("status") or "").strip() == "Completed" for t in tasks
+    )
+
+
+def sync_project_completion_state(project: Dict[str, Any]) -> bool:
+    """Automatically marks/unmarks project_completed when all tasks reach Completed (100%)."""
+    from datetime import datetime, timezone
+
+    tasks = project.get("tasks") or []
+    all_done = len(tasks) > 0 and all(
+        str(t.get("status") or "").strip() == "Completed" for t in tasks
+    )
+    if all_done:
+        project["project_completed"] = True
+        project["status"] = "completed"
+        if not project.get("completed_at"):
+            project["completed_at"] = datetime.now(timezone.utc).strftime("%d-%m-%y")
+        return True
+    if project.get("project_completed") and tasks and not all_done:
+        project["project_completed"] = False
+        if str(project.get("status") or "").lower() == "completed":
+            project["status"] = "monitoring"
+    return is_project_completed(project)
+
+
 class ScheduleError(ValueError):
     """Raised when a task dependency graph has a self-dependency, cycle, or invalid reference."""
     pass
@@ -1096,16 +1131,19 @@ def evaluate_member_for_task(
     task: Dict[str, Any],
     member: Dict[str, Any],
     base_workload_override: Optional[int] = None,
+    assigned_count: int = 0,
+    is_prev_seq_assignee: bool = False,
 ) -> Dict[str, Any]:
     """
     Runs the 5 deterministic hard rules for (task, member):
       1. Skill match
-      2. Workload limit (after_workload_pct <= 80%)
+      2. Workload limit (after_workload_pct <= threshold)
       3. Availability (free in task window)
       4. Deadline (feasible by target date)
       5. Dependencies (prerequisites done or scheduled before start)
     Returns detailed rule_results, fit_label, grounded reasons, and workload before/after.
     """
+    mode = (project.get("allocation_mode") or "Balanced").strip()
     req_skills = infer_required_skills_for_task(task)
     skill_matches = []
     matched_skills = []
@@ -1122,19 +1160,6 @@ def evaluate_member_for_task(
     skill_ratio = len(matched_skills) / total_req
     title_low = (task.get("title") or "").strip().lower()
 
-    # Rule 1: Skill match
-    if title_low == "hardware setup":
-        # Hardware Setup specifically requires both IoT and Hardware fabrication skills
-        has_hw = any(s.strip().lower() in ("hardware", "iot", "embedded", "esp32", "soldering") for s in (member.get("skills") or []))
-        skill_passed = has_hw and len(matched_skills) >= len(req_skills)
-    else:
-        skill_passed = len(matched_skills) >= max(1, len(req_skills) - 1)
-
-    if skill_passed:
-        skill_subtitle = "Required skills covered" if len(matched_skills) == len(req_skills) else f"{len(matched_skills)}/{len(req_skills)} skills covered"
-    else:
-        skill_subtitle = f"Missing {', '.join(missing_skills[:2])}" if missing_skills else "Required skills missing"
-
     # Workload calculation
     current_pct = (
         int(base_workload_override)
@@ -1144,7 +1169,7 @@ def evaluate_member_for_task(
     delta_pct = compute_task_workload_delta_pct(member, task)
     after_pct = current_pct + delta_pct
 
-    # Rule 2: Workload limit (project-configurable threshold, default 85% / 80% for delegation)
+    # Rule 2: Workload limit (project-configurable threshold, default 85%)
     workload_limit = int(project.get("workload_threshold") or DELEGATION_WORKLOAD_LIMIT)
     workload_passed = current_pct <= workload_limit and after_pct <= workload_limit
     if workload_passed:
@@ -1164,6 +1189,25 @@ def evaluate_member_for_task(
         avail_passed = False
     else:
         avail_passed = True
+
+    # Rule 1: Skill match (accept >=1 verified matching skill, and allow load-based general fit when no skill gap blocks load balancing)
+    if title_low == "hardware setup":
+        has_hw = any(s.strip().lower() in ("hardware", "iot", "embedded", "esp32", "soldering") for s in (member.get("skills") or []))
+        any_team_hw = any(
+            any(s.strip().lower() in ("hardware", "iot", "embedded", "esp32", "soldering") for s in (tm.get("skills") or []))
+            for tm in (project.get("team_members") or [])
+        )
+        skill_passed = (has_hw and len(matched_skills) >= 1) if any_team_hw else (len(matched_skills) >= 1)
+    else:
+        skill_passed = len(matched_skills) >= 1
+
+    if not skill_passed and mode == "Load-Based" and workload_passed and avail_passed:
+        skill_passed = True
+        skill_subtitle = "Load-Based fit (capacity priority)"
+    elif skill_passed:
+        skill_subtitle = "Required skills covered" if len(matched_skills) == len(req_skills) else f"{len(matched_skills)}/{len(req_skills)} skills covered"
+    else:
+        skill_subtitle = f"Missing {', '.join(missing_skills[:2])}" if missing_skills else "Required skills missing"
 
     if avail_passed:
         avail_subtitle = "Free in task window"
@@ -1237,15 +1281,14 @@ def evaluate_member_for_task(
     else:
         fit_label = "Weak fit"
 
-    # Score for ranking candidates using project Allocation Mode weights:
-    # Balanced = 40/40/20, Skill-Based = 70/20/10, Load-Based = 20/70/10
-    mode = (project.get("allocation_mode") or "Balanced").strip()
+    # Score for ranking candidates using project Allocation Mode weights & cumulative distribution:
+    # Balanced = 45/45/10, Skill-Based = 75/15/10, Load-Based = 15/75/10
     mode_weights = {
-        "Balanced": (0.40, 0.40, 0.20),
-        "Skill-Based": (0.70, 0.20, 0.10),
-        "Load-Based": (0.20, 0.70, 0.10),
+        "Balanced": (0.45, 0.45, 0.10),
+        "Skill-Based": (0.75, 0.15, 0.10),
+        "Load-Based": (0.15, 0.75, 0.10),
     }
-    w_skill, w_load, w_perf = mode_weights.get(mode, (0.40, 0.40, 0.20))
+    w_skill, w_load, w_perf = mode_weights.get(mode, (0.45, 0.45, 0.10))
     prof_map = member.get("skill_proficiencies") or {}
     prof_bonus = sum(12 if prof_map.get(s) == "Advanced" else 6 for s in matched_skills)
     skill_component = (skill_ratio * 100.0) + prof_bonus
@@ -1256,12 +1299,32 @@ def evaluate_member_for_task(
         + (load_component * w_load)
         + (perf_component * w_perf)
     ) * 1.6
+
+    # Distribute sequential tasks across multiple members according to allocation preference
+    if mode == "Load-Based":
+        skill_bonus_pts = len(matched_skills) * 6
+        count_penalty = assigned_count * 42
+        seq_penalty = 28 if is_prev_seq_assignee else 0
+        skill_rule_pts = 10 if skill_passed else -15
+    elif mode == "Skill-Based":
+        skill_bonus_pts = len(matched_skills) * 28
+        count_penalty = assigned_count * 14
+        seq_penalty = 12 if is_prev_seq_assignee else 0
+        skill_rule_pts = 48 if skill_passed else -65
+    else:  # Balanced
+        skill_bonus_pts = len(matched_skills) * 14
+        count_penalty = assigned_count * 28
+        seq_penalty = 22 if is_prev_seq_assignee else 0
+        skill_rule_pts = 32 if skill_passed else -45
+
     score = (
         weighted_score
-        + (len(matched_skills) * 18)
+        + skill_bonus_pts
         + (25 if avail_passed else -35)
         + (30 if workload_passed else -50)
-        + (40 if skill_passed else -65)
+        + skill_rule_pts
+        - count_penalty
+        - seq_penalty
     )
 
     # Grounded 4 checkmarked reasons
@@ -1286,10 +1349,10 @@ def evaluate_member_for_task(
         r3 = f"Marked {avail_status} ({avail_pct}% availability) during the task window."
 
     if passed_all:
-        r4 = "Suitable for the task requirements."
+        r4 = f"Selected under {mode} mode ({current_pct}% → {after_pct}% projected load)."
     else:
         failed_names = ", ".join(c["title"] for c in failed_checks)
-        r4 = f"Rule warning: fails {failed_names}."
+        r4 = f"Rule warning ({mode} mode): fails {failed_names}."
 
     reasons = [r1, r2, r3, r4]
 
@@ -1357,14 +1420,42 @@ def run_hybrid_delegation_pipeline(
     indexed_tasks = list(enumerate(tasks))
     indexed_tasks.sort(key=lambda pair: (int(pair[1].get("start_day") or 0), pair[0]))
 
+    # Track cumulative workload, task counts, and sequential predecessor assignees across the team
+    mode = (project.get("allocation_mode") or "Balanced").strip()
+    simulated_load: Dict[str, int] = {m["id"]: int(m.get("current_workload") or 40) for m in members}
+    assigned_counts: Dict[str, int] = {m["id"]: 0 for m in members}
+    task_assignee_map: Dict[str, str] = {}
+    last_assigned_mid: Optional[str] = None
+    member_by_id = {m["id"]: m for m in members if m.get("id")}
+
+    # Pre-account for preserved accepted tasks so remaining tasks distribute cleanly around them
+    if preserve_decisions:
+        for _, t in indexed_tasks:
+            st = (t.get("delegation_status") or "").lower()
+            mid = t.get("assigned_member_id") or t.get("suggested_member_id")
+            if st == "accepted" and mid in simulated_load:
+                delta = compute_task_workload_delta_pct(member_by_id[mid], t)
+                simulated_load[mid] = min(100, simulated_load[mid] + delta)
+                assigned_counts[mid] = assigned_counts.get(mid, 0) + 1
+                task_assignee_map[t["id"]] = mid
+                task_assignee_map[(t.get("title") or "").strip().lower()] = mid
+
     for _, task in indexed_tasks:
         task["required_skills"] = infer_required_skills_for_task(task)
         task["deadline_display"] = format_task_deadline_short(project, task)
         rejected_ids = set(task.get("rejected_member_ids") or [])
 
-        # Evaluate all team members
-        evals_all = [evaluate_member_for_task(project, task, m) for m in members]
-        eval_by_id = {ev["member_id"]: ev for ev in evals_all}
+        # Identify assignees of direct sequential dependencies & immediate previous sequential task
+        pred_member_ids = set()
+        for dep in (task.get("dependencies") or []):
+            dep_ref = str(dep).strip()
+            dep_mid = task_assignee_map.get(dep_ref) or task_assignee_map.get(dep_ref.lower())
+            if not dep_mid:
+                dep_task = resolve_task_ref(project, dep_ref)
+                if dep_task:
+                    dep_mid = task_assignee_map.get(dep_task.get("id"))
+            if dep_mid:
+                pred_member_ids.add(dep_mid)
 
         # Check if task already has a human Accepted/Override decision that should be preserved
         existing_status = (task.get("delegation_status") or "").lower()
@@ -1372,22 +1463,72 @@ def run_hybrid_delegation_pipeline(
         existing_source = task.get("source") or "ai"
         existing_member_id = task.get("assigned_member_id") or task.get("suggested_member_id")
 
-        if preserve_decisions and existing_status == "accepted" and existing_member_id in eval_by_id:
+        if preserve_decisions and existing_status == "accepted" and existing_member_id in member_by_id:
+            # Evaluate using the member's base load before this accepted task was pre-added
+            evals_all = [
+                evaluate_member_for_task(
+                    project,
+                    task,
+                    m,
+                    base_workload_override=simulated_load[m["id"]]
+                    if m["id"] != existing_member_id
+                    else max(
+                        int(m.get("current_workload") or 40),
+                        simulated_load[m["id"]] - compute_task_workload_delta_pct(m, task),
+                    ),
+                    assigned_count=max(0, assigned_counts.get(m["id"], 0) - (1 if m["id"] == existing_member_id else 0)),
+                    is_prev_seq_assignee=False,
+                )
+                for m in members
+            ]
+            eval_by_id = {ev["member_id"]: ev for ev in evals_all}
             chosen_eval = eval_by_id[existing_member_id]
             if existing_source == "override":
-                # Keep override acceptance intact
                 chosen_eval = copy.deepcopy(chosen_eval)
             _apply_eval_to_task(task, chosen_eval, evals_all, status="accepted", source=existing_source)
+            last_assigned_mid = existing_member_id
             continue
+
+        # Evaluate all team members using live cumulative workload & sequential distribution awareness
+        evals_all = [
+            evaluate_member_for_task(
+                project,
+                task,
+                m,
+                base_workload_override=simulated_load[m["id"]],
+                assigned_count=assigned_counts.get(m["id"], 0),
+                is_prev_seq_assignee=(
+                    len(members) > 1
+                    and (m["id"] in pred_member_ids or m["id"] == last_assigned_mid)
+                ),
+            )
+            for m in members
+        ]
+        eval_by_id = {ev["member_id"]: ev for ev in evals_all}
 
         # Filter non-rejected candidates
         eligible_evals = [ev for ev in evals_all if ev["member_id"] not in rejected_ids]
         if not eligible_evals:
             eligible_evals = evals_all
 
-        # Step 1 & 2: Hard-rule filter & shortlist sorted by score descending
+        # Step 1 & 2: Hard-rule filter & shortlist sorted by allocation-mode score descending
         shortlist = [ev for ev in eligible_evals if ev["passed_all"]]
         shortlist.sort(key=lambda ev: -ev["score"])
+
+        # For Load-Based or Balanced mode, if strict skill match filtered everyone out, allow available under-threshold members
+        if not shortlist and mode in ("Load-Based", "Balanced"):
+            cap_candidates = [
+                ev
+                for ev in eligible_evals
+                if all(
+                    c["passed"]
+                    for c in (ev.get("rule_results", {}).get("checks") or [])
+                    if c.get("id") in ("workload_limit", "availability")
+                )
+            ]
+            if cap_candidates:
+                cap_candidates.sort(key=lambda ev: -ev["score"])
+                shortlist = cap_candidates
 
         chosen_eval = None
         if shortlist:
@@ -1415,17 +1556,26 @@ def run_hybrid_delegation_pipeline(
             _apply_eval_to_task(task, chosen_eval, evals_all, status=new_status, source="ai")
         else:
             # Step 4b: Shortlist is empty -> Conflict state!
-            # Pick closest domain candidate (e.g., Mike for Hardware Setup) so user sees exact rule failures
+            # Rank by allocation-mode score (which incorporates load & task spread) so conflicts also distribute fairly
             fallback_list = sorted(
                 eligible_evals,
                 key=lambda ev: (
-                    1 if ("iot" in (ev["role"] or "").lower() or len(ev["skill_matches"]) > 0) else 0,
                     ev["score"],
+                    1 if len(ev["skill_matches"]) > 0 else 0,
                 ),
                 reverse=True,
             )
             chosen_eval = fallback_list[0]
             _apply_eval_to_task(task, chosen_eval, evals_all, status="conflict", source="ai")
+
+        # Update cumulative load, count, and sequential assignee tracking for subsequent tasks
+        if chosen_eval and chosen_eval.get("member_id") in simulated_load:
+            chosen_mid = chosen_eval["member_id"]
+            simulated_load[chosen_mid] = min(100, int(chosen_eval["after_workload_pct"]))
+            assigned_counts[chosen_mid] = assigned_counts.get(chosen_mid, 0) + 1
+            task_assignee_map[task["id"]] = chosen_mid
+            task_assignee_map[(task.get("title") or "").strip().lower()] = chosen_mid
+            last_assigned_mid = chosen_mid
 
     return build_project_delegation_response(project)
 
@@ -1449,11 +1599,10 @@ def _apply_eval_to_task(
         task["delegation_decision"] = "Accepted"
         task["approved"] = True
     else:
-        if not task.get("assigned_member_id"):
-            task["assigned_member_id"] = mid
-            task["assigned_member_name"] = mname
-            task["assignee_id"] = mid
-            task["assignee_name"] = _first_name(mname)
+        task["assigned_member_id"] = mid
+        task["assigned_member_name"] = mname
+        task["assignee_id"] = mid
+        task["assignee_name"] = _first_name(mname)
         task["delegation_decision"] = (
             "Conflict" if status == "conflict" else ("Reviewing" if status == "reviewing" else "Pending")
         )
@@ -1901,6 +2050,9 @@ def _task_effective_progress_pct(task: Dict[str, Any]) -> int:
         if title_low == "backend development":
             return 65
         return 50
+    if st == "Delayed":
+        raw = task.get("progress_pct")
+        return min(99, max(0, int(raw))) if raw is not None else 0
     return 0
 
 
@@ -2597,6 +2749,11 @@ def update_task_status_and_progress(
         if norm_status == "Blocked" and not clean_reason and not (task.get("blocked_reason") or "").strip():
             raise ValueError("A reason is required when marking a task as Blocked.")
 
+        if norm_status == "Pending" and progress_pct is not None and int(progress_pct) > 0:
+            norm_status = "Completed" if int(progress_pct) >= 100 else "In Progress"
+        if norm_status == "Delayed" and progress_pct is not None and int(progress_pct) >= 100:
+            norm_status = "Completed"
+
         task["status"] = norm_status
         if norm_status == "Blocked":
             if clean_reason:
@@ -2615,9 +2772,11 @@ def update_task_status_and_progress(
             elif int(task.get("progress_pct") or 0) in (0, 100):
                 task["progress_pct"] = 50
         else:
-            if norm_status != "Blocked":
-                task["blocked_reason"] = ""
-            task["progress_pct"] = int(progress_pct) if progress_pct is not None else 0
+            task["blocked_reason"] = ""
+            if norm_status == "Delayed":
+                task["progress_pct"] = min(99, max(0, int(progress_pct))) if progress_pct is not None else int(task.get("progress_pct") or 0)
+            else:
+                task["progress_pct"] = 0
 
     elif progress_pct is not None:
         pct = min(100, max(0, int(progress_pct)))
@@ -2681,6 +2840,7 @@ def update_task_status_and_progress(
             task_id=task["id"],
         )
 
+    sync_project_completion_state(project)
     return compute_project_dashboard(project)
 
 
@@ -3058,8 +3218,9 @@ def update_project_settings(
         "require_approval": True,
     }
 
-    # Recompute pending delegation suggestions & dashboard overload state from the updated rules
-    run_hybrid_delegation_pipeline(project, preserve_decisions=True)
+    # Recompute delegation suggestions & dashboard overload state from the updated rules
+    mode_changed = new_mode is not None and new_mode != before_snapshot.get("mode")
+    run_hybrid_delegation_pipeline(project, preserve_decisions=not mode_changed)
     dash = compute_project_dashboard(project)
 
     from datetime import datetime, timezone

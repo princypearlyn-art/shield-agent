@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any, Dict, List, Optional, Literal
 from pydantic import BaseModel, Field, field_validator
 
@@ -5,6 +6,20 @@ ROLES = ("Project Coordinator", "Team Member")
 WEEK_DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 PROFICIENCY_LEVELS = ("Beginner", "Intermediate", "Advanced")
 OVERLOAD_THRESHOLD = 85
+
+
+def normalize_deadline_date(value: str) -> str:
+    """Accepts dd-mm-yy, dd-mm-yyyy, dd/mm/yy, dd/mm/yyyy, or yyyy-mm-dd and normalizes to YYYY-MM-DD."""
+    raw = str(value or "").strip()
+    if not raw:
+        raise ValueError("Project deadline is required in dd-mm-yy format (e.g. 25-12-26).")
+    for fmt in ("%d-%m-%y", "%d-%m-%Y", "%Y-%m-%d", "%d/%m/%y", "%d/%m/%Y"):
+        try:
+            dt = datetime.strptime(raw[:10] if fmt == "%Y-%m-%d" else raw, fmt)
+            return dt.strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    raise ValueError("Please enter a valid deadline in dd-mm-yy format (e.g. 25-12-26).")
 
 
 def default_week() -> Dict[str, str]:
@@ -253,7 +268,7 @@ class CreateProjectSchema(BaseModel):
     team_size: int = Field(default=4, ge=1, le=50)
     team_availability_days: List[str] = Field(default_factory=lambda: ["Mon", "Tue", "Wed", "Thu", "Fri"])
     general_notes: Optional[str] = ""
-    allocation_mode: Literal["Balanced", "Skill-Based", "Load-Based"] = "Balanced"
+    allocation_mode: Literal["Balanced", "Skill-Based", "Load-Based"]
     enable_dependency_checks: bool = True
     require_approval: bool = True
     team_members: List[TeamMemberSchema] = Field(default_factory=list)
@@ -265,6 +280,11 @@ class CreateProjectSchema(BaseModel):
         if not v or not v.strip():
             raise ValueError("Field cannot be empty or whitespace.")
         return v.strip()
+
+    @field_validator("deadline")
+    @classmethod
+    def valid_deadline(cls, v: str) -> str:
+        return normalize_deadline_date(v)
 
 
 class UpdateTaskSchema(BaseModel):

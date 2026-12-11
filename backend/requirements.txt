@@ -1,6 +1,6 @@
 fastapi>=0.115
 uvicorn[standard]>=0.30
-pymongo>=4.8
+pymongo[srv]>=4.8
 pydantic>=2.9
 pyjwt>=2.8
 python-dotenv>=1.0

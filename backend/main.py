@@ -17,7 +17,7 @@ from pydantic import ValidationError
 
 import workflow
 import evaluation
-from database import db_collections
+from database import db_collections, initialize_and_verify_database, check_database_health
 from auth import hash_password, verify_password, create_access_token, decode_access_token
 from schemas import (
     UserSignupSchema,
@@ -50,6 +50,7 @@ from schemas import (
     EmailChangeRequestSchema,
     UserSettingsPatchSchema,
     ProjectSettingsPatchSchema,
+    normalize_deadline_date,
 )
 from seed import seed_initial_data, default_preferences, default_user_settings
 from evaluation import run_evaluation_suite
@@ -60,6 +61,9 @@ DEV_MODE = os.getenv("SHIELD_DEV_MODE", "true").lower() == "true"
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    db_status = initialize_and_verify_database()
+    if not db_status.get("reachable"):
+        raise RuntimeError(f"Database is not reachable on startup: {db_status}")
     seed_initial_data(db_collections)
     yield
 
@@ -189,6 +193,10 @@ def enrich(project: dict) -> dict:
     workflow.build_project_delegation_response(out)
     out["team_analysis"] = workflow.compute_team_analysis(out)
     out["dashboard"] = workflow.compute_project_dashboard(out)
+    out["project_completed"] = workflow.is_project_completed(out)
+    out["is_active"] = not out["project_completed"]
+    if out["project_completed"] and not out.get("completed_at"):
+        out["completed_at"] = datetime.now(timezone.utc).strftime("%d-%m-%y")
     return out
 
 
@@ -218,8 +226,18 @@ def save_project(project: dict, fields: list) -> dict:
 # AUTH ENDPOINTS (Splash → Login / Sign up)
 # ============================================================================
 @app.get("/api/health")
-def health():
-    return {"status": "ok", "time": datetime.now(timezone.utc).isoformat()}
+def health(response: Response):
+    db_health = check_database_health()
+    ready = bool(db_health.get("reachable"))
+    if not ready:
+        response.status_code = 503
+    return {
+        "status": "ok" if ready else "degraded",
+        "ready": ready,
+        "service": "shield-agent-backend",
+        "database": db_health,
+        "time": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 @app.post("/api/auth/signup")
@@ -375,9 +393,12 @@ def change_password(payload: ChangePasswordSchema, user: dict = Depends(current_
 @app.get("/api/dashboard")
 def dashboard(user: dict = Depends(current_user)):
     projects = visible_projects(user)
-    tasks = [t for p in projects for t in p.get("tasks", [])]
+    active_projects = [p for p in projects if not workflow.is_project_completed(p)]
+    completed_projects = [p for p in projects if workflow.is_project_completed(p)]
+    tasks = [t for p in active_projects for t in p.get("tasks", [])]
     return {
-        "active_projects": len(projects),
+        "active_projects": len(active_projects),
+        "completed_projects": len(completed_projects),
         "tasks_in_progress": sum(1 for t in tasks if t.get("status") == "In Progress"),
         "completed_tasks": sum(1 for t in tasks if t.get("status") == "Completed"),
         "needs_attention": sum(1 for t in tasks if t.get("status") in ("Delayed", "Blocked")),
@@ -428,8 +449,11 @@ def mark_notifications_read(payload: NotificationReadSchema, user: dict = Depend
 # PROJECTS & TEAM
 # ============================================================================
 @app.get("/api/projects")
-def list_projects(user: dict = Depends(current_user)):
-    return [enrich(p) for p in visible_projects(user)]
+def list_projects(active_only: bool = Query(default=False), user: dict = Depends(current_user)):
+    projs = visible_projects(user)
+    if active_only:
+        projs = [p for p in projs if not workflow.is_project_completed(p)]
+    return [enrich(p) for p in projs]
 
 
 @app.get("/api/projects/{project_id}")
@@ -475,9 +499,12 @@ def create_project(payload: CreateProjectSchema, user: dict = Depends(coordinato
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    # Auto-run Plan + Delegate so the Task Planning page opens with a ready draft.
+    # Auto-run Plan + Hybrid Delegation so tasks are distributed by allocation_mode across the team.
     proj_doc["tasks"] = orchestrator_agent.run_plan_mode(proj_doc)["tasks"]
-    proj_doc["tasks"] = orchestrator_agent.run_delegate_mode(proj_doc)["tasks"]
+    if proj_doc.get("team_members"):
+        workflow.run_hybrid_delegation_pipeline(proj_doc, orchestrator=orchestrator_agent, preserve_decisions=False)
+    else:
+        proj_doc["tasks"] = orchestrator_agent.run_delegate_mode(proj_doc)["tasks"]
     proj_doc["current_mode"] = "plan"
     if not payload.require_approval:
         workflow.approve_final_plan(proj_doc)
@@ -493,11 +520,16 @@ def update_project(project_id: str, data: dict, user: dict = Depends(coordinator
         "title", "description", "project_type", "deadline", "estimated_duration",
         "team_size", "team_members", "team_availability_days", "general_notes",
         "allocation_mode", "enable_dependency_checks", "require_approval",
-        "current_mode", "resources",
+        "current_mode", "resources", "project_completed", "completed_at", "status",
     }
     fields = {k: v for k, v in data.items() if k in allowed}
     if "title" in fields and not str(fields["title"]).strip():
         raise HTTPException(status_code=422, detail="Project title cannot be empty.")
+    if "deadline" in fields and fields["deadline"] is not None:
+        try:
+            fields["deadline"] = normalize_deadline_date(str(fields["deadline"]))
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
     if "team_members" in fields and isinstance(fields["team_members"], list):
         validated_members = []
         for idx, m in enumerate(fields["team_members"]):
@@ -509,13 +541,54 @@ def update_project(project_id: str, data: dict, user: dict = Depends(coordinator
         if "team_size" not in fields:
             fields["team_size"] = len(validated_members)
 
+    mode_changed = "allocation_mode" in fields and fields["allocation_mode"] != proj.get("allocation_mode")
     updated = projects_col.update_one({"id": proj["id"]}, fields)
     if data.get("replan"):
         tasks = orchestrator_agent.run_plan_mode(updated)["tasks"]
         updated["tasks"] = tasks
-        tasks = orchestrator_agent.run_delegate_mode(updated)["tasks"]
-        updated = projects_col.update_one({"id": proj["id"]}, {"tasks": tasks, "current_mode": "plan"})
+        if updated.get("team_members"):
+            workflow.run_hybrid_delegation_pipeline(updated, orchestrator=orchestrator_agent, preserve_decisions=False)
+        else:
+            updated["tasks"] = orchestrator_agent.run_delegate_mode(updated)["tasks"]
+        updated = projects_col.update_one(
+            {"id": proj["id"]},
+            {"tasks": updated["tasks"], "assignments": updated.get("assignments", []), "current_mode": "plan"},
+        )
+    elif mode_changed and updated.get("tasks") and updated.get("team_members"):
+        workflow.run_hybrid_delegation_pipeline(updated, orchestrator=orchestrator_agent, preserve_decisions=False)
+        updated = projects_col.update_one(
+            {"id": proj["id"]},
+            {"tasks": updated["tasks"], "assignments": updated.get("assignments", [])},
+        )
     return enrich(updated)
+
+
+@app.post("/api/projects/{project_id}/complete")
+@app.post("/projects/{project_id}/complete")
+def complete_project_endpoint(project_id: str, user: dict = Depends(current_user)):
+    proj = get_project_for(project_id, user)
+    require_project_member(proj, user)
+    now_iso = datetime.now(timezone.utc).isoformat()
+    completed_at = datetime.now(timezone.utc).strftime("%d-%m-%y")
+    tasks = proj.get("tasks", [])
+    for t in tasks:
+        t["status"] = "Completed"
+        t["progress_pct"] = 100
+        t["blocked_reason"] = ""
+        if not t.get("actual_end"):
+            t["actual_end"] = now_iso[:10]
+
+    updated = projects_col.update_one(
+        {"id": proj["id"]},
+        {
+            "tasks": tasks,
+            "project_completed": True,
+            "completed_at": completed_at,
+            "status": "completed",
+            "current_mode": "completed",
+        },
+    )
+    return enrich(updated or proj)
 
 
 @app.delete("/api/projects/{project_id}")
@@ -712,27 +785,71 @@ def orchestrate_plan(project_id: str, user: dict = Depends(coordinator_only)):
     proj = get_project_for(project_id, user)
     result = orchestrator_agent.run_plan_mode(proj)
     proj["tasks"] = result["tasks"]
-    del_result = orchestrator_agent.run_delegate_mode(proj)
+    if proj.get("team_members"):
+        workflow.run_hybrid_delegation_pipeline(proj, orchestrator=orchestrator_agent, preserve_decisions=False)
+    else:
+        proj["tasks"] = orchestrator_agent.run_delegate_mode(proj)["tasks"]
     updated = projects_col.update_one(
         {"id": proj["id"]},
-        {"tasks": del_result["tasks"], "current_mode": "plan", "plan_approved": False},
+        {
+            "tasks": proj["tasks"],
+            "assignments": proj.get("assignments", []),
+            "current_mode": "plan",
+            "plan_approved": False,
+        },
     )
-    return {"mode": "plan", "tasks": del_result["tasks"], "latency_ms": result["latency_ms"], "project": enrich(updated)}
+    return {"mode": "plan", "tasks": proj["tasks"], "latency_ms": result["latency_ms"], "project": enrich(updated)}
 
 
 @app.post("/api/projects/{project_id}/orchestrate/delegate")
-def orchestrate_delegate(project_id: str, user: dict = Depends(coordinator_only)):
+def orchestrate_delegate(
+    project_id: str,
+    data: Optional[dict] = None,
+    user: dict = Depends(coordinator_only),
+):
+    t0 = time.perf_counter()
     proj = get_project_for(project_id, user)
-    for t in proj.get("tasks", []):  # a fresh run replaces earlier suggestions that were never decided
-        if t.get("delegation_decision") in ("Pending", "Rejected") and t.get("status") != "Completed":
+    if isinstance(data, dict):
+        req_mode = (data.get("allocation_mode") or data.get("mode") or "").strip()
+        if req_mode in ("Balanced", "Skill-Based", "Load-Based"):
+            proj["allocation_mode"] = req_mode
+
+    for t in proj.get("tasks", []):  # a fresh run replaces earlier suggestions so work distributes by allocation mode
+        if t.get("status") != "Completed":
             t["assigned_member_id"] = t["assigned_member_name"] = None
+            t["delegation_status"] = "pending"
+            t["delegation_decision"] = "Pending"
+            t["rejected_member_ids"] = []
         t["approved"] = False
-    result = orchestrator_agent.run_delegate_mode(proj)
+
+    if proj.get("team_members"):
+        workflow.run_hybrid_delegation_pipeline(proj, orchestrator=orchestrator_agent, preserve_decisions=False)
+        tasks_out = proj["tasks"]
+        passing = sum(1 for t in tasks_out if (t.get("rule_results") or {}).get("passed_all", True))
+        rule_rate = round((passing / max(len(tasks_out), 1)) * 100, 1)
+    else:
+        del_res = orchestrator_agent.run_delegate_mode(proj)
+        tasks_out = del_res["tasks"]
+        rule_rate = del_res.get("rule_compliance_rate", 0)
+
     updated = projects_col.update_one(
-        {"id": proj["id"]}, {"tasks": result["tasks"], "current_mode": "delegate", "plan_approved": False}
+        {"id": proj["id"]},
+        {
+            "allocation_mode": proj.get("allocation_mode", "Balanced"),
+            "tasks": tasks_out,
+            "assignments": proj.get("assignments", []),
+            "current_mode": "delegate",
+            "plan_approved": False,
+        },
     )
-    result["project"] = enrich(updated)
-    return result
+    return {
+        "mode": "delegate",
+        "allocation_mode": proj.get("allocation_mode", "Balanced"),
+        "tasks": tasks_out,
+        "rule_compliance_rate": rule_rate,
+        "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
+        "project": enrich(updated),
+    }
 
 
 @app.get("/api/projects/{project_id}/orchestrate/monitor")
@@ -894,6 +1011,7 @@ def _perform_task_update(proj: dict, task_id: str, payload: UpdateTaskSchema, us
     except workflow.ScheduleError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
+    workflow.sync_project_completion_state(proj)
     updated_proj = projects_col.update_one(
         {"id": proj["id"]},
         {
@@ -901,6 +1019,9 @@ def _perform_task_update(proj: dict, task_id: str, payload: UpdateTaskSchema, us
             "task_dependencies": proj.get("task_dependencies", []),
             "plan_approved": proj.get("plan_approved", False),
             "plan_locked": proj.get("plan_locked", False),
+            "project_completed": proj.get("project_completed", False),
+            "completed_at": proj.get("completed_at"),
+            "status": proj.get("status", "planning"),
         },
     )
     updated_task = workflow.find_task(updated_proj, task_id)
@@ -1065,13 +1186,33 @@ def _delegation_payload_with_project(proj: dict, extra: Optional[dict] = None) -
 
 @app.post("/api/projects/{project_id}/delegation/generate")
 @app.post("/projects/{project_id}/delegation/generate")
-def generate_project_delegation_endpoint(project_id: str, user: dict = Depends(current_user)):
+def generate_project_delegation_endpoint(
+    project_id: str,
+    data: Optional[dict] = None,
+    user: dict = Depends(current_user),
+):
     proj = get_project_for(project_id, user)
     require_project_member(proj, user)
-    workflow.run_hybrid_delegation_pipeline(proj, orchestrator=orchestrator_agent, preserve_decisions=True)
+    preserve = True
+    if isinstance(data, dict):
+        req_mode = (data.get("allocation_mode") or data.get("mode") or "").strip()
+        if req_mode in ("Balanced", "Skill-Based", "Load-Based"):
+            proj["allocation_mode"] = req_mode
+            preserve = False
+        if data.get("redistribute") or data.get("force"):
+            preserve = False
+    if not preserve:
+        for t in proj.get("tasks", []):
+            if t.get("status") != "Completed":
+                t["delegation_status"] = "pending"
+                t["delegation_decision"] = "Pending"
+                t["rejected_member_ids"] = []
+                t["approved"] = False
+    workflow.run_hybrid_delegation_pipeline(proj, orchestrator=orchestrator_agent, preserve_decisions=preserve)
     updated = projects_col.update_one(
         {"id": proj["id"]},
         {
+            "allocation_mode": proj.get("allocation_mode", "Balanced"),
             "tasks": proj["tasks"],
             "assignments": proj.get("assignments", []),
             "status": "delegation",
@@ -1352,6 +1493,9 @@ def patch_task_status_endpoint(
             "tasks": proj["tasks"],
             "notifications": proj.get("notifications", []),
             "delegation_audit_log": proj.get("delegation_audit_log", []),
+            "project_completed": proj.get("project_completed", False),
+            "completed_at": proj.get("completed_at"),
+            "status": proj.get("status", "monitoring"),
         },
     )
     dash["project"] = enrich(updated or proj)
@@ -2046,7 +2190,7 @@ def patch_project_allocation_settings(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
-    projects_col.update_one(
+    updated = projects_col.update_one(
         {"id": proj["id"]},
         {
             "allocation_mode": proj["allocation_mode"],
@@ -2061,6 +2205,7 @@ def patch_project_allocation_settings(
         },
     )
     result["can_edit"] = True
+    result["project"] = enrich(updated or proj)
     return result
 
 
@@ -2140,6 +2285,49 @@ def serve_frontend_root():
     return {"status": "ok", "message": "S.H.I.E.L.D. API is running. Build frontend or open Vite on port 5173."}
 
 
+def _is_port_in_use(port: int, host: str = "127.0.0.1") -> bool:
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(0.6)
+        return sock.connect_ex((host, port)) == 0
+
+
+def _is_shield_running_on(port: int) -> bool:
+    import json
+    import urllib.request
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1.5) as resp:
+            if resp.status == 200:
+                payload = json.loads(resp.read().decode("utf-8"))
+                return payload.get("service") == "shield-agent-backend" or payload.get("status") == "ok"
+    except Exception:
+        pass
+    return False
+
+
+def _find_free_port(start_port: int, max_attempts: int = 20) -> int:
+    for candidate in range(start_port + 1, start_port + max_attempts + 1):
+        if not _is_port_in_use(candidate):
+            return candidate
+    raise RuntimeError(f"No free port available near {start_port}.")
+
+
 if __name__ == "__main__":
+    import sys
     import uvicorn
-    uvicorn.run("main:app", host="127.0.0.1", port=8010, reload=False)
+
+    port = int(os.getenv("PORT", "8010"))
+    if _is_port_in_use(port):
+        if _is_shield_running_on(port):
+            print(f"[SHIELD] Backend is already running on http://127.0.0.1:{port} — reusing existing server.")
+            sys.exit(0)
+        auto_port = os.getenv("SHIELD_AUTO_PORT", "true").lower() == "true"
+        if auto_port:
+            fallback_port = _find_free_port(port)
+            print(f"[SHIELD] Port {port} is occupied by another process; starting backend on port {fallback_port} instead.")
+            port = fallback_port
+        else:
+            print(f"[SHIELD] Port {port} is already in use by another process. Set PORT=<free_port> and retry.")
+            sys.exit(1)
+
+    uvicorn.run(app, host="0.0.0.0", port=port, reload=False)

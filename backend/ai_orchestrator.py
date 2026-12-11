@@ -8,6 +8,31 @@ from typing import Dict, Any, List
 from dotenv import load_dotenv
 
 load_dotenv()
+
+
+def _parse_deadline_date(deadline_str: str):
+    raw = str(deadline_str or "").strip()
+    if not raw:
+        return None
+    for fmt in ("%d-%m-%y", "%d-%m-%Y", "%Y-%m-%d", "%d/%m/%y", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(raw[:10] if fmt == "%Y-%m-%d" else raw, fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def _short_description(text: str, max_words: int = 12) -> str:
+    """Keep task descriptions concise: strip appended notes, keep first sentence, and cap words."""
+    if not text:
+        return ""
+    s = str(text).split(" | ")[0]
+    s = re.sub(r"\s*\((Scheduled around|Accounts for)[^)]*\)", "", s, flags=re.IGNORECASE)
+    s = s.split(". ")[0].strip().rstrip(".")
+    words = [w for w in s.split() if w]
+    return " ".join(words[:max_words]) + "…" if len(words) > max_words else s
+
+
 genai = None
 if os.getenv("SHIELD_USE_GEMINI", "false").lower() == "true":
     try:
@@ -42,6 +67,7 @@ Return ONLY valid JSON with:
     "plan": """You are S.H.I.E.L.D., a single intelligent Project Orchestrator Agent operating in ROLE-MODE 2: PLAN.
 Break this {project_type} project into 6 to 8 structured, actionable tasks (including UI/UX, domain engineering, integration, and validation).
 IMPORTANT: Priority belongs to individual tasks ("High", "Medium", "Low"), NOT the overall project.
+Keep each "description" to ONE short sentence (max 12 words). Keep task titles short (2-4 words).
 
 Project Title: {title}
 Project Type: {project_type}
@@ -367,8 +393,9 @@ class ShieldOrchestratorAgent:
         schedule_warning = None
         available_days = None
         if deadline_str:
-            try:
-                dl_dt = datetime.strptime(deadline_str[:10], "%Y-%m-%d").date()
+            dl_parsed = _parse_deadline_date(deadline_str)
+            if dl_parsed:
+                dl_dt = dl_parsed.date()
                 today = datetime.now().date()
                 available_days = (dl_dt - today).days
                 if available_days < 0:
@@ -378,8 +405,6 @@ class ShieldOrchestratorAgent:
                         f"Scheduling concern: Expected duration is {duration_str} (~{expected_days} days), "
                         f"but only {available_days} days remain until the deadline ({deadline_str})."
                     )
-            except Exception:
-                pass
 
         # Missing fields & warnings
         missing = []
@@ -557,10 +582,10 @@ class ShieldOrchestratorAgent:
 
         # Calculate realistic due dates scaled between today and the project deadline
         base_date = datetime.now()
-        try:
-            dl_date = datetime.strptime(deadline_str[:10], "%Y-%m-%d")
+        dl_date = _parse_deadline_date(deadline_str)
+        if dl_date is not None:
             total_span_days = max(7, (dl_date - base_date).days)
-        except Exception:
+        else:
             total_span_days = 28
 
         structured_tasks = []
@@ -574,7 +599,7 @@ class ShieldOrchestratorAgent:
             structured_tasks.append({
                 "id": f"task_{idx + 1}_{str(uuid.uuid4())[:4]}",
                 "title": t.get("title", f"Task {idx + 1}"),
-                "description": t.get("description", ""),
+                "description": _short_description(t.get("description", "")),
                 "priority": t.get("priority", "High" if idx < 2 else "Medium"),
                 "estimated_duration": t.get("estimated_duration", f"{days} Days"),
                 "estimated_days": days,
@@ -626,14 +651,12 @@ class ShieldOrchestratorAgent:
         be_tool = next((s for s in sw_tools if any(k in s.lower() for k in ("node", "express", "fastapi", "django", "flask"))), "Node.js + Express")
         ml_tool = next((s for s in sw_tools if any(k in s.lower() for k in ("python", "ml", "tensor", "pytorch"))), None)
         limited_eq = [e.get("name") for e in equip_items if e.get("status") in ("Limited", "Unavailable")]
-        constraint_suffix = f" (Scheduled around constraint: {constraints_notes})" if constraints_notes else ""
-        equip_suffix = f" (Accounts for limited {', '.join(limited_eq)} availability)" if limited_eq else ""
 
         if project_type == "Hardware":
             return [
                 {
                     "title": "Requirement Analysis & Hardware Architecture",
-                    "description": f"Define electrical, sensor, and BOM specifications for {title}. {desc[:120]}{(' | Budget: ' + budget_notes) if budget_notes else ''}",
+                    "description": f"Define electrical, sensor, and BOM specifications for {title}.",
                     "priority": "High",
                     "estimated_duration": "3 Days",
                     "estimated_days": 3,
@@ -666,7 +689,7 @@ class ShieldOrchestratorAgent:
                 },
                 {
                     "title": "Prototype Assembly & Soldering",
-                    "description": f"Assemble and wire {hw_label} on breadboard/PCB and verify power rails.{equip_suffix}{constraint_suffix}",
+                    "description": f"Assemble and wire {hw_label} on breadboard/PCB and verify power rails.",
                     "priority": "High",
                     "estimated_duration": "5 Days" if limited_eq else "4 Days",
                     "estimated_days": 5 if limited_eq else 4,
@@ -688,7 +711,7 @@ class ShieldOrchestratorAgent:
                 },
                 {
                     "title": "Hardware-in-the-Loop Testing & Final Report",
-                    "description": f"Validate end-to-end sensor accuracy, stability, and documentation for {title}.{constraint_suffix}",
+                    "description": f"Validate end-to-end sensor accuracy, stability, and documentation for {title}.",
                     "priority": "High",
                     "estimated_duration": "3 Days",
                     "estimated_days": 3,
@@ -793,7 +816,7 @@ class ShieldOrchestratorAgent:
             return [
                 {
                     "title": "Literature Review & Problem Formulation",
-                    "description": f"Survey existing methodologies, datasets, and benchmarks for {title}. {desc[:100]}",
+                    "description": f"Survey existing methods, datasets, and benchmarks for {title}.",
                     "priority": "High",
                     "estimated_duration": "3 Days",
                     "estimated_days": 3,
@@ -851,7 +874,7 @@ class ShieldOrchestratorAgent:
             return [
                 {
                     "title": "Requirement Analysis & System Design",
-                    "description": f"Analyze user stories, API contracts, and system architecture for {title}. {desc[:110]}",
+                    "description": f"Analyze requirements and system architecture for {title}.",
                     "priority": "High",
                     "estimated_duration": "2 Days",
                     "estimated_days": 2,
@@ -932,15 +955,22 @@ class ShieldOrchestratorAgent:
         if not members:
             return {"mode": "delegate", "tasks": tasks, "rule_compliance_rate": 0, "latency_ms": 0}
 
-        # Track simulated workload as tasks are allocated
+        # Track simulated workload, task counts, and sequential task assignees so work distributes across the team
         simulated_load = {m["id"]: int(m.get("current_workload", 40)) for m in members}
         task_counts = {m["id"]: 0 for m in members}
+        task_assignee_map: Dict[str, str] = {}
+        last_assigned_mid = None
         compliant_assignments = 0
 
         for task in tasks:
             req_skills = [s.lower() for s in task.get("required_skills", [])]
             title_lower = task.get("title", "").lower()
             cat_lower = task.get("category", "").lower()
+            pred_member_ids = set()
+            for dep in (task.get("dependencies") or []):
+                dep_mid = task_assignee_map.get(str(dep).strip().lower())
+                if dep_mid:
+                    pred_member_ids.add(dep_mid)
 
             best_member = None
             best_score = -9999
@@ -975,18 +1005,26 @@ class ShieldOrchestratorAgent:
                         prof_bonus += 12
                     elif lvl == "Intermediate":
                         prof_bonus += 5
-                skill_score = (len(matched_skills) * 35) + prof_bonus
+                skill_score = (len(matched_skills) * 32) + prof_bonus
 
-                # Explicit Rule 3: Workload-aware scoring (penalize overloaded >=85% members heavily in Balanced & Load-Based modes)
+                # Explicit Rule 3: Allocation-mode-aware scoring (Balanced, Skill-Based, Load-Based)
                 workload_headroom = max(0, 100 - curr_load)
                 overload_penalty = 55 if (curr_load >= 85 and allocation_mode != "Skill-Based") else (25 if curr_load >= 85 else 0)
+                is_seq_repeat = len(members) > 1 and (mid in pred_member_ids or mid == last_assigned_mid)
                 if allocation_mode == "Load-Based":
-                    workload_score = (workload_headroom * 0.85) - overload_penalty
+                    workload_score = (workload_headroom * 1.55) - overload_penalty
+                    skill_score *= 0.40
+                    count_penalty = task_counts[mid] * 30
+                    seq_penalty = 22 if is_seq_repeat else 0
                 elif allocation_mode == "Skill-Based":
-                    workload_score = (workload_headroom * 0.2) - overload_penalty
-                    skill_score *= 1.65
+                    workload_score = (workload_headroom * 0.30) - overload_penalty
+                    skill_score *= 1.80
+                    count_penalty = task_counts[mid] * 14
+                    seq_penalty = 10 if is_seq_repeat else 0
                 else:  # Balanced
-                    workload_score = (workload_headroom * 0.45) - overload_penalty
+                    workload_score = (workload_headroom * 0.90) - overload_penalty
+                    count_penalty = task_counts[mid] * 24
+                    seq_penalty = 18 if is_seq_repeat else 0
 
                 # Explicit Rule 4: Availability & Weekly Schedule score (Available vs Busy vs Away/Off days)
                 week = m.get("weekly_availability") or {}
@@ -1004,9 +1042,9 @@ class ShieldOrchestratorAgent:
                 avail_score = avail_bonus + (avail_pct * 0.15) - schedule_penalty
 
                 # Explicit Rule 5: High Priority task bonus for top skill match
-                priority_bonus = 20 if (task.get("priority") in ("High", "Critical") and matched_skills) else 0
+                priority_bonus = 18 if (task.get("priority") in ("High", "Critical") and matched_skills) else 0
 
-                total_score = skill_score + workload_score + avail_score + priority_bonus - (task_counts[mid] * 14)
+                total_score = skill_score + workload_score + avail_score + priority_bonus - count_penalty - seq_penalty
 
                 if total_score > best_score:
                     best_score = total_score
@@ -1030,22 +1068,29 @@ class ShieldOrchestratorAgent:
                             best_reasons.append(f"Resource-aware schedule: accounts for {', '.join(limited_equip)}.")
 
             if best_member is None:
-                best_member = min(members, key=lambda x: simulated_load.get(x["id"], 50))
+                best_member = min(members, key=lambda x: (simulated_load.get(x["id"], 50), task_counts.get(x["id"], 0)))
                 best_reasons = [
                     f"Fallback assignment to {best_member['name']} based on lowest relative workload.",
                     "All primary specialists are currently at capacity or marked unavailable.",
                 ]
 
             mid = best_member["id"]
-            simulated_load[mid] = min(100, simulated_load[mid] + 10)
+            task_days = max(1, int(task.get("estimated_days") or task.get("duration_days") or 3))
+            simulated_load[mid] = min(100, simulated_load[mid] + max(8, round(task_days * 4.5)))
             task_counts[mid] += 1
+            task_assignee_map[title_lower] = mid
+            if task.get("id"):
+                task_assignee_map[str(task["id"]).lower()] = mid
+            last_assigned_mid = mid
             compliant_assignments += 1
 
             task["suggested_member_id"] = mid
             task["suggested_member_name"] = best_member["name"]
-            if not task.get("assigned_member_id"):
+            if task.get("delegation_status") != "accepted" and task.get("status") != "Completed":
                 task["assigned_member_id"] = mid
                 task["assigned_member_name"] = best_member["name"]
+                task["assignee_id"] = mid
+                task["assignee_name"] = best_member["name"].split(" ")[0]
             task["assignment_reasons"] = best_reasons
             if task.get("delegation_decision") == "Pending":
                 task["delegation_decision"] = "Pending"
