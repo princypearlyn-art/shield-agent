@@ -1051,6 +1051,8 @@ def infer_required_skills_for_task(task: Dict[str, Any]) -> List[str]:
     if title_low == "testing":
         return ["Frontend", "React", "Web Dev"]
 
+    if "testing" in title_low or "qa" in title_low:
+        return ["Testing", "Documentation", "QA"]
     existing = [str(s).strip() for s in (task.get("required_skills") or []) if str(s).strip()]
     if existing:
         return existing
@@ -1095,34 +1097,135 @@ def _member_effective_base_workload(member: Dict[str, Any], task: Dict[str, Any]
     return raw_wl
 
 
+def _norm_skill_token(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", str(text or "").lower())
+
+
+SKILL_DOMAIN_SYNONYMS: Dict[str, Tuple[str, ...]] = {
+    "ui/ux": (
+        "ui/ux", "uiux", "ui", "ux", "figma", "design", "wireframe", "prototype",
+        "tailwind", "css", "html", "html/css", "scss", "xd", "sketch", "canva",
+    ),
+    "design": (
+        "ui/ux", "uiux", "figma", "design", "wireframe", "prototype", "tailwind",
+        "css", "html", "ppt", "presentation", "architecture",
+    ),
+    "figma": ("figma", "ui/ux", "uiux", "design", "wireframe", "prototype", "xd", "sketch"),
+    "planning": (
+        "planning", "requirements", "requirement", "srs", "documentation",
+        "technical writing", "writing", "latex", "literature review", "research",
+        "ppt", "product", "agile", "scrum", "analysis",
+    ),
+    "frontend": (
+        "frontend", "front-end", "react", "vue", "angular", "next", "nextjs",
+        "web dev", "web", "html", "css", "html/css", "javascript", "js",
+        "typescript", "ts", "tailwind", "tailwindcss", "bootstrap", "uiux", "ui/ux", "flutter",
+    ),
+    "react": (
+        "react", "reactjs", "nextjs", "frontend", "javascript", "typescript",
+        "html/css", "tailwind", "vue", "angular", "web dev",
+    ),
+    "web dev": (
+        "web dev", "web", "frontend", "react", "html", "css", "html/css",
+        "javascript", "typescript", "tailwind", "node", "express",
+    ),
+    "backend": (
+        "backend", "back-end", "node", "nodejs", "node.js", "express", "fastapi",
+        "django", "flask", "spring", "api", "apis", "rest", "rest api", "graphql",
+        "sql", "mysql", "my sql", "postgresql", "postgres", "mongodb", "mongo",
+        "sqlite", "redis", "database", "db", "postman", "docker", "aws", "azure", "gcp", "linux",
+    ),
+    "node.js": (
+        "node.js", "nodejs", "node", "express",
+        "backend", "rest api", "apis", "api", "postman", "mongodb", "sql", "mysql", "postgresql", "docker",
+    ),
+    "qa": (
+        "qa", "quality assurance", "testing", "test", "bug", "bug tracking",
+        "test case", "test case writing", "selenium", "cypress", "jest", "pytest",
+    ),
+    "apis": (
+        "apis", "api", "rest", "rest api", "graphql", "postman", "backend",
+        "node.js", "express", "fastapi", "django", "flask", "mysql", "postgresql", "mongodb", "redis",
+    ),
+    "data science": (
+        "data science", "data", "ml", "machine learning", "ai", "ai agents",
+        "llm", "llm integration", "nlp", "deep learning", "tensorflow", "pytorch",
+        "scikit", "scikit learn", "sklearn", "keras", "pandas", "numpy", "python", "analytics", "ai models",
+    ),
+    "python": (
+        "python", "ml", "ai", "ai agents", "llm", "nlp", "pytorch", "tensorflow",
+        "scikit", "fastapi", "django", "flask", "pandas", "data science", "ai models",
+    ),
+    "ml": (
+        "ml", "machine learning", "ai", "ai models", "ai agents", "llm", "llm integration",
+        "nlp", "deep learning", "tensorflow", "pytorch", "scikit", "scikit learn", "data science", "python",
+    ),
+    "testing": (
+        "testing", "test", "qa", "quality assurance", "bug", "bug tracking",
+        "test case", "test case writing", "unit test", "selenium", "cypress",
+        "jest", "pytest", "postman", "debugging", "verification", "validation",
+    ),
+    "documentation": (
+        "documentation", "technical writing", "writing", "latex", "ppt",
+        "report", "literature review", "research", "planning",
+    ),
+    "hardware": (
+        "hardware", "iot", "embedded", "esp32", "arduino", "raspberry",
+        "microcontroller", "sensor", "pcb", "circuit", "soldering", "electronics", "c++", "stm32",
+    ),
+    "iot": (
+        "iot", "hardware", "embedded", "esp32", "arduino", "raspberry",
+        "sensor", "microcontroller", "mqtt", "electronics", "c++",
+    ),
+}
+
+
 def _skill_matches_member(req_skill: str, member: Dict[str, Any]) -> bool:
     r_low = req_skill.strip().lower()
-    m_skills = [str(s).strip().lower() for s in (member.get("skills") or [])]
-    if r_low in m_skills:
+    r_norm = _norm_skill_token(r_low)
+    m_skills = [str(s).strip().lower() for s in (member.get("skills") or []) if str(s).strip()]
+    m_norms = [_norm_skill_token(s) for s in m_skills]
+    if not m_skills:
+        return False
+
+    if r_low in m_skills or (r_norm and r_norm in m_norms):
         return True
-    synonyms = {
-        "testing": ("frontend", "web dev", "react", "testing", "qa"),
-        "web dev": ("frontend", "react", "web dev"),
-        "apis": ("backend", "node.js", "apis", "api"),
-        "design": ("ui/ux", "figma", "design"),
-    }
-    for cand in synonyms.get(r_low, ()):
-        if cand in m_skills:
-            return True
-    return any(r_low in ms or ms in r_low for ms in m_skills if len(ms) >= 3 and len(r_low) >= 3)
+
+    for cand in SKILL_DOMAIN_SYNONYMS.get(r_low, ()):
+        c_low = cand.lower()
+        c_norm = _norm_skill_token(c_low)
+        for ms, mn in zip(m_skills, m_norms):
+            if c_low == ms or (c_norm and c_norm == mn):
+                return True
+            if len(c_low) >= 3 and (c_low in ms or (len(ms) >= 3 and ms in c_low)):
+                return True
+            if len(c_norm) >= 3 and (c_norm in mn or (len(mn) >= 3 and mn in c_norm)):
+                return True
+
+    return any(
+        (len(ms) >= 3 and len(r_low) >= 3 and (r_low in ms or ms in r_low))
+        or (len(mn) >= 3 and len(r_norm) >= 3 and (r_norm in mn or mn in r_norm))
+        for ms, mn in zip(m_skills, m_norms)
+    )
 
 
 def _member_focus_phrase(member: Dict[str, Any]) -> str:
     skills_low = " ".join(str(s).lower() for s in (member.get("skills") or []))
     role_low = (member.get("role") or "").lower()
-    if "ui/ux" in skills_low or "figma" in skills_low:
-        return "UI/UX focus"
-    if "frontend" in skills_low or "react" in skills_low:
+    if any(k in skills_low for k in ("ui/ux", "uiux", "figma", "tailwind")):
+        return "UI/UX & frontend focus"
+    if any(k in skills_low for k in ("front", "react", "typescript", "javascript", "html/css")):
         return "frontend focus"
-    if "backend" in skills_low or "node" in skills_low:
-        return "backend focus"
-    if "data" in skills_low or "iot" in role_low or "ml" in skills_low:
-        return "data & IoT focus"
+    if any(k in skills_low for k in ("back", "node", "sql", "postgres", "mongo", "redis", "docker", "postman", "aws")):
+        return "backend & database focus"
+    if any(k in skills_low for k in ("llm", "nlp", "pytorch", "tensorflow", "scikit", "ai", "ml", "data")):
+        return "AI/ML & data focus"
+    if any(k in skills_low for k in ("test", "bug", "qa")):
+        return "QA & testing focus"
+    if any(k in skills_low for k in ("latex", "writing", "literature", "ppt")):
+        return "documentation & analysis focus"
+    if any(k in skills_low or k in role_low for k in ("iot", "hardware", "esp32", "arduino")):
+        return "hardware & IoT focus"
     return f"{member.get('role', 'general')} focus"
 
 
@@ -1200,6 +1303,14 @@ def evaluate_member_for_task(
         skill_passed = (has_hw and len(matched_skills) >= 1) if any_team_hw else (len(matched_skills) >= 1)
     else:
         skill_passed = len(matched_skills) >= 1
+
+    # Also treat testing/documentation tasks cleanly: prefer QA/doc specialists over unrelated frontend match
+    if "testing" in title_low or "documentation" in title_low:
+        qa_doc_hit = _skill_matches_member("testing", member) or _skill_matches_member("documentation", member)
+        if qa_doc_hit and not skill_passed:
+            skill_passed = True
+            matched_skills.append("Testing & Docs")
+            skill_ratio = max(skill_ratio, 0.75)
 
     if not skill_passed and mode == "Load-Based" and workload_passed and avail_passed:
         skill_passed = True
@@ -1396,6 +1507,46 @@ def evaluate_member_for_task(
     }
 
 
+def _sanitize_project_isolation(project: Dict[str, Any]) -> None:
+    """
+    Guarantees strict single-project boundary isolation:
+      - Stamps this project's ID on all its tasks and team members.
+      - Removes any stale or cross-project member IDs from task assignments/suggestions/rejections
+        so members from another active project can never leak into this project's delegation.
+    """
+    pid = project.get("id")
+    members = project.get("team_members") or []
+    valid_member_ids = set()
+    for m in members:
+        if pid:
+            m["project_id"] = pid
+        if m.get("id"):
+            valid_member_ids.add(m["id"])
+
+    for t in (project.get("tasks") or []):
+        if pid:
+            t["project_id"] = pid
+        if t.get("assigned_member_id") and t["assigned_member_id"] not in valid_member_ids:
+            t["assigned_member_id"] = None
+            t["assigned_member_name"] = None
+            t["assignee_id"] = None
+            t["assignee_name"] = None
+            if (t.get("delegation_status") or "").lower() == "accepted":
+                t["delegation_status"] = "pending"
+                t["delegation_decision"] = "Pending"
+                t["approved"] = False
+        if t.get("suggested_member_id") and t["suggested_member_id"] not in valid_member_ids:
+            t["suggested_member_id"] = None
+            t["suggested_member_name"] = None
+        if isinstance(t.get("rejected_member_ids"), list):
+            t["rejected_member_ids"] = [mid for mid in t["rejected_member_ids"] if mid in valid_member_ids]
+        if isinstance(t.get("alternatives"), list):
+            t["alternatives"] = [
+                alt for alt in t["alternatives"]
+                if not alt.get("member_id") or alt["member_id"] in valid_member_ids
+            ]
+
+
 def run_hybrid_delegation_pipeline(
     project: Dict[str, Any],
     orchestrator: Any = None,
@@ -1410,6 +1561,7 @@ def run_hybrid_delegation_pipeline(
       5. Grounded reasons & alternatives (or Conflict state with per-candidate rule failure breakdown)
       6. Compute current -> after workload % and return full delegation state.
     """
+    _sanitize_project_isolation(project)
     compute_project_schedule(project, validate_strict=False)
     tasks = project.get("tasks", [])
     members = project.get("team_members", [])
@@ -1515,7 +1667,19 @@ def run_hybrid_delegation_pipeline(
         shortlist = [ev for ev in eligible_evals if ev["passed_all"]]
         shortlist.sort(key=lambda ev: -ev["score"])
 
-        # For Load-Based or Balanced mode, if strict skill match filtered everyone out, allow available under-threshold members
+        # If no candidate passes all 5 rules, try domain-matched available/low-load candidates (e.g., Busy specialist when no Available specialist exists)
+        if not shortlist and mode in ("Skill-Based", "Balanced"):
+            skill_candidates = [
+                ev
+                for ev in eligible_evals
+                if any(sm.get("matched") for sm in (ev.get("skill_matches") or []))
+                and int(ev.get("after_workload_pct") or 100) <= int(project.get("workload_threshold") or DELEGATION_WORKLOAD_LIMIT) + 15
+            ]
+            if skill_candidates:
+                skill_candidates.sort(key=lambda ev: -ev["score"])
+                shortlist = skill_candidates
+
+        # For Load-Based or Balanced mode, if still empty, allow available under-threshold members distributed by load
         if not shortlist and mode in ("Load-Based", "Balanced"):
             cap_candidates = [
                 ev
@@ -1693,6 +1857,7 @@ def append_delegation_audit_log(
 
 
 def build_project_delegation_response(project: Dict[str, Any], extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    _sanitize_project_isolation(project)
     tasks = project.get("tasks", [])
     members = project.get("team_members", [])
     # Ensure every task has delegation fields populated

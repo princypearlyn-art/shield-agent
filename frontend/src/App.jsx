@@ -436,6 +436,39 @@ export default function App() {
     activeProjects.find((p) => p.id === selectedProjectId) || activeProjects[0] || null;
   const isCoordinator = (user.role || 'Project Coordinator').toLowerCase().includes('coordinator');
 
+  // Keep a ref of the active project ID to prevent stale async/SSE responses from mixing projects
+  const selectedProjectIdRef = useRef(null);
+  selectedProjectIdRef.current = currentProject?.id || null;
+
+  // Strictly reset all project-scoped UI state whenever switching between active projects
+  useEffect(() => {
+    setSelectedDelegationTaskId(null);
+    setDelegationAuditLog([]);
+    setClarifyReport(null);
+    setMonitorReport(null);
+    setDashboardData(null);
+    setChangeAssigneeCandidates([]);
+    setSelectedReassignMemberId('');
+    setShowChangeAssigneeModal(false);
+    setShowRejectModal(false);
+    setDrawerTaskDetails(null);
+    setAiSuggestionModalItem(null);
+    setDashboardReassignTask(null);
+    setEditingRowId(null);
+    setDeleteTaskTarget(null);
+    setOpenDropdown(null);
+    setShowTeamMemberModal(false);
+    setChatHistory([
+      {
+        sender: 'agent',
+        mode: 'clarify',
+        text: currentProject?.title
+          ? `S.H.I.E.L.D. AI is focused on "${currentProject.title}". Ask anything about this project's tasks, delegation, or schedule.`
+          : 'Hello! I am S.H.I.E.L.D. — your Single Project Orchestrator Agent.',
+      },
+    ]);
+  }, [currentProject?.id]);
+
   // Authenticated Fetch wrapper ensuring JWT Bearer header is passed
   const authFetch = async (url, options = {}) => {
     const activeTkn = token || localStorage.getItem('shield_token');
@@ -536,7 +569,9 @@ export default function App() {
       const res = await authFetch(`/api/projects/${pid}/orchestrate/monitor`);
       if (res.ok) {
         const data = await res.json();
-        setMonitorReport(data);
+        if (selectedProjectIdRef.current === pid) {
+          setMonitorReport(data);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -1039,6 +1074,23 @@ export default function App() {
     setProjectJustCreated(false);
     setEditingDraftProjectId(null);
     setCreateStep(1);
+    setCustomDurationText('');
+    setDraftAnalysis(null);
+    setShowMemberModal(false);
+    setEditingMemberIdx(null);
+    // Keep any title/description/type/deadline entered on Home, but clear team & resources so previous project members never leak
+    setNewProject((prev) => ({
+      ...prev,
+      team_members: [],
+      team_size: 4,
+      allocation_mode: '',
+      resources: {
+        software_tools: [],
+        hardware_components: [],
+        budget_constraints: '',
+        constraints_notes: '',
+      },
+    }));
     setActiveScreen('create');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -1144,11 +1196,14 @@ export default function App() {
 
   const handleRunClarify = async () => {
     if (!currentProject) return;
+    const pid = currentProject.id;
     setLoadingAction(true);
     try {
-      const res = await authFetch(`/api/projects/${currentProject.id}/orchestrate/clarify`, { method: 'POST' });
+      const res = await authFetch(`/api/projects/${pid}/orchestrate/clarify`, { method: 'POST' });
       const data = await res.json();
-      setClarifyReport(data);
+      if (selectedProjectIdRef.current === pid) {
+        setClarifyReport(data);
+      }
       notify(`Clarify Mode complete — Readiness Score: ${data.readiness_score}%`);
     } catch (err) {
       notify('Failed to run Clarify mode.', 'error');
@@ -2066,11 +2121,26 @@ export default function App() {
     const reqSkills = inferTaskReqSkillsClient(task);
     const mSkills = (member.skills || []).map((s) => String(s).trim());
     const mSkillsLow = mSkills.map((s) => s.toLowerCase());
+    const normTok = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const mSkillsNorm = mSkillsLow.map(normTok);
     const synonyms = {
-      testing: ['frontend', 'web dev', 'react', 'testing', 'qa'],
-      'web dev': ['frontend', 'react', 'web dev'],
-      apis: ['backend', 'node.js', 'apis', 'api'],
-      design: ['ui/ux', 'figma', 'design'],
+      'ui/ux': ['ui/ux', 'uiux', 'ui', 'ux', 'figma', 'design', 'tailwind', 'css', 'html', 'html/css', 'wireframe', 'prototype'],
+      design: ['ui/ux', 'uiux', 'figma', 'design', 'tailwind', 'css', 'html', 'ppt', 'wireframe', 'prototype'],
+      figma: ['figma', 'ui/ux', 'uiux', 'design', 'wireframe', 'prototype'],
+      planning: ['planning', 'requirements', 'documentation', 'technical writing', 'writing', 'latex', 'literature review', 'research', 'ppt'],
+      frontend: ['frontend', 'react', 'vue', 'angular', 'next', 'web dev', 'html', 'css', 'html/css', 'javascript', 'typescript', 'tailwind', 'uiux', 'ui/ux', 'flutter'],
+      react: ['react', 'frontend', 'javascript', 'typescript', 'html/css', 'tailwind', 'web dev'],
+      'web dev': ['web dev', 'frontend', 'react', 'html', 'css', 'html/css', 'javascript', 'typescript', 'tailwind'],
+      backend: ['backend', 'node', 'node.js', 'express', 'fastapi', 'django', 'flask', 'api', 'apis', 'rest', 'sql', 'mysql', 'my sql', 'postgresql', 'mongodb', 'sqlite', 'redis', 'postman', 'docker', 'aws', 'azure', 'gcp', 'linux'],
+      'node.js': ['node.js', 'node', 'express', 'javascript', 'typescript', 'backend', 'api', 'apis', 'rest', 'postman', 'mongodb', 'sql', 'mysql', 'postgresql'],
+      apis: ['apis', 'api', 'rest', 'graphql', 'postman', 'backend', 'node.js', 'express', 'fastapi', 'django', 'mysql', 'postgresql', 'mongodb', 'redis'],
+      'data science': ['data science', 'data', 'ml', 'machine learning', 'ai', 'ai agents', 'llm', 'llm integration', 'nlp', 'tensorflow', 'pytorch', 'scikit', 'scikit learn', 'keras', 'pandas', 'python', 'ai models'],
+      python: ['python', 'ml', 'ai', 'ai agents', 'llm', 'nlp', 'pytorch', 'tensorflow', 'scikit', 'fastapi', 'django', 'data science', 'ai models'],
+      ml: ['ml', 'machine learning', 'ai', 'ai models', 'ai agents', 'llm', 'llm integration', 'nlp', 'tensorflow', 'pytorch', 'scikit', 'scikit learn', 'data science', 'python'],
+      testing: ['testing', 'test', 'qa', 'bug', 'bug tracking', 'test case', 'test case writing', 'selenium', 'cypress', 'jest', 'pytest', 'postman', 'debugging'],
+      documentation: ['documentation', 'technical writing', 'writing', 'latex', 'ppt', 'literature review', 'research'],
+      hardware: ['hardware', 'iot', 'embedded', 'esp32', 'arduino', 'raspberry', 'sensor', 'pcb', 'circuit', 'c++'],
+      iot: ['iot', 'hardware', 'embedded', 'esp32', 'arduino', 'raspberry', 'sensor', 'c++'],
     };
 
     const skillMatches = [];
@@ -2078,11 +2148,30 @@ export default function App() {
     const missingSkills = [];
     reqSkills.forEach((sk) => {
       const skLow = String(sk).trim().toLowerCase();
+      const skNorm = normTok(skLow);
       const synList = synonyms[skLow] || [];
       const hit =
         mSkillsLow.includes(skLow) ||
-        synList.some((c) => mSkillsLow.includes(c)) ||
-        mSkillsLow.some((ms) => ms.length >= 3 && skLow.length >= 3 && (ms.includes(skLow) || skLow.includes(ms)));
+        (skNorm && mSkillsNorm.includes(skNorm)) ||
+        synList.some((c) => {
+          const cNorm = normTok(c);
+          return mSkillsLow.some((ms, idx) => {
+            const mn = mSkillsNorm[idx];
+            return (
+              ms === c ||
+              (cNorm && mn === cNorm) ||
+              (c.length >= 3 && (ms.includes(c) || (ms.length >= 3 && c.includes(ms)))) ||
+              (cNorm.length >= 3 && (mn.includes(cNorm) || (mn.length >= 3 && cNorm.includes(mn))))
+            );
+          });
+        }) ||
+        mSkillsLow.some((ms, idx) => {
+          const mn = mSkillsNorm[idx];
+          return (
+            (ms.length >= 3 && skLow.length >= 3 && (ms.includes(skLow) || skLow.includes(ms))) ||
+            (mn.length >= 3 && skNorm.length >= 3 && (mn.includes(skNorm) || skNorm.includes(mn)))
+          );
+        });
       skillMatches.push({ skill: sk, matched: hit });
       if (hit) matchedSkills.push(sk);
       else missingSkills.push(sk);
@@ -2243,7 +2332,8 @@ export default function App() {
 
   const applyDelegationResponse = (projectId, data) => {
     if (!data) return;
-    if (Array.isArray(data.audit_log)) {
+    const targetPid = data.project?.id || data.project_id || projectId;
+    if (selectedProjectIdRef.current === targetPid && Array.isArray(data.audit_log)) {
       setDelegationAuditLog(data.audit_log);
     }
     if (data.project) {
@@ -2252,7 +2342,7 @@ export default function App() {
     }
     if (Array.isArray(data.tasks)) {
       setProjects((prev) =>
-        prev.map((p) => (p.id === projectId ? { ...p, tasks: data.tasks } : p))
+        prev.map((p) => (p.id === targetPid ? { ...p, tasks: data.tasks } : p))
       );
     }
   };
@@ -2269,17 +2359,22 @@ export default function App() {
       if (res.ok) {
         const data = await res.json();
         applyDelegationResponse(projectId, data);
-        const list = data.tasks || data.project?.tasks || [];
-        if (list.length > 0 && !selectedDelegationTaskId) {
-          const uiTask = list.find((t) => String(t.title || '').toLowerCase() === 'ui design');
-          const firstUnresolved = list.find((t) => t.delegation_status !== 'accepted');
-          setSelectedDelegationTaskId((uiTask || firstUnresolved || list[0]).id);
+        if (selectedProjectIdRef.current === projectId) {
+          const list = data.tasks || data.project?.tasks || [];
+          if (list.length > 0) {
+            const firstUnresolved = list.find((t) => t.delegation_status !== 'accepted');
+            setSelectedDelegationTaskId((prevId) =>
+              prevId && list.some((t) => t.id === prevId) ? prevId : (firstUnresolved || list[0]).id
+            );
+          }
         }
       }
     } catch (err) {
       console.error('Failed to fetch delegation state:', err);
     } finally {
-      setDelegationLoading(false);
+      if (selectedProjectIdRef.current === projectId) {
+        setDelegationLoading(false);
+      }
     }
   };
 
@@ -2377,7 +2472,10 @@ export default function App() {
     }
 
     try {
-      const res = await authFetch(`/tasks/${task.id}/delegation/accept`, { method: 'POST' });
+      const res = await authFetch(
+        `/tasks/${task.id}/delegation/accept?project_id=${encodeURIComponent(projectId)}`,
+        { method: 'POST' }
+      );
       const data = await res.json();
       if (!res.ok) {
         notify(data.detail || 'Could not accept assignment.', 'error');
@@ -2405,13 +2503,17 @@ export default function App() {
     setSelectedReassignMemberId(defaultMid);
     setShowChangeAssigneeModal(true);
 
+    const pid = currentProject.id;
     try {
-      const res = await authFetch(`/tasks/${task.id}/delegation/validate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ memberId: defaultMid }),
-      });
-      if (res.ok) {
+      const res = await authFetch(
+        `/tasks/${task.id}/delegation/validate?project_id=${encodeURIComponent(pid)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ memberId: defaultMid }),
+        }
+      );
+      if (res.ok && selectedProjectIdRef.current === pid) {
         const data = await res.json();
         if (Array.isArray(data.all_candidates) && data.all_candidates.length > 0) {
           setChangeAssigneeCandidates(data.all_candidates);
@@ -2424,14 +2526,18 @@ export default function App() {
   const handleSelectCandidateInModal = async (task, memberId) => {
     setSelectedReassignMemberId(memberId);
     setChangeAssigneeError(null);
-    if (!task || !memberId) return;
+    if (!task || !memberId || !currentProject) return;
+    const pid = currentProject.id;
     try {
-      const res = await authFetch(`/tasks/${task.id}/delegation/validate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ memberId }),
-      });
-      if (res.ok) {
+      const res = await authFetch(
+        `/tasks/${task.id}/delegation/validate?project_id=${encodeURIComponent(pid)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ memberId }),
+        }
+      );
+      if (res.ok && selectedProjectIdRef.current === pid) {
         const data = await res.json();
         if (Array.isArray(data.all_candidates) && data.all_candidates.length > 0) {
           setChangeAssigneeCandidates(data.all_candidates);
@@ -2455,15 +2561,19 @@ export default function App() {
       return;
     }
 
+    const pid = currentProject.id;
     try {
-      const res = await authFetch(`/tasks/${task.id}/delegation/reassign`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          memberId: selectedReassignMemberId,
-          overrideReason: overrideReasonText.trim(),
-        }),
-      });
+      const res = await authFetch(
+        `/tasks/${task.id}/delegation/reassign?project_id=${encodeURIComponent(pid)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            memberId: selectedReassignMemberId,
+            overrideReason: overrideReasonText.trim(),
+          }),
+        }
+      );
       const data = await res.json();
       if (!res.ok) {
         const msg = data.detail || 'Reassignment rejected by server rule check.';
@@ -2490,12 +2600,16 @@ export default function App() {
   const handleConfirmRejectSuggestion = async (e, task) => {
     if (e) e.preventDefault();
     if (!currentProject || !task) return;
+    const pid = currentProject.id;
     try {
-      const res = await authFetch(`/tasks/${task.id}/delegation/reject`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: rejectReasonText.trim() }),
-      });
+      const res = await authFetch(
+        `/tasks/${task.id}/delegation/reject?project_id=${encodeURIComponent(pid)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason: rejectReasonText.trim() }),
+        }
+      );
       const data = await res.json();
       if (!res.ok) {
         notify(data.detail || 'Could not reject suggestion.', 'error');
@@ -2644,14 +2758,17 @@ export default function App() {
   // =========================================================================
   const applyDashboardPayload = (pid, data) => {
     if (!data) return;
-    setDashboardData(data);
-    setDashboardLastUpdated(new Date().toLocaleTimeString());
-    setDashboardLiveConnected(true);
+    const targetPid = data.project?.id || data.project_id || pid;
+    if (selectedProjectIdRef.current === targetPid) {
+      setDashboardData(data);
+      setDashboardLastUpdated(new Date().toLocaleTimeString());
+      setDashboardLiveConnected(true);
+    }
     if (data.project) {
-      setProjects((prev) => prev.map((p) => (p.id === pid ? data.project : p)));
+      setProjects((prev) => prev.map((p) => (p.id === data.project.id ? data.project : p)));
     } else if (Array.isArray(data.tasks)) {
       setProjects((prev) =>
-        prev.map((p) => (p.id === pid ? { ...p, tasks: data.tasks, dashboard: data } : p))
+        prev.map((p) => (p.id === targetPid ? { ...p, tasks: data.tasks, dashboard: data } : p))
       );
     }
   };
@@ -2688,9 +2805,11 @@ export default function App() {
         es.addEventListener('dashboard_update', (evt) => {
           try {
             const parsed = JSON.parse(evt.data);
-            setDashboardData(parsed);
-            setDashboardLastUpdated(new Date().toLocaleTimeString());
-            setDashboardLiveConnected(true);
+            if (selectedProjectIdRef.current === pid && (!parsed.project_id || parsed.project_id === pid)) {
+              setDashboardData(parsed);
+              setDashboardLastUpdated(new Date().toLocaleTimeString());
+              setDashboardLiveConnected(true);
+            }
           } catch (e) {}
         });
         es.onerror = () => {
@@ -2733,9 +2852,11 @@ export default function App() {
       activity_history: task.activity_history || [],
     });
 
+    const pid = currentProject?.id;
     try {
-      const res = await authFetch(`/tasks/${task.id}`);
-      if (res.ok) {
+      const q = pid ? `?project_id=${encodeURIComponent(pid)}` : '';
+      const res = await authFetch(`/tasks/${task.id}${q}`);
+      if (res.ok && (!pid || selectedProjectIdRef.current === pid)) {
         const data = await res.json();
         setDrawerTaskDetails(data);
         if (data.task) {
@@ -2759,17 +2880,21 @@ export default function App() {
       return;
     }
 
+    const pid = currentProject.id;
     try {
-      const res = await authFetch(`/tasks/${t.id}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          status: drawerStatusDraft,
-          reason: drawerBlockedReasonDraft.trim(),
-          progress_pct: Number(drawerProgressDraft),
-          comment: drawerCommentDraft.trim() || undefined,
-        }),
-      });
+      const res = await authFetch(
+        `/tasks/${t.id}/status?project_id=${encodeURIComponent(pid)}`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            status: drawerStatusDraft,
+            reason: drawerBlockedReasonDraft.trim(),
+            progress_pct: Number(drawerProgressDraft),
+            comment: drawerCommentDraft.trim() || undefined,
+          }),
+        }
+      );
       const data = await res.json();
       if (!res.ok) {
         const msg = data.detail || 'Could not update task status.';
@@ -2801,16 +2926,20 @@ export default function App() {
     if (!currentProject || !task || !selectedReassignMemberId) return;
     await handleConfirmChangeAssignee(e, task);
     // Also transition task from Blocked -> In Progress via PATCH /tasks/:taskId/status
+    const pid = currentProject.id;
     try {
-      const res = await authFetch(`/tasks/${task.id}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          status: 'In Progress',
-          progress_pct: 25,
-          comment: `Reassigned to resolve blocker (${overrideReasonText.trim() || 'rule-verified reassignment'}).`,
-        }),
-      });
+      const res = await authFetch(
+        `/tasks/${task.id}/status?project_id=${encodeURIComponent(pid)}`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            status: 'In Progress',
+            progress_pct: 25,
+            comment: `Reassigned to resolve blocker (${overrideReasonText.trim() || 'rule-verified reassignment'}).`,
+          }),
+        }
+      );
       if (res.ok) {
         const dashData = await res.json();
         applyDashboardPayload(currentProject.id, dashData);
@@ -2861,12 +2990,16 @@ export default function App() {
   const handleApproveIssueFix = async (issueObj, customOverrides = null) => {
     if (!currentProject || !issueObj) return;
     const issueId = issueObj.id || issueObj.issue_id || 'iss_delayed';
+    const pid = currentProject.id;
     try {
-      const res = await authFetch(`/issues/${issueId}/approve`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(customOverrides || {}),
-      });
+      const res = await authFetch(
+        `/issues/${issueId}/approve?project_id=${encodeURIComponent(pid)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(customOverrides || {}),
+        }
+      );
       const data = await res.json();
       if (!res.ok) {
         notify(data.detail || 'Only the project owner/coordinator can approve AI fixes.', 'error');
@@ -2884,12 +3017,16 @@ export default function App() {
   const handleDismissIssueFix = async (issueObj, reason = '') => {
     if (!currentProject || !issueObj) return;
     const issueId = issueObj.id || issueObj.issue_id || 'iss_delayed';
+    const pid = currentProject.id;
     try {
-      const res = await authFetch(`/issues/${issueId}/dismiss`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason }),
-      });
+      const res = await authFetch(
+        `/issues/${issueId}/dismiss?project_id=${encodeURIComponent(pid)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason }),
+        }
+      );
       const data = await res.json();
       if (res.ok) {
         applyDashboardPayload(currentProject.id, data);
@@ -4363,9 +4500,32 @@ export default function App() {
             {currentProject && (
               <>
                 <span className="topbar-project-sep" style={{ color: '#5a1f2c', fontSize: '0.8rem' }}>/</span>
-                <span className="topbar-project-title" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500, maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {currentProject.title}
-                </span>
+                {activeProjects.length > 1 && activeScreen !== 'create' ? (
+                  <select
+                    className="shield-select topbar-project-title"
+                    style={{
+                      width: 'auto',
+                      maxWidth: 220,
+                      padding: '4px 10px',
+                      fontSize: '0.76rem',
+                      height: 30,
+                      background: '#17060b',
+                    }}
+                    value={activeProjects.some((p) => p.id === currentProject.id) ? currentProject.id : activeProjects[0].id}
+                    onChange={(e) => setSelectedProjectId(e.target.value)}
+                    title="Switch active project (each project's members and tasks stay strictly isolated)"
+                  >
+                    {activeProjects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.title}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="topbar-project-title" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500, maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {currentProject.title}
+                  </span>
+                )}
               </>
             )}
           </div>
@@ -6814,15 +6974,15 @@ export default function App() {
                     </p>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    {projects.length > 1 && (
+                    {activeProjects.length > 1 && (
                       <select
                         className="shield-select"
                         style={{ width: 210, padding: '8px 12px', fontSize: '0.78rem' }}
-                        value={currentProject.id}
+                        value={activeProjects.some((p) => p.id === currentProject.id) ? currentProject.id : activeProjects[0].id}
                         onChange={(e) => setSelectedProjectId(e.target.value)}
                         title="Switch active project"
                       >
-                        {projects.map((p) => (
+                        {activeProjects.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.title}
                           </option>
@@ -9086,6 +9246,9 @@ export default function App() {
                 <div className="hd-header-bar">
                   <div>
                     <h1 className="hd-header-title">Hybrid Delegation</h1>
+                    <p style={{ fontSize: '0.8rem', color: '#9e8a8f', margin: '3px 0 0 0' }}>
+                      Project: <strong style={{ color: '#f3e8ea' }}>{currentProject.title}</strong> &middot; {allMembers.length} team {allMembers.length === 1 ? 'member' : 'members'}
+                    </p>
                   </div>
                   <div className="hd-header-right">
                     <span className="hd-progress-pill" title="Active allocation preference">
@@ -9525,9 +9688,6 @@ export default function App() {
                         </button>
                       </div>
 
-                      <p style={{ fontSize: '0.82rem', color: '#b7a6ab', marginBottom: 14 }}>
-                        Select a team member below to inspect their live 5-rule verification preview. If a hard rule fails, a written override justification is required and logged.
-                      </p>
 
                       {changeAssigneeError && (
                         <div className="tp-inline-error" style={{ marginBottom: 12, padding: '8px 12px' }}>

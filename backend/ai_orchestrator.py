@@ -3,8 +3,10 @@ import json
 import re
 import uuid
 import time
+import urllib.request
+import urllib.error
 from datetime import datetime, timedelta
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -33,13 +35,19 @@ def _short_description(text: str, max_words: int = 12) -> str:
     return " ".join(words[:max_words]) + "…" if len(words) > max_words else s
 
 
-genai = None
-if os.getenv("SHIELD_USE_GEMINI", "false").lower() == "true":
-    try:
-        import google.generativeai as _genai
-        genai = _genai
-    except Exception:  # pragma: no cover
-        genai = None
+DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+GEMINI_FALLBACK_MODELS = (
+    DEFAULT_GEMINI_MODEL,
+    "gemini-3.5-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-flash-lite-latest",
+)
+LLM_PROVIDER_MODEL_MAP = {
+    "Default": DEFAULT_GEMINI_MODEL,
+    "Gemini 2.5 Flash": "gemini-3.5-flash-lite",
+    "Gemini 2.5 Pro": "gemini-3.1-pro-preview",
+    "Local Rule Engine": None,
+}
 
 # ============================================================================
 # PROMPT TEMPLATES FOR THE SINGLE ORCHESTRATOR AGENT (4 ROLE-MODES)
@@ -161,16 +169,158 @@ class ShieldOrchestratorAgent:
 
     def __init__(self):
         self.api_key = os.getenv("GEMINI_API_KEY", "").strip()
-        self.use_llm = os.getenv("SHIELD_USE_GEMINI", "false").lower() == "true"
-        self.model = None
+        raw_flag = os.getenv("SHIELD_USE_GEMINI", "").strip().lower()
+        # Auto-enable Gemini whenever GEMINI_API_KEY is configured, unless explicitly disabled
+        self.use_llm = bool(self.api_key) and raw_flag != "false"
+        self.model_name = DEFAULT_GEMINI_MODEL
+        self.model = self.model_name if self.use_llm else None
         self._delegation_cache: Dict[str, Dict[str, Any]] = {}
         self._last_llm_call_ts: float = 0.0
-        if self.use_llm and self.api_key and genai is not None:
+        self._last_error: Optional[str] = None
+        if self.use_llm:
+            print(f"[SHIELD AI] Live Gemini enabled (model: {self.model_name}).")
+        else:
+            print("[SHIELD AI] Running in local rule-engine mode (set GEMINI_API_KEY + SHIELD_USE_GEMINI=true for live Gemini).")
+
+    def is_live_enabled(self, llm_provider: Optional[str] = None) -> bool:
+        if llm_provider == "Local Rule Engine":
+            return False
+        raw_flag = os.getenv("SHIELD_USE_GEMINI", "").strip().lower()
+        api_key = os.getenv("GEMINI_API_KEY", "").strip() or self.api_key
+        if not api_key or raw_flag == "false":
+            return False
+        return self.model is not None
+
+    def get_ai_status(self) -> Dict[str, Any]:
+        live = self.is_live_enabled()
+        return {
+            "provider": "gemini" if live else "rule_engine",
+            "live_gemini": live,
+            "model": self.model_name if live else "local-rule-engine",
+            "last_error": self._last_error,
+        }
+
+    def _resolve_model_candidates(self, llm_provider: Optional[str] = None) -> List[str]:
+        if llm_provider == "Local Rule Engine":
+            return []
+        preferred = LLM_PROVIDER_MODEL_MAP.get(llm_provider or "Default") or self.model_name
+        seen = []
+        for m in (preferred, *GEMINI_FALLBACK_MODELS):
+            if m and m not in seen:
+                seen.append(m)
+        return seen
+
+    def _generate_text(
+        self,
+        prompt: str,
+        llm_provider: Optional[str] = None,
+        temperature: float = 0.35,
+        timeout_sec: int = 18,
+    ) -> Optional[str]:
+        """Calls live Google Gemini API (v1beta generateContent) with automatic model fallback and no secret leaks."""
+        if not self.is_live_enabled(llm_provider):
+            return None
+        api_key = os.getenv("GEMINI_API_KEY", "").strip() or self.api_key
+        if not api_key:
+            return None
+
+        payload_bytes = json.dumps({
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "temperature": temperature,
+                "maxOutputTokens": 1200,
+            },
+        }).encode("utf-8")
+
+        for model_id in self._resolve_model_candidates(llm_provider):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={api_key}"
+            req = urllib.request.Request(
+                url,
+                data=payload_bytes,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
             try:
-                genai.configure(api_key=self.api_key)
-                self.model = genai.GenerativeModel("gemini-1.5-flash")
-            except Exception as e:
-                print(f"[SHIELD AI] Gemini init warning: {e}")
+                self._last_llm_call_ts = time.monotonic()
+                with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                candidates = body.get("candidates") or []
+                if candidates:
+                    parts = (candidates[0].get("content") or {}).get("parts") or []
+                    text = "".join(str(p.get("text") or "") for p in parts).strip()
+                    if text:
+                        self.model_name = model_id
+                        self._last_error = None
+                        return text
+            except urllib.error.HTTPError as exc:
+                self._last_error = f"HTTP {exc.code} ({model_id})"
+                # Retry fallback model on 404/429/503; stop on 400/401/403 (bad key)
+                if exc.code in (400, 401, 403):
+                    break
+                continue
+            except Exception as exc:
+                self._last_error = f"{type(exc).__name__} ({model_id})"
+                break
+        return None
+
+    def answer_assistant_llm(
+        self,
+        project: Optional[Dict[str, Any]],
+        prompt: str,
+        mode: str = "monitor",
+        fallback_text: str = "",
+        llm_provider: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Generates a live, grounded Gemini response for the S.H.I.E.L.D. AI assistant (never sends emails/USNs)."""
+        if not self.is_live_enabled(llm_provider):
+            return {"mode": mode, "response": fallback_text, "source": "rule_engine"}
+
+        sanitized_project = None
+        if project and isinstance(project, dict) and project.get("title"):
+            sanitized_project = {
+                "title": project.get("title"),
+                "type": project.get("project_type"),
+                "deadline": project.get("deadline"),
+                "allocation_mode": project.get("allocation_mode", "Balanced"),
+                "team_members": [
+                    {
+                        "name": str(m.get("name") or "").split(" ")[0],
+                        "role": m.get("role"),
+                        "skills": (m.get("skills") or [])[:6],
+                        "workload_pct": m.get("current_workload", 40),
+                        "availability": m.get("availability", "Available"),
+                    }
+                    for m in (project.get("team_members") or [])[:12]
+                ],
+                "tasks": [
+                    {
+                        "title": t.get("title"),
+                        "priority": t.get("priority"),
+                        "status": t.get("status", "Pending"),
+                        "progress_pct": t.get("progress_pct", 0),
+                        "duration": t.get("estimated_duration"),
+                        "assignee": str(t.get("assigned_member_name") or t.get("suggested_member_name") or "Unassigned").split(" ")[0],
+                        "dependencies": (t.get("dependencies") or [])[:4],
+                        "blocked_reason": t.get("blocked_reason") or "",
+                    }
+                    for t in (project.get("tasks") or [])[:16]
+                ],
+            }
+
+        llm_prompt = (
+            "You are S.H.I.E.L.D. AI, a concise, practical Project Orchestrator Assistant.\n"
+            f"Active Role-Mode: {mode.upper()}\n"
+            f"Project Context (JSON): {json.dumps(sanitized_project)}\n"
+            f"User Question: {prompt}\n\n"
+            "Instructions:\n"
+            "- Answer directly using the real project tasks, statuses, skills, and workloads above.\n"
+            "- Keep the response clear, structured with short bullet points (max 6 bullets), and actionable.\n"
+            "- Never invent team members or tasks not present in the context."
+        )
+        reply = self._generate_text(llm_prompt, llm_provider=llm_provider, temperature=0.4, timeout_sec=16)
+        if reply:
+            return {"mode": mode, "response": reply, "source": "gemini", "model": self.model_name}
+        return {"mode": mode, "response": fallback_text, "source": "rule_engine"}
 
     def select_from_shortlist_llm(self, task: Dict[str, Any], shortlist: List[Dict[str, Any]]) -> Dict[str, Any] | None:
         """
@@ -178,10 +328,11 @@ class ShieldOrchestratorAgent:
         validates structured JSON output ({recommended_member_id, fit_label, reasons[], alternatives[]}),
         and retries once on malformed output. Cached & rate-limited.
         """
-        if not self.model or not shortlist:
+        if not self.is_live_enabled() or not shortlist:
             return None
 
-        cache_key = f"{task.get('id')}:{task.get('title')}:{','.join(c['member_id'] for c in shortlist)}"
+        pid = task.get("project_id") or ""
+        cache_key = f"{pid}:{task.get('id')}:{task.get('title')}:{','.join(c['member_id'] for c in shortlist)}"
         if cache_key in self._delegation_cache:
             return self._delegation_cache[cache_key]
 
@@ -219,9 +370,10 @@ class ShieldOrchestratorAgent:
         valid_ids = {c["member_id"] for c in shortlist}
         for _attempt in range(2):
             try:
-                self._last_llm_call_ts = time.monotonic()
-                resp = self.model.generate_content(prompt)
-                parsed = self._extract_json(resp.text)
+                raw_text = self._generate_text(prompt, temperature=0.2, timeout_sec=12)
+                if not raw_text:
+                    break
+                parsed = self._extract_json(raw_text)
                 if (
                     isinstance(parsed, dict)
                     and parsed.get("recommended_member_id") in valid_ids
@@ -240,11 +392,12 @@ class ShieldOrchestratorAgent:
         Strictly strips private user data, validates output schema, and retries once on malformed output.
         Cached & rate-limited.
         """
-        if not self.model:
+        if not self.is_live_enabled():
             return None
 
         issue_id = str(issue_facts.get("issue_id") or "")
-        cache_key = f"issue:{issue_id}:{issue_facts.get('type')}:{issue_facts.get('detail')}"
+        pid = str(issue_facts.get("project_id") or "")
+        cache_key = f"{pid}:issue:{issue_id}:{issue_facts.get('type')}:{issue_facts.get('detail')}"
         if cache_key in self._delegation_cache:
             return self._delegation_cache[cache_key]
 
@@ -281,9 +434,10 @@ class ShieldOrchestratorAgent:
 
         for _attempt in range(2):
             try:
-                self._last_llm_call_ts = time.monotonic()
-                resp = self.model.generate_content(prompt)
-                parsed = self._extract_json(resp.text)
+                raw_text = self._generate_text(prompt, temperature=0.25, timeout_sec=12)
+                if not raw_text:
+                    break
+                parsed = self._extract_json(raw_text)
                 if (
                     isinstance(parsed, dict)
                     and isinstance(parsed.get("recommended_action"), str)
@@ -531,8 +685,62 @@ class ShieldOrchestratorAgent:
         budget_info = resources.get("budget_constraints") or "Standard academic budget"
         constraints_info = resources.get("constraints_notes") or "Standard weekday lab access"
 
+        llm_source = "rule_engine"
+        if self.is_live_enabled():
+            try:
+                team_summary = [
+                    {
+                        "role": m.get("role"),
+                        "skills": m.get("skills", []),
+                        "workload_pct": m.get("current_workload", 40),
+                        "availability": m.get("availability", "Available"),
+                    }
+                    for m in team
+                ]
+                clarify_prompt = PROMPT_TEMPLATES["clarify"].format(
+                    title=project.get("title"),
+                    project_type=ptype,
+                    description=project.get("description"),
+                    deadline=project.get("deadline"),
+                    team_summary=json.dumps(team_summary),
+                    resource_summary=json.dumps(resources),
+                )
+                raw_clarify = self._generate_text(clarify_prompt, temperature=0.3, timeout_sec=14)
+                parsed_c = self._extract_json(raw_clarify) if raw_clarify else None
+                if isinstance(parsed_c, dict):
+                    llm_q = parsed_c.get("clarifying_questions")
+                    if isinstance(llm_q, list) and llm_q:
+                        questions = [str(q).strip() for q in llm_q if str(q).strip()][:4]
+                    llm_feas = str(parsed_c.get("resource_feasibility") or "").strip()
+                    llm_sum = str(parsed_c.get("summary") or "").strip()
+                    llm_source = "gemini"
+                    return {
+                        "mode": "clarify",
+                        "source": llm_source,
+                        "model": self.model_name,
+                        "is_ready": is_ready,
+                        "readiness_score": int(parsed_c.get("readiness_score") or (96 if is_ready else 45)) if is_ready else 45,
+                        "missing_inputs": missing,
+                        "clarifying_questions": questions,
+                        "schedule_warning": analysis["schedule_warning"],
+                        "resource_feasibility": llm_feas or (
+                            f"Software Tools ({len(resources.get('software_tools', []))} registered), "
+                            f"Hardware Components ({len(resources.get('hardware_components', []))} registered), "
+                            f"Equipment: {equip_summary}. Budget: {budget_info}. Constraints: {constraints_info}."
+                        ),
+                        "summary": llm_sum or (
+                            "All project goals, team skills, workload capacities, and resource constraints validated. Ready for Task Planning."
+                            if is_ready
+                            else "Please resolve missing mandatory inputs before task decomposition."
+                        ),
+                        "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
+                    }
+            except Exception:
+                pass
+
         return {
             "mode": "clarify",
+            "source": llm_source,
             "is_ready": is_ready,
             "readiness_score": 96 if (is_ready and not analysis["schedule_warning"]) else (82 if is_ready else 45),
             "missing_inputs": missing,
@@ -561,7 +769,8 @@ class ShieldOrchestratorAgent:
         enable_deps = project.get("enable_dependency_checks", True)
 
         raw_tasks = None
-        if self.model:
+        plan_source = "rule_engine"
+        if self.is_live_enabled():
             try:
                 prompt = PROMPT_TEMPLATES["plan"].format(
                     title=project.get("title"),
@@ -570,10 +779,11 @@ class ShieldOrchestratorAgent:
                     deadline=deadline_str,
                     resource_summary=json.dumps(project.get("resources", {})),
                 )
-                resp = self.model.generate_content(prompt)
-                parsed = self._extract_json(resp.text)
+                raw_text = self._generate_text(prompt, temperature=0.3, timeout_sec=18)
+                parsed = self._extract_json(raw_text) if raw_text else None
                 if isinstance(parsed, list) and len(parsed) >= 4:
                     raw_tasks = parsed
+                    plan_source = "gemini"
             except Exception:
                 pass
 
@@ -597,7 +807,8 @@ class ShieldOrchestratorAgent:
             deps = t.get("dependencies", []) if enable_deps else []
             deliv = t.get("expected_deliverable") or t.get("deliverable") or "Verified Milestone Artifact"
             structured_tasks.append({
-                "id": f"task_{idx + 1}_{str(uuid.uuid4())[:4]}",
+                "id": f"task_{idx + 1}_{uuid.uuid4().hex[:8]}",
+                "project_id": project.get("id"),
                 "title": t.get("title", f"Task {idx + 1}"),
                 "description": _short_description(t.get("description", "")),
                 "priority": t.get("priority", "High" if idx < 2 else "Medium"),
@@ -622,6 +833,8 @@ class ShieldOrchestratorAgent:
 
         return {
             "mode": "plan",
+            "source": plan_source,
+            "model": self.model_name if plan_source == "gemini" else "local-rule-engine",
             "tasks": structured_tasks,
             "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
         }

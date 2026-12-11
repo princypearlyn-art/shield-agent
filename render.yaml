@@ -15,8 +15,10 @@ services:
       # Optional: paste your MongoDB Atlas URI in the Render dashboard for permanent cloud DB storage
       - key: MONGO_URI
         sync: false
-      # Optional: paste your Gemini API key and set SHIELD_USE_GEMINI=true to enable live Gemini calls
+      # Live Gemini AI: paste your GEMINI_API_KEY in the Render dashboard
       - key: GEMINI_API_KEY
         sync: false
       - key: SHIELD_USE_GEMINI
-        value: "false"
+        value: "true"
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite

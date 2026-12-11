@@ -207,7 +207,13 @@ def get_project_for(project_id: str, user: dict) -> dict:
     return proj
 
 
-def find_project_by_task(task_id: str, user: dict) -> tuple[dict, dict]:
+def find_project_by_task(task_id: str, user: dict, project_id: Optional[str] = None) -> tuple[dict, dict]:
+    if project_id:
+        proj = get_project_for(project_id, user)
+        task = workflow.find_task(proj, task_id)
+        if task is None:
+            raise HTTPException(status_code=404, detail="Task not found in the specified project.")
+        return proj, task
     for proj in projects_col.find():
         task = workflow.find_task(proj, task_id)
         if task is not None:
@@ -236,6 +242,7 @@ def health(response: Response):
         "ready": ready,
         "service": "shield-agent-backend",
         "database": db_health,
+        "ai": orchestrator_agent.get_ai_status(),
         "time": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -470,15 +477,17 @@ def analyze_project_draft(data: dict, user: dict = Depends(current_user)):
 
 @app.post("/api/projects")
 def create_project(payload: CreateProjectSchema, user: dict = Depends(coordinator_only)):
+    proj_id = f"proj_{uuid.uuid4().hex[:8]}"
     members = []
     for idx, m in enumerate(payload.team_members):
         md = m.model_dump()
-        if not md.get("id"):
-            md["id"] = f"mem_{idx + 1}_{uuid.uuid4().hex[:4]}"
+        # Always mint a project-unique member ID so two live projects never share member IDs
+        md["id"] = f"mem_{proj_id}_{idx + 1}_{uuid.uuid4().hex[:4]}"
+        md["project_id"] = proj_id
         members.append(md)
 
     proj_doc = {
-        "id": f"proj_{uuid.uuid4().hex[:6]}",
+        "id": proj_id,
         "owner_id": user["id"],
         "title": payload.title,
         "description": payload.description,
@@ -535,7 +544,8 @@ def update_project(project_id: str, data: dict, user: dict = Depends(coordinator
         for idx, m in enumerate(fields["team_members"]):
             md = _validated_member(m) if isinstance(m, dict) else m
             if not md.get("id"):
-                md["id"] = f"mem_{idx + 1}_{uuid.uuid4().hex[:4]}"
+                md["id"] = f"mem_{proj['id']}_{idx + 1}_{uuid.uuid4().hex[:4]}"
+            md["project_id"] = proj["id"]
             validated_members.append(md)
         fields["team_members"] = validated_members
         if "team_size" not in fields:
@@ -621,7 +631,8 @@ def add_team_member(project_id: str, data: dict, user: dict = Depends(coordinato
     if isinstance(data.get("current_tasks"), str):
         data["current_tasks"] = [s.strip() for s in data["current_tasks"].replace("·", ",").split(",") if s.strip()]
     md = _validated_member({**data, "id": None})
-    md["id"] = f"mem_{uuid.uuid4().hex[:6]}"
+    md["id"] = f"mem_{proj['id']}_{uuid.uuid4().hex[:6]}"
+    md["project_id"] = proj["id"]
     members = proj.get("team_members", []) + [md]
     return enrich(projects_col.update_one({"id": proj["id"]}, {"team_members": members, "team_size": len(members)}))
 
@@ -1238,8 +1249,12 @@ def get_project_delegation_endpoint(project_id: str, user: dict = Depends(curren
 
 @app.post("/api/tasks/{task_id}/delegation/accept")
 @app.post("/tasks/{task_id}/delegation/accept")
-def accept_task_delegation_endpoint(task_id: str, user: dict = Depends(current_user)):
-    proj, _ = find_project_by_task(task_id, user)
+def accept_task_delegation_endpoint(
+    task_id: str,
+    project_id: Optional[str] = Query(default=None),
+    user: dict = Depends(current_user),
+):
+    proj, _ = find_project_by_task(task_id, user, project_id=project_id)
     require_project_member(proj, user)
     try:
         res = workflow.accept_task_delegation(proj, task_id, user_name=user.get("name", "Coordinator"))
@@ -1264,9 +1279,10 @@ def accept_task_delegation_endpoint(task_id: str, user: dict = Depends(current_u
 def reject_task_delegation_endpoint(
     task_id: str,
     payload: Optional[DelegationRejectSchema] = None,
+    project_id: Optional[str] = Query(default=None),
     user: dict = Depends(current_user),
 ):
-    proj, _ = find_project_by_task(task_id, user)
+    proj, _ = find_project_by_task(task_id, user, project_id=project_id)
     require_project_member(proj, user)
     reason = (payload.reason if payload else "") or ""
     try:
@@ -1290,9 +1306,10 @@ def reject_task_delegation_endpoint(
 def reassign_task_delegation_endpoint(
     task_id: str,
     payload: DelegationReassignSchema,
+    project_id: Optional[str] = Query(default=None),
     user: dict = Depends(current_user),
 ):
-    proj, _ = find_project_by_task(task_id, user)
+    proj, _ = find_project_by_task(task_id, user, project_id=project_id)
     require_project_member(proj, user)
     member_id = (payload.memberId or payload.member_id or "").strip()
     override_reason = (payload.overrideReason or payload.override_reason or "").strip()
@@ -1327,9 +1344,10 @@ def reassign_task_delegation_endpoint(
 def validate_task_delegation_endpoint(
     task_id: str,
     payload: Optional[DelegationValidateSchema] = None,
+    project_id: Optional[str] = Query(default=None),
     user: dict = Depends(current_user),
 ):
-    proj, _ = find_project_by_task(task_id, user)
+    proj, _ = find_project_by_task(task_id, user, project_id=project_id)
     member_id = ((payload.memberId or payload.member_id) if payload else None) or None
     try:
         return workflow.validate_task_delegation_dry_run(proj, task_id, member_id=member_id)
@@ -1393,7 +1411,9 @@ def apply_monitor_reassignment(project_id: str, data: dict, user: dict = Depends
 # ============================================================================
 # PROJECT DASHBOARD & LIVE MONITORING ENDPOINTS
 # ============================================================================
-def _find_project_by_issue(issue_id: str, user: dict) -> dict:
+def _find_project_by_issue(issue_id: str, user: dict, project_id: Optional[str] = None) -> dict:
+    if project_id:
+        return get_project_for(project_id, user)
     for proj in projects_col.find():
         if not can_access(proj, user):
             continue
@@ -1402,11 +1422,7 @@ def _find_project_by_issue(issue_id: str, user: dict) -> dict:
             return proj
         if any(g["id"] == issue_id or g["issue_id"] == issue_id for g in dash["issue_groups"]):
             return proj
-    # Fallback to user's visible primary project
-    vis = visible_projects(user)
-    if vis:
-        return vis[0]
-    raise HTTPException(status_code=404, detail="Issue not found.")
+    raise HTTPException(status_code=404, detail="Issue not found in your projects.")
 
 
 @app.get("/api/projects/{project_id}/dashboard")
@@ -1453,8 +1469,12 @@ def stream_project_events_endpoint(
 
 @app.get("/api/tasks/{task_id}")
 @app.get("/tasks/{task_id}")
-def get_task_drawer_endpoint(task_id: str, user: dict = Depends(current_user)):
-    proj, _ = find_project_by_task(task_id, user)
+def get_task_drawer_endpoint(
+    task_id: str,
+    project_id: Optional[str] = Query(default=None),
+    user: dict = Depends(current_user),
+):
+    proj, _ = find_project_by_task(task_id, user, project_id=project_id)
     try:
         return workflow.get_task_drawer_details(proj, task_id)
     except LookupError as exc:
@@ -1466,9 +1486,10 @@ def get_task_drawer_endpoint(task_id: str, user: dict = Depends(current_user)):
 def patch_task_status_endpoint(
     task_id: str,
     payload: TaskStatusPatchSchema,
+    project_id: Optional[str] = Query(default=None),
     user: dict = Depends(current_user),
 ):
-    proj, _ = find_project_by_task(task_id, user)
+    proj, _ = find_project_by_task(task_id, user, project_id=project_id)
     require_project_member(proj, user)
     try:
         dash = workflow.update_task_status_and_progress(
@@ -1515,9 +1536,10 @@ def get_project_issues_endpoint(project_id: str, user: dict = Depends(current_us
 def approve_issue_endpoint(
     issue_id: str,
     payload: Optional[IssueApproveSchema] = None,
+    project_id: Optional[str] = Query(default=None),
     user: dict = Depends(current_user),
 ):
-    proj = _find_project_by_issue(issue_id, user)
+    proj = _find_project_by_issue(issue_id, user, project_id=project_id)
     try:
         dash = workflow.approve_detected_issue(
             proj,
@@ -1549,9 +1571,10 @@ def approve_issue_endpoint(
 def dismiss_issue_endpoint(
     issue_id: str,
     payload: Optional[IssueDismissSchema] = None,
+    project_id: Optional[str] = Query(default=None),
     user: dict = Depends(current_user),
 ):
-    proj = _find_project_by_issue(issue_id, user)
+    proj = _find_project_by_issue(issue_id, user, project_id=project_id)
     require_project_member(proj, user)
     dash = workflow.dismiss_detected_issue(
         proj,
@@ -1586,7 +1609,15 @@ def project_assistant_endpoint(
         "mode": payload.mode or "monitor",
         "text": payload.prompt,
     })
-    result = workflow.answer_grounded_project_assistant(proj, payload.prompt)
+    fallback_result = workflow.answer_grounded_project_assistant(proj, payload.prompt)
+    llm_pref = (user.get("user_settings") or {}).get("llm_provider")
+    result = orchestrator_agent.answer_assistant_llm(
+        proj,
+        payload.prompt,
+        mode=fallback_result.get("mode") or payload.mode or "monitor",
+        fallback_text=fallback_result.get("response", ""),
+        llm_provider=llm_pref,
+    )
     chats_col.insert_one({
         "id": f"msg_{uuid.uuid4().hex[:8]}",
         "user_id": user["id"],
@@ -1659,22 +1690,42 @@ def assistant_chat(payload: AssistantChatSchema, user: dict = Depends(current_us
 
     chats_col.insert_one({"id": f"msg_{uuid.uuid4().hex[:8]}", "user_id": user["id"], "project_id": proj.get("id"),
                           "sender": "user", "mode": payload.mode, "text": payload.prompt})
-    result = _assistant_reply(proj, payload.mode, payload.prompt)
+    fallback_result = _assistant_reply(proj, payload.mode, payload.prompt)
+    llm_pref = (user.get("user_settings") or {}).get("llm_provider")
+    result = orchestrator_agent.answer_assistant_llm(
+        proj,
+        payload.prompt,
+        mode=fallback_result.get("mode") or payload.mode,
+        fallback_text=fallback_result.get("response", ""),
+        llm_provider=llm_pref,
+    )
     chats_col.insert_one({"id": f"msg_{uuid.uuid4().hex[:8]}", "user_id": user["id"], "project_id": proj.get("id"),
                           "sender": "agent", "mode": result["mode"], "text": result["response"]})
     return result
 
 
 @app.get("/api/assistant/history")
-def assistant_history(user: dict = Depends(current_user)):
-    items = chats_col.find({"user_id": user["id"]})
+def assistant_history(
+    project_id: Optional[str] = Query(default=None),
+    user: dict = Depends(current_user),
+):
+    query = {"user_id": user["id"]}
+    if project_id:
+        query["project_id"] = project_id
+    items = chats_col.find(query)
     items.sort(key=lambda m: m.get("created_at", ""))
     return [{k: m[k] for k in ("id", "sender", "mode", "text", "created_at", "project_id") if k in m} for m in items[-60:]]
 
 
 @app.delete("/api/assistant/history")
-def clear_assistant_history(user: dict = Depends(current_user)):
-    return {"removed": chats_col.delete_many({"user_id": user["id"]})}
+def clear_assistant_history(
+    project_id: Optional[str] = Query(default=None),
+    user: dict = Depends(current_user),
+):
+    query = {"user_id": user["id"]}
+    if project_id:
+        query["project_id"] = project_id
+    return {"removed": chats_col.delete_many(query)}
 
 
 # ============================================================================
