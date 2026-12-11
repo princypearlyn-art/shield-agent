@@ -457,7 +457,7 @@ export default function App() {
     setEditingRowId(null);
     setDeleteTaskTarget(null);
     setOpenDropdown(null);
-    setShowTeamMemberModal(false);
+    setTeamMemberModalOpen(false);
     setChatHistory([
       {
         sender: 'agent',
